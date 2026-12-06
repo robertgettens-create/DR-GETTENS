@@ -351,15 +351,17 @@
 <div id="sidebar">
   <h1><img src="golden-bear-engineering.png" alt="Golden Bear Engineering" style="width:100%;max-width:230px;display:block;margin:0 auto 8px"><span style="text-align:center">ENGR 103 · Introduction to Engineering · Study Guide</span></h1>
 
-  <div class="s-label">COURSE TOPICS <span class="badge" id="tbadge">0/13</span></div>
+  <div class="s-label">COURSE TOPICS <span class="badge" id="tbadge">0/20</span></div>
   <div id="topic-list"></div>
 
   <div class="s-label">QUICK SELECT</div>
   <div class="preset-row">
     <button class="preset-btn" data-p="mid" onclick="applyPreset('mid')">Mid-Term</button>
-    <button class="preset-btn" data-p="gfx" onclick="applyPreset('gfx')">Graphics</button>
+    <button class="preset-btn" data-p="fin" onclick="applyPreset('fin')">Since Mid-Term</button>
+    <button class="preset-btn" data-p="all" onclick="applyPreset('all')">All</button>
   </div>
   <div class="preset-row" style="margin-top:5px">
+    <button class="preset-btn" data-p="gfx" onclick="applyPreset('gfx')">Graphics</button>
     <button class="preset-btn" data-p="des" onclick="applyPreset('des')">Design</button>
     <button class="preset-btn" data-p="wir" onclick="applyPreset('wir')">Wire/Code</button>
     <button class="preset-btn" data-p="sw" onclick="applyPreset('sw')">SolidWorks</button>
@@ -462,8 +464,8 @@
   <div class="screen visible" id="screen-welcome">
     <div id="welcome-inner">
       <img src="golden-bear-engineering.png" alt="Golden Bear Engineering" style="width:100%;max-width:220px;display:block;margin:0 auto 6px">
-      <h3 style="color:#ffc72c;font-weight:600;margin:0 0 12px;letter-spacing:1px">ENGR 103 · Mid-Term Study Guide</h3>
-      <p>Pick a preset (<strong style="color:#ffc72c">Mid-Term</strong> covers everything on the exam) or choose topics yourself, then choose a study mode. Wiring and Python questions link to the <a href="https://apwne.github.io/WNE-FY-Breadboard-Simulator/" target="_blank" rel="noopener" style="color:#ffc72c;font-weight:700">Breadboard Simulator</a> so you can build and test.</p>
+      <h3 style="color:#ffc72c;font-weight:600;margin:0 0 12px;letter-spacing:1px">ENGR 103 · Study Guide</h3>
+      <p>Pick a preset (<strong style="color:#ffc72c">Mid-Term</strong> = topics 1–13, <strong style="color:#ffc72c">Since Mid-Term</strong> = loops, flowcharts, bump and distance sensors, and the new SolidWorks lessons, <strong style="color:#ffc72c">All</strong> = everything) or choose topics yourself, then choose a study mode. Wiring and Python questions link to the <a href="https://apwne.github.io/WNE-FY-Breadboard-Simulator/" target="_blank" rel="noopener" style="color:#ffc72c;font-weight:700">Breadboard Simulator</a> so you can build and test.</p>
       <div class="wgrid">
         <div class="wcard"><h4>🃏 Flashcards</h4><p>Flip cards to review terms & answers. Mark Know It / Still Learning and filter your deck.</p></div>
         <div class="wcard"><h4>⚡ Quiz</h4><p>Timed Kahoot-style MC — colored tiles, countdown bar, streak bonus, and confetti.</p></div>
@@ -897,14 +899,23 @@ const TOPICS=[
   {id:'10',label:'Motor Data, Excel & Memo'},
   {id:'11',label:'SolidWorks: Sketching'},
   {id:'12',label:'SolidWorks: Features & Assemblies'},
-  {id:'13',label:'SolidWorks: Drawings & Pack and Go'}
+  {id:'13',label:'SolidWorks: Drawings & Pack and Go'},
+  {id:'14',label:'Python: Loops & Conditionals'},
+  {id:'15',label:'Flowcharts'},
+  {id:'16',label:'Bump Sensor & Pull-ups'},
+  {id:'17',label:'IR Distance Sensor & Excel Data'},
+  {id:'18',label:'SolidWorks: Mirror, Pattern, Revolve, Hole Wizard'},
+  {id:'19',label:'SolidWorks: Equations, Shell & Reference Geometry'},
+  {id:'20',label:'SolidWorks: Exploded Views & BOM'}
 ];
 const PRESETS={
   mid:['01','02','03','04','05','06','07','08','09','10','11','12','13'],
   gfx:['01','02','03'],
   des:['04','05','06','10'],
   wir:['07','08','09','10'],
-  sw:['11','12','13']
+  sw:['11','12','13'],
+  fin:['14','15','16','17','18','19','20'],
+  all:['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20']
 };
 const SIM_URL='https://apwne.github.io/WNE-FY-Breadboard-Simulator/';
 
@@ -1295,7 +1306,7 @@ const Q=[
 // ── Saved for the FINAL exam (uses for loops and if/else; not shown in the mid-term guide).
 //    To use them, push these into Q (e.g. Q.push(...FINAL_Q)) when the final topics are added.
 const FINAL_Q=[
-{id:'seq09c_f',t:["09"],type:'seq',code:true,
+{id:'seq09c_f',t:["14"],type:'seq',code:true,
   q:"CODE ORDER (Parsons): Arrange the lines to sweep a standard servo on GP15 through 0\u00b0, 90\u00b0 and 180\u00b0. Indentation is already set. Put the imports first.",
   steps:[
     "import WNE103",
@@ -1306,7 +1317,7 @@ const FINAL_Q=[
     "    time.sleep(1)"],
   alt:[[0, 1]],
   exp:"Create the servo object before the loop. Inside the loop set the angle, then wait so the servo has time to move."},
-{id:'seq09e_f',t:["08", "09", "10"],type:'seq',code:true,
+{id:'seq09e_f',t:["14"],type:'seq',code:true,
   q:"CODE ORDER (Parsons): Arrange the lines so the robot drives a square: forward, then pivot right, four times, and then stops. Indentation is already set.",
   steps:[
     "import WNE103",
@@ -1323,7 +1334,7 @@ const FINAL_Q=[
     "board.motorOff(2)"],
   alt:[[0, 1], [4, 5], [7, 8], [10, 11]],
   exp:"The loop body (drive forward, then turn) is indented. The motorOff lines are NOT indented, so they run once after all four sides are done."},
-{id:'seq09f_f',t:["09"],type:'seq',code:true,
+{id:'seq09f_f',t:["16"],type:'seq',code:true,
   q:"CODE ORDER (Parsons): Arrange the lines so the LED on GP15 is on only while the button on GP14 is pressed. Indentation is already set. Put the imports first.",
   steps:[
     "from machine import Pin",
@@ -1709,6 +1720,375 @@ _fb('xf13a','13','Use File → Pack and ___ to bundle the part and drawing into 
 );
 
 // spread the correct answers evenly over A–D, then add to the bank
+// ════════ POST-MID-TERM CONTENT: topics 14–20 (Pico 2 W, MicroPython) ════════
+const FC=(id,t,fr,bk)=>({id,t:[t],type:'fc',fr,bk});
+MORE.push(
+// ───────── 14 Python loops & conditionals ─────────
+FC('f14a','14','What does a for loop do?','Repeats a block of code a set number of times, or once for each item in a sequence.\nfor i in range(5): runs the indented block 5 times, with i = 0, 1, 2, 3, 4.'),
+FC('f14b','14','What does range(n) give you?','The numbers 0 up to n-1 (n numbers in total).\nrange(10) = 0, 1, 2 ... 9. It starts at 0 and never reaches n.'),
+FC('f14c','14','When do you use while instead of for?','Use for when you know how many times to repeat. Use while when you repeat until a condition changes (for example, until a button is pressed).\nwhile True: repeats forever.'),
+FC('f14d','14','How does Python know which lines are inside a loop or an if?','Indentation. Every line indented under the for / while / if / else line is inside it. The first un-indented line is outside it.'),
+FC('f14e','14','Name the comparison operators','==  equal    !=  not equal\n<  less than    >  greater than\n<=  less or equal    >=  greater or equal'),
+FC('f14f','14','= versus ==','=  ASSIGNS a value:  speed = 80\n== COMPARES two values:  if speed == 80:\nUsing = inside an if is an error.'),
+FC('f14g','14','What do if / elif / else do?','if: runs its block when the condition is True.\nelif: checks another condition only if the earlier ones were False.\nelse: runs when none of the conditions were True.'),
+_mc('y14a','14','How many times does this loop print?<br>'+_pre('for i in range(4):\n    print(i)'),['3','4','5','Forever'],1,'range(4) gives 0, 1, 2, 3: four passes.'),
+_mc('y14b','14','What is the LAST value printed?<br>'+_pre('for i in range(5):\n    print(i)'),['4','5','6','0'],0,'range(5) stops before 5, so the last value is 4.'),
+_mc('y14c','14','What does range(3) produce?',['1, 2, 3','0, 1, 2','0, 1, 2, 3','3, 2, 1'],1,'It starts at 0 and has 3 numbers.'),
+_mc('y14d','14','Which loop repeats forever?',['for i in range(100):','while True:','while False:','for i in range(0):'],1,'True is always True, so the while never ends (until the power is removed or you stop the program).'),
+_mc('y14e','14','Which line is inside the loop?<br>'+_pre('for i in range(3):\n    board.motorOn(1, \'f\', 80)\ntime.sleep(2)'),['board.motorOn(1, \'f\', 80)','time.sleep(2)','Both lines','Neither line'],0,'Only the indented line is in the loop. time.sleep(2) runs once, after the loop ends.'),
+_mc('y14f','14','Which operator tests if two values are equal?',['=','==','!=','=>'],1,'== compares. A single = assigns.'),
+_mc('y14g','14','What does this print when x = 5?<br>'+_pre('if x > 10:\n    print("big")\nelse:\n    print("small")'),['big','small','big and small','Nothing'],1,'5 > 10 is False, so the else block runs.'),
+_mc('y14h','14','The first pass of for i in range(10) has i equal to:',['0','1','9','10'],0,'range starts at 0.'),
+_mc('y14i','14','What is wrong with this line?<br>'+_pre('if speed = 80:'),['It needs == to compare','It needs a semicolon','80 must be in quotes','Nothing is wrong'],0,'= assigns. Use == to compare.'),
+_mc('y14j','14','Which keyword checks a second condition only when the first was False?',['else','elif','then','while'],1,'elif = "else if".'),
+_mc('y14k','14','How many times does this loop run?<br>'+_pre('i = 0\nwhile i < 3:\n    print(i)\n    i = i + 1'),['2','3','4','Forever'],1,'i = 0, 1, 2 pass the test. At i = 3 the test fails.'),
+_mc('y14l','14','What happens if you forget i = i + 1 in a while i < 3: loop?',['It runs once','It runs 3 times','It never ends','Python gives a syntax error'],2,'i never changes, so i < 3 stays True forever.'),
+_mc('y14m','14','Which statement is True about the colon : after for, while, if and else?',['It is optional','It is required, and the block below must be indented','It ends the program','It is only used with else'],1,'The colon starts a block; the block must be indented.'),
+_mc('y14n','14','What does this print?<br>'+_pre('for i in range(3):\n    print("Loop number", i)\nprint("Done")'),['Loop number 0, 1, 2, then Done','Loop number 1, 2, 3, then Done','Done, then Loop number 0, 1, 2','Loop number 0, 1, 2, Done three times'],0,'Done is un-indented so it prints once, after the loop.'),
+_tf('z14a','14','range(5) includes the number 5.',false,'It stops at 4.'),
+_tf('z14b','14','Code that belongs to a for loop must be indented.',true,'Indentation defines the block in Python.'),
+_tf('z14c','14','while True: runs its block forever unless something stops it.',true,'The condition is always True.'),
+_tf('z14d','14','The = operator is used to compare two values.',false,'= assigns. == compares.'),
+_tf('z14e','14','An else block runs when the if condition is False.',true,'else is the "otherwise" branch.'),
+_tf('z14f','14','A for loop is the better choice when you know how many times to repeat.',true,'Use for with range(n) for a counted loop.'),
+_tf('z14g','14','if and elif can both run in one pass of the same if/elif/else chain.',false,'Only the first True branch runs.'),
+_tf('z14h','14','A comparison such as 5 > 3 gives True or False.',true,'These are Boolean values.'),
+_mt('m14a','14','for loop','Repeats a set number of times'),
+_mt('m14b','14','while loop','Repeats as long as a condition is True'),
+_mt('m14c','14','range(n)','Numbers from 0 up to n-1'),
+_mt('m14d','14','==','Compares two values for equality'),
+_mt('m14e','14','else','Runs when no earlier condition was True'),
+_mt('m14f','14','Indentation','Shows which lines are inside a block'),
+_fb('f14fa','14','To repeat a block 8 times you write: for i in ___(8):',['range'],'range(8) gives 8 passes.'),
+_fb('f14fb','14','To test if x is equal to 3 you write: if x ___ 3:',['=='],'== compares; = assigns.'),
+_fb('f14fc','14','A loop that never ends begins with: ___ True:',['while'],'while True: is the forever loop.'),
+
+// ───────── 15 Flowcharts ─────────
+FC('f15a','15','What is a flowchart?','A diagram that shows the steps of a program or process using shapes joined by arrows. It lets you plan the logic before you write code.'),
+FC('f15b','15','Flowchart shapes','Rounded box (terminator): Start / End\nRectangle: a step (process)\nDiamond: a decision with Yes / No exits\nArrows: the order of the steps'),
+FC('f15c','15','How is a for loop drawn?','A decision diamond ("Another number in range?"). Yes goes through the loop body, then an arrow returns to the diamond. No leaves the loop.'),
+FC('f15d','15','How is a while loop drawn?','Set up the variable first, then a diamond with the condition (i < 10 ?). Yes: do the body and change i, then loop back to the diamond. No: leave the loop.'),
+FC('f15e','15','How is an if / else drawn?','A diamond with two exits: Yes and No. Each exit leads to its own steps, and the paths join again afterwards.'),
+_mc('y15a','15','Which flowchart shape represents a decision?',['Rectangle','Diamond','Rounded box','Circle'],1,'A diamond asks a Yes / No question.'),
+_mc('y15b','15','Which shape marks Start and End?',['Diamond','Rectangle','Rounded box (terminator)','Arrow'],2,'Terminators are rounded boxes.'),
+_mc('y15c','15','What does a rectangle in a flowchart show?',['A decision','A step or action','The start','A loop counter only'],1,'A rectangle is a process step.'),
+_mc('y15d','15','A decision diamond normally has how many exits?',['1','2','3','4'],1,'Yes and No (True and False).'),
+_mc('y15e','15','What makes a flowchart a LOOP?',['A diamond','An arrow that returns to an earlier step','A rounded box','More than 5 shapes'],1,'The arrow going back up to the decision is what repeats the steps.'),
+_mc('y15f','15','What does this flowchart show?',['A for loop','A while loop','An if / else','A bump sensor'],0,'Another number in range(10)? Yes: print and move on. No: finish.',{fig:'FLOW_FOR'}),
+_mc('y15g','15','What does this flowchart show?',['A for loop','A while loop','An if statement','A servo sweep'],1,'i is set before the test, and i = i + 1 inside the loop. That is a while loop.',{fig:'FLOW_WHILE'}),
+_mc('y15h','15','In this flowchart, what happens when user_name is not "Yes"?',['The program prints "That\'s so cool!!" only','It skips to "Would you like to become one?"','The program stops','It asks the question again'],1,'The No branch goes straight to the next step.',{fig:'FLOW_IF'}),
+_mc('y15i','15','In a while-loop flowchart, where is the counter usually set to its starting value?',['Inside the loop body','Before the decision diamond','After End','In the Yes arrow'],1,'The setup (i = 0) is done once before the loop.'),
+_mc('y15j','15','Why draw a flowchart before coding?',['Python needs it','To plan the logic and find mistakes early','It makes the code run faster','It replaces testing'],1,'Planning saves debugging time.'),
+_tf('z15a','15','A diamond in a flowchart shows a decision.',true,'Yes / No (True / False).'),
+_tf('z15b','15','A rectangle in a flowchart shows a decision.',false,'Rectangles are steps. Decisions are diamonds.'),
+_tf('z15c','15','A loop in a flowchart has an arrow that goes back to an earlier step.',true,'That return arrow creates the repetition.'),
+_tf('z15d','15','Start and End are drawn as rounded boxes.',true,'These are the terminators.'),
+_tf('z15e','15','A decision diamond has exactly one exit.',false,'It has two: Yes and No.'),
+_tf('z15f','15','You can plan a program with a flowchart before writing any code.',true,'That is the main purpose.'),
+_mt('m15a','15','Rounded box','Start or End'),
+_mt('m15b','15','Rectangle','A step in the process'),
+_mt('m15c','15','Diamond','A Yes / No decision'),
+_mt('m15d','15','Arrow','Shows the order of the steps'),
+_mt('m15e','15','Loop-back arrow','Sends the flow to an earlier step so it repeats'),
+_fb('f15fa','15','In a flowchart, a decision is drawn as a ___ shape.',['diamond'],'Yes / No question.'),
+_fb('f15fb','15','Start and End are drawn in a rounded ___ (the terminator shape).',['box'],'Start and End.'),
+
+// ───────── 16 Bump sensor & pull-ups ─────────
+FC('f16a','16','What is a bump sensor?','A push switch (limit switch) on the front of the robot. When the robot bumps into something the switch is pressed and the Pico can sense it.'),
+FC('f16b','16','NO versus NC switch','NO (normally open): no current flows until the switch is pressed.\nNC (normally closed): current flows until the switch is pressed.'),
+FC('f16c','16','What is a pull-up resistor?','A resistor that connects the input pin to 3.3 V so the pin reads 1 (HIGH) when nothing pulls it low. A pressed switch connects the pin to GND, so it reads 0.\nPin.PULL_UP turns on the Pico\'s built-in one.'),
+FC('f16d','16','Why do we need a pull-up (or pull-down)?','Without it the input pin "floats" and can randomly read 0 or 1. A pull-up gives the pin a known value when the switch is open.'),
+FC('f16e','16','Set up a bump switch on GP18','from machine import Pin\nbump = Pin(18, Pin.IN, Pin.PULL_UP)\nRead it with bump.value()\nWith PULL_UP: 1 = not pressed, 0 = pressed.'),
+FC('f16f','16','Bump-and-stop program pattern','while True:\n    if bump.value() == 0:   # pressed\n        board.motorOff(1)\n        board.motorOff(2)\n    else:\n        board.motorOn(1, \'f\', 80)\n        board.motorOn(2, \'f\', 80)'),
+_mc('y16a','16','With Pin.PULL_UP and a switch to GND, what does value() return when the switch is PRESSED?',['0','1','65535','True only'],0,'Pressing connects the pin to GND, so it reads 0.'),
+_mc('y16b','16','With Pin.PULL_UP, what does value() return when the switch is NOT pressed?',['0','1','-1','It floats'],1,'The pull-up holds the pin at 3.3 V = 1.'),
+_mc('y16c','16','A normally open (NO) switch, when not pressed:',['Lets current flow','Does not let current flow','Is broken','Always reads 0'],1,'Open = a gap in the circuit.'),
+_mc('y16d','16','Which diagram shows a normally closed (NC) switch pressed?',['Current flows','No current flows','The switch is shorted','It becomes NO'],1,'Pressing opens an NC switch, so current stops.',{fig:'NONC'}),
+_mc('y16e','16','What is the job of the pull-up resistor?',['Slow the motor','Give the input pin a known HIGH when the switch is open','Protect the LED','Measure distance'],1,'It prevents a floating input.'),
+_mc('y16f','16','Which line sets up GP18 as an input with a pull-up?',['bump = Pin(18, Pin.OUT)','bump = Pin(18, Pin.IN, Pin.PULL_UP)','bump = Pin(18, Pin.PULL_UP)','bump = ADC(18)'],1,'Pin number, direction (IN), then the pull.'),
+_mc('y16g','16','Which test detects that the bump switch is pressed (PULL_UP wiring)?',['if bump.value() == 1:','if bump.value() == 0:','if bump = 0:','if bump.on():'],1,'Pressed = 0. Use == to compare.'),
+_mc('y16h','16','In the pull-up circuit, when the switch is open the pin is connected to:',['GND','3.3 V through the resistor','5 V directly','Nothing at all'],1,'The resistor ties the pin to 3.3 V.',{fig:'PULLUP'}),
+_mc('y16i','16','A robot should stop when bumped. Where does the stop code go?',['In the else branch of if bump.value() == 0','In the if bump.value() == 0 branch','Before the import','After the loop that never ends'],1,'When value() is 0 the switch is pressed, so stop in that branch.'),
+_mc('y16j','16','What is the purpose of the bump sensor on the robot?',['Measure speed','Detect contact with an obstacle','Measure battery','Steer the robot'],1,'It tells the Pico the robot has hit something.'),
+_mc('y16k','16','What is shown in this flowchart?',['A bump-and-stop loop','A servo sweep','A square drive','An LED blink'],0,'It reads the switch; pressed: stop, not pressed: drive forward, and repeats.',{fig:'FLOW_BUMP'}),
+_tf('z16a','16','With a pull-up, an unpressed switch reads 1.',true,'The resistor holds the pin HIGH.'),
+_tf('z16b','16','With a pull-up wired to GND, a pressed switch reads 1.',false,'Pressed reads 0.'),
+_tf('z16c','16','A floating input pin gives a reliable reading.',false,'It can read randomly 0 or 1.'),
+_tf('z16d','16','A normally closed switch lets current flow when it is not pressed.',true,'NC = closed at rest.'),
+_tf('z16e','16','Pin.PULL_UP uses a resistor built into the Pico, so no external resistor is needed.',true,'The Pico has internal pull resistors.'),
+_tf('z16f','16','The bump sensor is an input, so we create it with Pin.IN.',true,'Inputs read the outside world.'),
+_tf('z16g','16','Use = to test whether the bump switch is pressed.',false,'Use ==. Single = assigns.'),
+_mt('m16a','16','NO switch','Open until pressed'),
+_mt('m16b','16','NC switch','Closed until pressed'),
+_mt('m16c','16','Pull-up resistor','Holds an input at 3.3 V (1) when the switch is open'),
+_mt('m16d','16','Floating pin','Input with no defined value that reads randomly'),
+_mt('m16e','16','Pin.IN','Configures a pin to read a signal'),
+_mt('m16f','16','value()','Reads the current 0 or 1 on a pin'),
+_fb('f16fa','16','A switch that is open until pressed is called normally ___ (NO).',['open'],'NO = normally open.'),
+_fb('f16fb','16','Complete: bump = Pin(18, Pin.IN, Pin.___)',['PULL_UP'],'Pin.PULL_UP turns on the internal pull-up resistor.'),
+_fb('f16fc','16','Complete the bump test: if bump.___() == 0:',['value'],'value() reads the pin.'),
+_fb('f16fd','16','With a pull-up, a PRESSED switch reads ___.',['0'],'Pressed connects the pin to GND.'),
+
+// ───────── 17 IR distance sensor & Excel data ─────────
+FC('f17a','17','How does the IR distance sensor work?','It shines infrared light and measures where the reflection comes back. The output is a VOLTAGE that depends on the distance to the object.'),
+FC('f17b','17','Wire the distance sensor to the Pico 2 W','Red: VBUS (5 V)\nBlack: GND\nWhite (signal): GP26 (ADC0)\nThe signal wire must go to an ADC pin.'),
+FC('f17c','17','Read the distance sensor in MicroPython','from machine import ADC\nsensor = ADC(26)\nraw = sensor.read_u16()\nread_u16() returns 0 to 65535 (higher = closer).'),
+FC('f17d','17','Is the sensor reading linear with distance?','No. The reading falls quickly at short range and flattens at long range, like a curve. Very close (under about 4 in) the reading drops again, so the sensor only works in its rated range.'),
+FC('f17e','17','Why average several readings?','Each reading is noisy. Averaging several readings (for example 10) gives a steadier value to record for each distance.'),
+FC('f17f','17','Calibration steps','1. Place the object at a known distance (ruler or tape).\n2. Record the average reading.\n3. Repeat at several distances (e.g. 6 to 30 in, every 3 in).\n4. Graph reading vs distance in Excel.\n5. Add a trendline and show its equation.'),
+FC('f17g','17','Which Excel chart and trendline?','An XY (scatter) chart. The data curve flattens, so add a POWER trendline (y = a·x^k) with the equation displayed. The exponent k is negative.'),
+FC('f17h','17','How do you turn the sensor reading into a distance?','Use the calibration equation. Plot distance on the Y axis, reading on the X axis, fit a power trendline, then in code: distance = a * raw ** k (k is negative).'),
+_mc('y17a','17','Which wire of the distance sensor connects to GP26?',['Red','Black','White (signal)','Both red and white'],2,'White carries the output voltage to the ADC pin.',{fig:'DISTWIRE'}),
+_mc('y17b','17','The red wire of the distance sensor connects to:',['GND','VBUS (5 V)','GP26','GP15'],1,'Red is the power supply.',{fig:'DISTWIRE'}),
+_mc('y17c','17','Which MicroPython line creates the distance sensor input on GP26?',['sensor = Pin(26, Pin.IN)','sensor = ADC(26)','sensor = Servo(26)','sensor = PWM(26)'],1,'ADC reads an analog voltage.'),
+_mc('y17d','17','What does sensor.read_u16() return?',['0 or 1','A number from 0 to 65535','Inches','A voltage in volts'],1,'16-bit unsigned: 2^16 - 1 = 65535.'),
+_mc('y17e','17','Why do we use ADC for the distance sensor and not a plain Pin input?',['The signal is an analog voltage, not just on / off','ADC is faster','Pin does not work on GP26','It saves power'],0,'Analog needs an analog-to-digital converter.'),
+_mc('y17f','17','As the object moves farther away, the sensor reading:',['Increases','Decreases','Stays the same','Alternates 0 and 1'],1,'Closer = bigger reading, farther = smaller.'),
+_mc('y17g','17','In the calibration graph, what kind of curve fits the good data points?',['A straight line','A power curve','A circle','A sine wave'],1,'The points drop quickly then flatten: a power trendline.',{fig:'DISTCAL'}),
+_mc('y17h','17','What is wrong with the red points at 1, 2 and 3 in?',['They are normal data','They are below the sensor\'s minimum range, so the reading falls','They show noise only','They are on the wrong axis'],1,'Too close for the sensor, so the reading falls instead of rising. Do not use them for the trendline.',{fig:'DISTCAL'}),
+_mc('y17i','17','What is the sign of the exponent k in a trendline of reading vs distance?',['Positive','Negative','Zero','It has no exponent'],1,'The reading decreases with distance, so k is negative.'),
+_mc('y17j','17','Why average several readings at each calibration distance?',['To reduce noise','To increase range','To save memory','To raise the voltage'],0,'Noise averages out.'),
+_mc('y17k','17','Which Excel chart type shows distance against reading best?',['Pie','XY scatter','Stacked column','Doughnut'],1,'Numeric X and Y values need a scatter chart.'),
+_mc('y17l','17','How do you show the trendline equation in Excel?',['Format Trendline > Display Equation on chart','Insert > Table','Data > Sort','Page Layout > Margins'],0,'Tick Display Equation on chart.'),
+_mc('y17m','17','Which of these should be on every chart you hand in?',['Axis titles with units','A pie chart','3-D effect','Gridlines only'],0,'Always label axes and include units, such as Distance (in).'),
+_mc('y17n','17','The sensor\'s useful range in this class is about:',['0 to 1 in','4 to 32 in','1 to 5 ft','10 to 50 ft'],1,'Rated range is roughly 4 to 32 inches.'),
+_tf('z17a','17','The IR distance sensor gives a linear reading as distance increases.',false,'It is a curve (power relationship).'),
+_tf('z17b','17','read_u16() returns a number between 0 and 65535.',true,'16 bits.'),
+_tf('z17c','17','The signal wire of the distance sensor connects to an ADC pin such as GP26.',true,'GP26 = ADC0.'),
+_tf('z17d','17','A power trendline fits the distance-sensor calibration data well.',true,'The curve is of the form y = a·x^k.'),
+_tf('z17e','17','The distance sensor gives accurate readings at 0.5 inches.',false,'Too close: below the minimum range.'),
+_tf('z17f','17','Averaging readings reduces the effect of noise.',true,'More samples give a steadier value.'),
+_tf('z17g','17','A chart should have axis titles and units.',true,'Required for a clear technical chart.'),
+_tf('z17h','17','Use a pie chart to graph reading vs distance.',false,'Use an XY scatter chart.'),
+_tf('z17i','17','The black wire of the distance sensor goes to GND.',true,'Black = ground.'),
+_mt('m17a','17','ADC','Converts an analog voltage to a number'),
+_mt('m17b','17','read_u16()','Returns 0 to 65535'),
+_mt('m17c','17','Calibration','Measuring known distances to relate reading to distance'),
+_mt('m17d','17','Power trendline','y = a·x^k fitted to curved data'),
+_mt('m17e','17','Scatter chart','Chart for numeric X and Y data'),
+_mt('m17f','17','GP26','Pico pin ADC0 used for the distance sensor'),
+_mt('m17g','17','Noise','Random variation in sensor readings'),
+_fb('f17fa','17','Complete: sensor = ___(26)',['ADC'],'ADC(26) is analog input GP26.'),
+_fb('f17fb','17','Complete: raw = sensor.___()',['read_u16'],'read_u16().'),
+_fb('f17fc','17','In Excel, add a ___ trendline to fit the curved distance data.',['power'],'Power trendline: y = a·x^k.'),
+_fb('f17fd','17','The distance sensor signal wire is ___ coloured.',['white'],'Red power, black ground, white signal.'),
+
+// ───────── 18 SolidWorks: Mirror, Pattern, Revolve, Hole Wizard ─────────
+FC('f18a','18','Mirror (feature)','Copies selected features across a mirror plane (or a flat face) to make a symmetric copy. Change the original and the mirrored copy updates.'),
+FC('f18b','18','Mirror Entities (sketch)','Mirrors sketch lines about a centerline. Draw half, mirror it, and the sketch is symmetric.'),
+FC('f18c','18','Linear Pattern','Repeats a seed feature in a straight line. You set the direction, the spacing and the number of instances.'),
+FC('f18d','18','Circular Pattern','Repeats a seed feature around an axis. You set the axis, the number of instances and the total angle (360° = equal spacing all the way round).'),
+FC('f18e','18','Revolve Boss/Base','Spins a sketched profile around an axis (centerline) to make a round part such as a shaft, wheel or cup. The profile must be on one side of the axis.'),
+FC('f18f','18','Hole Wizard','Makes standard holes (straight, counterbore, countersink, tapped). Choose type, size and depth, then click Positions to place them on the face.'),
+_mc('y18a','18','Which feature makes a symmetric copy of a feature about a plane?',['Mirror','Fillet','Shell','Linear Pattern'],0,'Mirror reflects across a plane.'),
+_mc('y18b','18','Which feature would you use to make 6 equally spaced holes around a circle?',['Linear Pattern','Circular Pattern','Mirror','Shell'],1,'Circular patterns rotate around an axis.'),
+_mc('y18c','18','What does a Linear Pattern need?',['A direction, spacing and number of instances','An axis and an angle','A plane only','Only a face'],0,'Direction, spacing and instances.'),
+_mc('y18d','18','In a pattern, the feature that is copied is called the:',['Seed','Mirror','Axis','Plane'],0,'The seed feature is the original.'),
+_mc('y18e','18','Which feature makes a round shaft from a sketched profile?',['Extruded Boss/Base','Revolve Boss/Base','Mirror','Hole Wizard'],1,'Revolve spins the profile around an axis.'),
+_mc('y18f','18','What is required for Revolve?',['A centerline or axis','A second sketch','A mirror plane','A hole'],0,'The profile revolves around an axis or centerline.'),
+_mc('y18g','18','The revolved profile must NOT:',['Be closed','Cross the axis of revolution','Have dimensions','Be on a plane'],1,'A profile that crosses the axis overlaps itself.'),
+_mc('y18h','18','What angle gives a full round part in Revolve?',['90°','180°','360°','45°'],2,'360° makes the full revolution.'),
+_mc('y18i','18','What does Hole Wizard add that a simple Extruded Cut does not?',['Standard sizes and hole types such as counterbore and tapped','Only larger holes','Color','Mirror symmetry'],0,'Standard hole data and callouts.'),
+_mc('y18j','18','In Hole Wizard, which tab places the hole location points?',['Type','Positions','Annotation','Options'],1,'Use Positions to click the hole centres.'),
+_mc('y18k','18','Which hole type lets a bolt head sit below the surface with a flat-bottom recess?',['Countersink','Counterbore','Straight tap','Slot'],1,'A counterbore has a flat shoulder; a countersink is conical.'),
+_mc('y18l','18','Which hole type is a cone-shaped recess for a flat-head screw?',['Counterbore','Countersink','Tapped','Blind'],1,'Countersink = cone.'),
+_mc('y18m','18','A tapped hole is:',['Smooth and the exact size of a bolt','Threaded so a screw can screw into it','A hole through a shaft only','Always a countersink'],1,'Tapped means threaded.'),
+_mc('y18n','18','Why use a pattern instead of making each hole separately?',['It is faster, and the copies update if the seed changes','It makes the part lighter','It removes dimensions','It is required by ANSI'],0,'Patterns are linked to the seed.'),
+_mc('y18o','18','When you dimension a revolve profile across the centerline, you get:',['A radius','A diameter','An angle','A depth'],1,'Dimensioning to the other side of the centerline gives a diameter.'),
+_tf('z18a','18','A circular pattern needs an axis.',true,'It rotates the seed around the axis.'),
+_tf('z18b','18','A linear pattern repeats a feature around an axis.',false,'That is a circular pattern. Linear goes in a straight line.'),
+_tf('z18c','18','A revolved profile can cross the axis of revolution.',false,'It must stay on one side.'),
+_tf('z18d','18','Mirror creates a symmetric copy about a plane.',true,'Mirror reflects the feature.'),
+_tf('z18e','18','Hole Wizard can create counterbore, countersink and tapped holes.',true,'These are standard hole types.'),
+_tf('z18f','18','If you change the seed feature, its pattern instances also update.',true,'Pattern instances are linked to the seed.'),
+_tf('z18g','18','Revolve is the best way to model a round shaft.',true,'Revolve a profile around a centerline.'),
+_tf('z18h','18','Mirror Entities works on sketch lines using a centerline.',true,'It is used inside a sketch.'),
+_mt('m18a','18','Mirror','Makes a symmetric copy about a plane'),
+_mt('m18b','18','Linear Pattern','Repeats a feature in a line'),
+_mt('m18c','18','Circular Pattern','Repeats a feature around an axis'),
+_mt('m18d','18','Revolve','Spins a profile around an axis'),
+_mt('m18e','18','Hole Wizard','Creates standard holes with sizes'),
+_mt('m18f','18','Seed feature','The original feature that a pattern copies'),
+_mt('m18g','18','Counterbore','Flat-bottom recess for a bolt head'),
+_mt('m18h','18','Countersink','Cone-shaped recess for a flat-head screw'),
+_fb('f18fa','18','A ___ pattern repeats a feature around an axis.',['circular'],'Circular pattern.'),
+_fb('f18fb','18','To make a shaft you sketch a profile and use ___ Boss/Base.',['revolve'],'Revolve spins the profile.'),
+_fb('f18fc','18','A tapped hole is one that is ___.',['threaded'],'Tapped = threaded.'),
+
+// ───────── 19 SolidWorks: Equations, Shell & Reference Geometry ─────────
+FC('f19a','19','Equations (Tools > Equations)','Link dimensions together with a formula, such as hole_dia = Width / 4. When Width changes, the hole updates automatically.'),
+FC('f19b','19','Global Variable','A named value you create (for example Width = 60) and can use in any equation or dimension. Change it once and everything linked to it changes.'),
+FC('f19c','19','Driven (reference) dimension','A dimension that shows a measurement but cannot be changed. It is calculated from the geometry and shown in parentheses.'),
+FC('f19d','19','Shell','Hollows out a solid, leaving walls of a set thickness. The face you pick is removed (opened). If you pick no face, the part becomes a closed hollow.'),
+FC('f19e','19','Reference Geometry','Extra planes, axes, points and coordinate systems you add to help build a model, for example when there is no flat face to sketch on.'),
+FC('f19f','19','When do you need a new plane?','When you must sketch where there is no face, such as at an offset from a face, at an angle, or midway between two faces.'),
+FC('f19g','19','What is a reference axis used for?','To spin or pattern around: a Circular Pattern or Revolve around a cylinder or an edge, where there is no centerline already.'),
+_mc('y19a','19','Which tool links dimensions with formulas?',['Equations','Mirror','Shell','Fillet'],0,'Tools > Equations.'),
+_mc('y19b','19','You want a hole always half the width. You set:',['hole = 0.5 * Width','hole == Width','hole = Width + 2','hole := hole'],0,'An equation ties hole to Width.'),
+_mc('y19c','19','A driven (reference) dimension:',['Controls the geometry','Only displays a measurement and cannot be edited','Is always a radius','Is the same as a pattern'],1,'It is shown in parentheses.'),
+_mc('y19d','19','What is a global variable?',['A named value used in equations','A type of fillet','A drawing view','A sketch plane'],0,'For example Width = 60.'),
+_mc('y19e','19','What happens to an equation-driven dimension when the global variable changes?',['Nothing','It updates automatically','It is deleted','It becomes a reference dimension'],1,'That is the point of equations.'),
+_mc('y19f','19','What does Shell do?',['Hollows a solid leaving walls of a set thickness','Mirrors a part','Rotates a profile','Adds threads'],0,'It removes the inside material.'),
+_mc('y19g','19','In Shell, the face you select:',['Is removed so the part is open there','Becomes thicker','Is mirrored','Is patterned'],0,'Selected face(s) are removed.'),
+_mc('y19h','19','If you use Shell and select NO face, you get:',['An error always','A fully closed hollow part','A solid part','A mirrored part'],1,'It hollows the inside, leaving a closed cavity.'),
+_mc('y19i','19','Which is a type of reference geometry?',['Plane','Fillet','Chamfer','Rib'],0,'Plane, axis, point and coordinate system.'),
+_mc('y19j','19','When is a reference plane most needed?',['When you must sketch where no face exists','When you want a hole','When you save the file','When you print'],0,'No face to sketch on.'),
+_mc('y19k','19','Which can you use to spin a Circular Pattern around a cylinder?',['A reference axis','A fillet','A mirror plane','A BOM'],0,'Axes are used for circular patterns.'),
+_mc('y19l','19','How many points define a plane through three points?',['1','2','3','4'],2,'Three non-collinear points define a plane.'),
+_mc('y19m','19','Which Plane option places a plane parallel to a face at a set distance?',['Offset distance','Angle','Midplane','Coincident'],0,'Offset distance.'),
+_mc('y19n','19','A cup is made from a solid cylinder. Which feature hollows it?',['Shell','Mirror','Circular Pattern','Hole Wizard'],0,'Shell with the top face removed.'),
+_tf('z19a','19','Equations let one dimension depend on another.',true,'For example hole = Width / 4.'),
+_tf('z19b','19','You can type a new value into a driven (reference) dimension to change the geometry.',false,'It only reports a value.'),
+_tf('z19c','19','Shell removes the selected face and hollows the part.',true,'Walls of a given thickness remain.'),
+_tf('z19d','19','Reference planes can be created at an offset from an existing face.',true,'Offset distance.'),
+_tf('z19e','19','A reference axis can be used as the axis for a Circular Pattern.',true,'It is a common use.'),
+_tf('z19f','19','Reference geometry is only for drawings, not parts.',false,'It is used in parts and assemblies.'),
+_tf('z19g','19','Global variables must be typed again every time they are used.',false,'They are defined once and re-used.'),
+_tf('z19h','19','Shell wall thickness is a value you choose.',true,'You enter the thickness.'),
+_mt('m19a','19','Equations','Formulas that link dimensions'),
+_mt('m19b','19','Global variable','Named value used in equations'),
+_mt('m19c','19','Driven dimension','Shows a value but cannot change geometry'),
+_mt('m19d','19','Shell','Hollows a solid to a wall thickness'),
+_mt('m19e','19','Reference plane','Extra plane to sketch on'),
+_mt('m19f','19','Reference axis','Line used to revolve or pattern around'),
+_fb('f19fa','19','The ___ feature hollows out a solid and leaves walls of a set thickness.',['shell'],'Shell.'),
+_fb('f19fb','19','Use ___ to make one dimension depend on another (Tools menu).',['equations'],'Tools > Equations.'),
+_fb('f19fc','19','A new ___ is needed when there is no flat face to sketch on.',['plane'],'Reference plane.'),
+
+// ───────── 20 SolidWorks: Exploded views & BOM ─────────
+FC('f20a','20','Exploded View','Shows an assembly with the components pulled apart along lines so you can see how it goes together. Insert > Exploded View in the assembly.'),
+FC('f20b','20','How do you make an exploded view?','Open the assembly, choose Exploded View, select a component, drag it along an arrow of the triad, and repeat for each part. Each move is an explode step.'),
+FC('f20c','20','Explode lines','Dashed lines (route lines) that show the path each part follows to its place in the assembly.'),
+FC('f20d','20','Bill of Materials (BOM)','A table on the drawing that lists every part in an assembly: item number, part number or name, description and quantity.'),
+FC('f20e','20','Balloons','Circled item numbers on an assembly drawing with a leader to each part. The number matches the Item No. in the BOM.'),
+FC('f20f','20','Where do you insert a BOM?','On the assembly drawing: Insert > Tables > Bill of Materials, then pick the view. It is built from the assembly, so quantities are counted for you.'),
+_mc('y20a','20','What is an exploded view used for?',['To show how the parts of an assembly fit together','To dimension a part','To measure mass','To make a pattern'],0,'The parts are separated along lines.'),
+_mc('y20b','20','In an exploded view, how do you move a component?',['Drag it along an arrow of the triad','Mirror it','Shell it','Delete it'],0,'Drag along the X, Y or Z arrow.'),
+_mc('y20c','20','What do the dashed lines in an exploded view show?',['The path each part follows when assembled','Hidden edges','Center lines of holes','Section planes'],0,'They are explode (route) lines.'),
+_mc('y20d','20','What does BOM stand for?',['Bill of Materials','Body of Model','Base of Mount','Bill of Measures'],0,'Bill of Materials.'),
+_mc('y20e','20','Which is NOT normally a column in a BOM?',['Item No.','Quantity','Description','Hole depth'],3,'BOM columns are item, part, description and qty.'),
+_mc('y20f','20','What links a balloon to its part in the BOM?',['The item number','The sketch name','The color','The plane'],0,'Same item number.'),
+_mc('y20g','20','Where do you normally insert a BOM?',['On the assembly drawing','In a sketch','In the Hole Wizard','In a part file only'],0,'A drawing of the assembly.'),
+_mc('y20h','20','The BOM quantity for a part used twice in the assembly is:',['1','2','0','It is not shown'],1,'Quantity counts instances.'),
+_mc('y20i','20','Which part of the BOM in the figure is the cam?',['Item 1','Item 3','Item 4','Item 5'],2,'Item 4: Cam.',{fig:'BOM'}),
+_mc('y20j','20','How many different parts are listed in the BOM in the figure?',['3','4','5','6'],2,'Five rows, five items.',{fig:'BOM'}),
+_mc('y20k','20','What material is every part in the BOM in the figure?',['Aluminum','ANSI 304 Steel','Brass','ABS plastic'],1,'The description column shows ANSI 304 Steel.',{fig:'BOM'}),
+_mc('y20l','20','After you explode an assembly, how do you put it back together?',['Collapse','Delete the sketch','Mirror','Rebuild only'],0,'Use Collapse.'),
+_mc('y20m','20','Why include a BOM on an assembly drawing?',['So the builder knows every part needed and how many','To show hidden lines','To add colors','To set tolerances'],0,'It is a shopping list for the assembly.'),
+_tf('z20a','20','An exploded view separates the parts of an assembly so you can see each one.',true,'That is its purpose.'),
+_tf('z20b','20','A BOM lists the parts and their quantities.',true,'Item, part, description, qty.'),
+_tf('z20c','20','Balloon numbers match the Item No. in the BOM.',true,'That is how you find each part.'),
+_tf('z20d','20','Explode steps can only be made in a part file.',false,'Exploded views are made in assemblies.'),
+_tf('z20e','20','A BOM is inserted from the sketch toolbar.',false,'Insert > Tables > Bill of Materials on a drawing.'),
+_tf('z20f','20','Exploded views can include explode lines.',true,'Dashed route lines.'),
+_tf('z20g','20','The BOM must be typed by hand and cannot come from the assembly.',false,'SolidWorks builds it from the assembly.'),
+_mt('m20a','20','Exploded view','Parts pulled apart to show assembly'),
+_mt('m20b','20','Explode line','Dashed path a part follows into place'),
+_mt('m20c','20','BOM','Table of parts, descriptions and quantities'),
+_mt('m20d','20','Balloon','Circled item number with a leader to a part'),
+_mt('m20e','20','Item No.','Number linking a balloon to a BOM row'),
+_mt('m20f','20','Collapse','Returns an exploded assembly to normal'),
+_fb('f20fa','20','A ___ of materials lists all the parts in an assembly.',['bill'],'Bill of Materials.'),
+_fb('f20fb','20','Circled numbers with leaders on an assembly drawing are called ___.',['balloons'],'They match the BOM.'),
+_fb('f20fc','20','An ___ view pulls the parts of an assembly apart.',['exploded'],'Exploded view.')
+);
+
+// Parsons code-order items for the new topics
+Q.push(...FINAL_Q,
+{id:'seq14a',t:['14'],type:'seq',code:true,
+  q:"CODE ORDER (Parsons): Arrange the lines so the LED on GP15 blinks 5 times. Indentation is already set. Put the imports first.",
+  steps:["from machine import Pin","import time","led = Pin(15, Pin.OUT)","for i in range(5):","    led.on()","    time.sleep(0.5)","    led.off()","    time.sleep(0.5)"],
+  alt:[[0,1]],
+  exp:"Set up the LED before the loop. The four indented lines repeat 5 times."},
+{id:'seq16a',t:['16'],type:'seq',code:true,
+  q:"CODE ORDER (Parsons): Arrange the lines so the robot drives forward until the bump switch on GP18 is pressed, then stops. Indentation is already set.",
+  steps:["from machine import Pin","import WNE103","board = WNE103.KitronikPicoMotor()","bump = Pin(18, Pin.IN, Pin.PULL_UP)","while True:","    if bump.value() == 0:","        board.motorOff(1)","        board.motorOff(2)","    else:","        board.motorOn(1, 'f', 80)","        board.motorOn(2, 'f', 80)"],
+  alt:[[0,1],[2,3],[6,7],[9,10]],
+  exp:"With PULL_UP a pressed switch reads 0. Pressed: stop both motors. Else: drive forward. The if/else is inside the while loop."},
+{id:'seq17a',t:['17'],type:'seq',code:true,
+  q:"CODE ORDER (Parsons): Arrange the lines so the Pico prints the distance sensor reading twice a second. Indentation is already set. Put the imports first.",
+  steps:["from machine import ADC","import time","sensor = ADC(26)","while True:","    raw = sensor.read_u16()","    print(raw)","    time.sleep(0.5)"],
+  alt:[[0,1]],
+  exp:"Create the ADC input once, then read, print and wait inside the loop."}
+);
+
+// ════ Additions matched to the uploaded SolidWorks slides (ref geometry, equations, exploded views & BOM) ════
+MORE.push(
+FC('f19h','19','Make a reference AXIS from…','Two points in space (line through them)\nA cylindrical or conical surface (concentric axis)\nTwo intersecting planes (axis = their line of intersection)'),
+FC('f19i','19','Make a reference PLANE from…','An existing plane or face (parallel, at an offset)\nTwo parallel planes (midway between them)\nTwo intersecting lines\nThree points\nA plane/face plus a line, edge or axis in it (pivot at an angle)'),
+FC('f19j','19','Equation for a square sketch','Draw a corner rectangle, then set the X dimension equal to the Y dimension with an equation. Change Y and X follows, so it stays square. Delete the Y-direction equation to make rectangles.'),
+FC('f19k','19','Equations to keep a ratio','An equation such as "dimple height" = 0.5 * "prism height" keeps the dimple-to-prism height ratio the same when you change the prism height. This makes a part configurable.'),
+FC('f19l','19','Mirror in the feature environment','Select the feature(s), choose Mirror, then pick a mirror plane. If no plane is in the right place, create a reference plane first.'),
+_mc('y19o','19','Which is NOT a way to create a reference axis?',['Two points in space','A cylindrical surface','Two intersecting planes','A single sketch dimension'],3,'Axes come from two points, a cylindrical or conical surface, or two intersecting planes.'),
+_mc('y19p','19','A new axis made from two intersecting planes lies:',['Along their line of intersection','Perpendicular to both','At the origin only','On the front plane'],0,'The axis becomes the line where the planes meet.'),
+_mc('y19q','19','A plane made from two parallel planes lies:',['Exactly in the middle of them','Perpendicular to both','On the first plane','At 45° between them'],0,'It is parallel to both, midway.'),
+_mc('y19r','19','To make a plane at an angle you select a plane or face and a:',['Line, edge or axis lying in it, then enter the angle','Second sketch','Mass property','Fillet'],0,'The plane pivots about the line by the angle you set.'),
+_mc('y19s','19','How many points are needed to make a plane from points?',['2','3','4','5'],1,'Three points in space.'),
+_mc('y19t','19','What is the Shell feature used for in the "cup" example?',['Making the top and bottom walls a set thickness after a revolve','Adding a pattern','Mirroring the part','Adding dimensions'],0,'The revolved body was shelled to wall thickness.'),
+_mc('y19u','19','You want X always equal to Y so a sketch stays square. You:',['Add an equation setting X = Y','Delete dimension Y','Use Mirror','Use Shell'],0,'An equation links the two dimensions.'),
+_mc('y19v','19','Why use equations for a configurable part?',['One change updates the linked sizes','They make the file smaller','They add colour','They create the assembly'],0,'Change one value and the linked dimensions follow.'),
+_mc('y19w','19','Before you mirror a feature about a spot with no plane, you should:',['Create a reference plane there','Delete the feature','Use Shell','Export the part'],0,'A reference plane gives the mirror a plane.'),
+_tf('z19i','19','A reference axis can be made from a cylindrical surface.',true,'SolidWorks creates a concentric axis.'),
+_tf('z19j','19','A reference plane can be made from three points.',true,'Three points define a plane.'),
+_tf('z19k','19','Equations can keep a ratio between two dimensions when a size changes.',true,'For example dimple height = 0.5 × prism height.'),
+_tf('z19l','19','A Mirror needs a plane, so you may have to create a reference plane first.',true,'Mirror uses a plane or flat face.'),
+_mc('y20n','20','What do you click after each explode step in the Exploded View tool?',['Done','Rebuild','Mirror','Close sketch'],0,'Hit Done after each step.'),
+_mc('y20o','20','Where can you switch an assembly between exploded and collapsed?',['Configuration Manager (right-click)','Hole Wizard','Equations dialog','Sketch toolbar'],0,'Right-click the exploded view in the ConfigurationManager.'),
+_mc('y20p','20','What does the Animation Controller do for an exploded view?',['Plays the explosion as an animation','Edits dimensions','Creates the BOM','Mirrors parts'],0,'It animates exploding and collapsing.'),
+_mc('y20q','20','What does an Explode Line Sketch add?',['Connecting lines showing the path between parts','Balloons','A BOM','A section view'],0,'For example a line between the wheel and its face.'),
+_mc('y20r','20','What are the Manipulator Handles (triad arrows) used for?',['Dragging a component along an axis to explode it','Setting material','Adding fillets','Naming the sketch'],0,'Drag along an arrow of the triad.'),
+_mc('y20s','20','Where do you add a Bill of Materials and balloons?',['In the drawing of the assembly','In the sketch environment','In Hole Wizard','In Pack and Go'],0,'In the drawing environment, on an assembly view.'),
+_tf('z20h','20','An exploded view is saved in the assembly\'s configurations.',true,'You toggle it in the ConfigurationManager.'),
+_tf('z20i','20','Balloons are added with the Balloon icon on the drawing.',true,'Annotation > Balloon.'),
+_tf('z20j','20','You hit Done after each explode step.',true,'Each move is one step.'),
+_mt('m20g','20','Animation Controller','Plays an exploded view as an animation'),
+_mt('m20h','20','Manipulator handles','Arrows used to drag parts apart'),
+_fb('f20fd','20','Right-click the exploded view in the ___ Manager to collapse it.',['configuration'],'ConfigurationManager.')
+);
+
+// ════ Additions from the Hole Wizard, Lesson 5 (sketch patterns) and Lesson 6 (revolve) slides ════
+MORE.push(
+FC('f18g','18','Clearance hole vs tapped hole','Clearance hole: slightly larger than the screw, so the screw passes through freely (a nut or a tapped part holds it).\nTapped hole: threaded, so the screw threads into it.'),
+FC('f18h','18','Reading a screw size like #2-56','#2 = the screw size (diameter).\n56 = threads per inch (thread count).\nThe length is given separately.'),
+FC('f18i','18','Tap drill','The drill size used for a hole that will be tapped. It is smaller than the screw, so the tap can cut threads into the wall. A tap drill chart lists the size for each screw.'),
+FC('f18j','18','Using the Hole Wizard in a part','Choose the hole type (counterbore, countersink, tapped…), standard and size, then click Positions and click where the holes go. Dimension the hole positions. Add the screw in the assembly with Toolbox hardware.'),
+FC('f18k','18','Sketch-mode Mirror Entities','Select the entities, then the mirror line (a construction/centerline). Draw half, mirror the rest.'),
+FC('f18l','18','Sketch-mode patterns','Linear Sketch Pattern: select all the entities (for example all 4 sides of a rectangle) and set the number and spacing.\nCircular Sketch Pattern: repeats sketch entities around a center.'),
+FC('f18m','18','Construction geometry','Lines and circles used only as guides (shown dashed). They help position and dimension real geometry but do not form the feature.'),
+FC('f18n','18','Circular Pattern of a hole (feature)','Turn on Temporary Axes, choose Circular Pattern, pick the hole, pick an axis concentric with it, choose Equal spacing and the number. Right-click the pattern > Edit to change the count.'),
+FC('f18o','18','Revolve for part of a handle','Sketch a circle with a construction line as the axis, then revolve a partial angle (such as 60°). You may need to flip the direction.'),
+_mc('y18p','18','A hole where the screw passes straight through without threads is a:',['Clearance hole','Tapped hole','Blind pocket','Slot'],0,'Clearance holes are larger than the screw.'),
+_mc('y18q','18','A hole the screw threads into is a:',['Clearance hole','Tapped hole','Countersink only','Dowel hole'],1,'Tapped = threaded.'),
+_mc('y18r','18','In the screw size #2-56, what does 56 mean?',['Length of 56 mm','56 threads per inch','56 turns to tighten','Size 56 diameter'],1,'The thread count.'),
+_mc('y18s','18','In #2-56, what does #2 describe?',['The screw size (diameter)','The number of screws','The head style','The length'],0,'#2 is the size.'),
+_mc('y18t','18','Why is a tap drill smaller than the screw?',['The tap cuts threads into the remaining wall','To save material','So the screw falls through','To change the color'],0,'The threads are formed in the wall.'),
+_mc('y18u','18','A flat-head screw sits flush in a:',['Countersunk hole','Tapped hole only','Slot','Straight pocket'],0,'Countersink gives a cone for the flat head.'),
+_mc('y18v','18','After the Hole Wizard type and size are chosen, you click the Positions tab to:',['Place the hole centres on the face','Choose the material','Add a fillet','Make the BOM'],0,'Click where the holes go, then dimension them.'),
+_mc('y18w','18','Which Cut-Extrude end condition stops at the next surface instead of going all the way?',['Up to next','Through all','Blind only','Mid plane'],0,'The lesson used "Up to next" rather than "Through all".'),
+_mc('y18x','18','To pattern holes around a part, a Circular Pattern needs a pattern:',['Axis concentric with the part','Plane only','Reference BOM','Mirror line'],0,'Use a temporary or reference axis.'),
+_mc('y18y','18','Where can you change a circular pattern from 4 holes to 5?',['Right-click the pattern in the design tree > Edit','Delete and redo','Sketch relations','Pack and Go'],0,'Edit the feature.'),
+_mc('y18z','18','What is a construction line used for?',['A guide that does not form the feature','A visible edge in the part','A section cut','A dimension style'],0,'Construction geometry is for positioning.'),
+_mc('y18aa','18','In Mirror Entities in a sketch, you select the entities and then the:',['Mirror line (construction line)','Extrude depth','Material','Hole type'],0,'The mirror line is the centerline or construction line.'),
+_mc('y18ab','18','A linear sketch pattern of one small rectangle gives 5 windows. What did you select to pattern?',['All 4 sides of the rectangle','Only one side','The origin','The plane'],0,'Select every entity of the rectangle.'),
+_mc('y18ac','18','Why get "Normal To" the face before sketching?',['So the sketch plane faces you straight on','To add a pattern','To shell the part','To mirror'],0,'It turns the view square to the face.'),
+_mc('y18ad','18','Two concentric circles need which relation to be fully defined?',['Concentric','Parallel','Perpendicular','Horizontal'],0,'The lesson added a Concentric relation.'),
+_tf('z18i','18','A clearance hole is larger than the screw.',true,'The screw passes through freely.'),
+_tf('z18j','18','In #2-56, the 56 is the screw length.',false,'It is threads per inch.'),
+_tf('z18k','18','Construction geometry becomes part of the solid.',false,'It is only a guide.'),
+_tf('z18l','18','The number of holes in a circular pattern can be edited later.',true,'Right-click > Edit.'),
+_tf('z18m','18','A tapped hole is drilled with a tap drill smaller than the screw.',true,'Then the tap cuts the threads.'),
+_tf('z18n','18','Revolve angles must always be 360°.',false,'The handle used 60°.'),
+_tf('z18o','18','A sketch Mirror Entities needs a mirror line.',true,'Often a construction line.'),
+_mt('m18i','18','Clearance hole','Larger than the screw; screw passes through'),
+_mt('m18j','18','Tapped hole','Threaded so a screw grips it'),
+_mt('m18k','18','#2-56','Size 2 screw with 56 threads per inch'),
+_mt('m18l','18','Tap drill','Drill size used before tapping a hole'),
+_mt('m18m','18','Construction line','Guide line that is not part of the feature'),
+_mt('m18n','18','Up to next','End condition that stops at the next surface'),
+_fb('f18fd','18','In #2-56, the 56 is the number of ___ per inch.',['threads'],'Thread count.'),
+_fb('f18fe','18','A ___ hole is larger than the screw so it passes through.',['clearance'],'Clearance hole.')
+);
+
 (function(){const order=[2,0,3,1,1,3,0,2];let k=0;
   MORE.forEach(q=>{if(q.type==='mc'){const t=order[k++%order.length];const tmp=q.opts[t];q.opts[t]=q.opts[q.ans];q.opts[q.ans]=tmp;q.ans=t;}});
   Q.push(...MORE);})();
@@ -1899,6 +2279,105 @@ function dlAll(show){DPARTS.forEach(p=>{const a=document.getElementById('dl-a-'+
 const FIGS={HOLE:holeFig(),DIM:dimFig(),BB:breadboardFig(),LEDS:ledPanelFig(),SERVO_NOGND:servoFig({common:false}),SERVO_OK:servoFig({common:true}),BLOCK:blockFig(),
   LINES:lineFig([['A','visible'],['B','hidden'],['C','center'],['D','phantom'],['E','cutting'],['F','section']]),
   LINES2:lineFig([['A','dimension'],['B','extension'],['C','longbreak'],['D','shortbreak'],['E','visible'],['F','hidden']])};
+// ════ FINAL-EXAM FIGURES (flowcharts, switches, pull-ups, distance sensor, BOM) ════
+(function(){
+const BOX='#163570', ST='#27498a';
+const term=(x,y,w,h,t)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${BOX}" stroke="${GOLD}" stroke-width="1.6"/>`+T(x,y+4,t,{s:12});
+const step=(x,y,w,h,t)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="${BOX}" stroke="${DIM}" stroke-width="1.5"/>`+(Array.isArray(t)?t.map((s,i)=>T(x,y+4+(i-(t.length-1)/2)*14,s,{s:11})).join(''):T(x,y+4,t,{s:11}));
+const dec=(x,y,w,h,t)=>`<polygon points="${x},${y-h/2} ${x+w/2},${y} ${x},${y+h/2} ${x-w/2},${y}" fill="${BOX}" stroke="${GRN}" stroke-width="1.6"/>`+(Array.isArray(t)?t.map((s,i)=>T(x,y+4+(i-(t.length-1)/2)*14,s,{s:11})).join(''):T(x,y+4,t,{s:11}));
+const path=(pts,lab)=>{let s=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${DIM}" stroke-width="1.5"/>`;const n=pts.length,a=pts[n-2],b=pts[n-1];s+=arrow(a[0],a[1],b[0],b[1],DIM);if(lab)s+=T(lab[0],lab[1],lab[2],{s:11,c:GOLD,b:1});return s;};
+// for-loop flowchart
+FIGS.FLOW_FOR=svgWrap(400,420,
+ term(130,24,90,28,'Start')+path([[130,38],[130,56]])+
+ step(130,74,170,32,'print("Loop starting!")')+path([[130,90],[130,112]])+
+ dec(130,150,190,70,['Another number','in range(10)?'])+
+ path([[225,150],[300,150],[300,198]],[262,142,'Yes'])+
+ step(300,216,170,32,'print("Loop number", i)')+path([[300,232],[300,262]])+
+ step(300,280,170,32,'Move i to the next number')+path([[215,280],[40,280],[40,150],[35,150]])+
+ path([[40,150],[35,150]])+
+ path([[130,185],[130,330]],[142,262,'No'])+
+ step(130,348,170,32,'print("Loop finished!")')+path([[130,364],[130,386]])+
+ term(130,400,90,28,'End'),400);
+// while-loop flowchart
+FIGS.FLOW_WHILE=svgWrap(400,480,
+ term(130,24,90,28,'Start')+path([[130,38],[130,54]])+
+ step(130,70,170,30,'print("Loop starting!")')+path([[130,85],[130,100]])+
+ step(130,116,170,30,'i = 0')+path([[130,131],[130,150]])+
+ dec(130,186,170,60,'i < 10 ?')+
+ path([[215,186],[300,186],[300,222]],[258,178,'Yes'])+
+ step(300,238,170,30,'print("Loop number", i)')+path([[300,253],[300,272]])+
+ step(300,288,170,30,'i = i + 1')+path([[215,288],[40,288],[40,186],[45,186]])+
+ path([[130,216],[130,372]],[142,300,'No'])+
+ step(130,388,170,30,'print("Loop finished!")')+path([[130,403],[130,424]])+
+ term(130,440,90,28,'End'),400);
+// if/else flowchart
+FIGS.FLOW_IF=svgWrap(420,360,
+ term(150,24,90,28,'Start')+path([[150,38],[150,56]])+
+ step(150,76,300,34,'user_name = input("Are you an engineer? ")')+path([[150,93],[150,118]])+
+ dec(150,152,210,64,'user_name == "Yes" ?')+
+ path([[150,184],[150,226]],[162,208,'Yes'])+
+ step(150,244,240,32,'print("That\'s so cool!!")')+
+ path([[255,152],[340,152],[340,244],[340,290]],[298,144,'No'])+
+ step(150,296,240,32,'print("Would you like to become one?")')+
+ path([[150,260],[150,280]])+path([[340,290],[340,296],[270,296]])+
+ path([[150,312],[150,330]])+term(150,344,90,26,'End'),420);
+// robot bump flowchart
+FIGS.FLOW_BUMP=svgWrap(420,400,
+ term(160,24,90,28,'Start')+path([[160,38],[160,56]])+
+ step(160,76,260,34,['Set up board, speed, switch pin'])+path([[160,93],[160,116]])+
+ step(160,134,160,32,'Read the switch')+path([[160,150],[160,172]])+
+ dec(160,206,160,64,'Pressed?')+
+ path([[160,238],[160,262],[100,262],[100,282]],[118,254,'Yes'])+
+ path([[240,206],[320,206],[320,282]],[280,198,'No'])+
+ step(100,300,150,32,'Stop the wheels')+step(320,300,150,32,'Drive forward')+
+ path([[100,316],[100,350]])+path([[320,316],[320,350],[100,350]])+path([[100,350],[16,350],[16,134],[80,134]]),420);
+// NO / NC switch states
+const sw=(x,y,closed,lab,sub)=>L(x,y,x+34,y,2,INK)+`<circle cx="${x+34}" cy="${y}" r="3.5" fill="${INK}"/><circle cx="${x+96}" cy="${y}" r="3.5" fill="${INK}"/>`+L(x+96,y,x+130,y,2,INK)+(closed?L(x+34,y,x+96,y,2.4,GOLD):L(x+34,y,x+90,y-24,2.4,GOLD))+T(x+65,y+34,lab,{s:12,b:1})+T(x+65,y+50,sub,{s:11,c:closed?GRN:RED});
+FIGS.NONC=svgWrap(560,260,
+ T(140,20,'NO (normally open)',{s:13,b:1,c:GOLD})+T(420,20,'NC (normally closed)',{s:13,b:1,c:GOLD})+
+ sw(10,70,false,'Not pressed','No current flows')+sw(10,160,true,'Pressed','Current flows')+
+ sw(290,70,true,'Not pressed','Current flows')+sw(290,160,false,'Pressed','No current flows'),560);
+// pull-up / pull-down
+const res=(x,y)=>L(x,y,x,y+10,2,INK)+`<polyline points="${x},${y+10} ${x-7},${y+16} ${x+7},${y+26} ${x-7},${y+36} ${x+7},${y+46} ${x-7},${y+56} ${x},${y+62}" fill="none" stroke="${INK}" stroke-width="2"/>`+L(x,y+62,x,y+72,2,INK);
+const gnd=(x,y)=>L(x,y,x,y+10,2,INK)+L(x-12,y+10,x+12,y+10,2,INK)+L(x-8,y+15,x+8,y+15,2,INK)+L(x-4,y+20,x+4,y+20,2,INK);
+FIGS.PULLUP=svgWrap(560,270,
+ T(130,18,'PULL-UP',{s:14,b:1,c:GOLD})+T(430,18,'PULL-DOWN',{s:14,b:1,c:GOLD})+
+ T(130,40,'3.3 V',{s:12,b:1})+L(130,46,130,60,2,INK)+res(130,60)+L(130,132,130,150,2,INK)+`<circle cx="130" cy="150" r="4" fill="${GOLD}"/>`+L(130,150,200,150,2,GOLD)+T(206,154,'to pin',{s:12,a:'start',c:GOLD})+
+ L(130,150,130,175,2,INK)+`<circle cx="130" cy="180" r="3.5" fill="${INK}"/>`+L(130,180,160,205,2.4,GOLD)+`<circle cx="130" cy="214" r="3.5" fill="${INK}"/>`+L(130,214,130,222,2,INK)+gnd(130,222)+
+ T(40,196,'switch',{s:11,c:DIM})+T(130,262,'Open: pin = 1   |   Pressed: pin = 0',{s:11,c:GRN})+
+ T(430,40,'3.3 V',{s:12,b:1})+L(430,46,430,100,2,INK)+`<circle cx="430" cy="106" r="3.5" fill="${INK}"/>`+L(430,106,460,131,2.4,GOLD)+`<circle cx="430" cy="140" r="3.5" fill="${INK}"/>`+L(430,140,430,150,2,INK)+`<circle cx="430" cy="150" r="4" fill="${GOLD}"/>`+L(430,150,500,150,2,GOLD)+T(506,154,'to pin',{s:12,a:'start',c:GOLD})+L(430,150,430,160,2,INK)+res(430,160)+gnd(430,232)+
+ T(340,126,'switch',{s:11,c:DIM})+T(430,262,'Open: pin = 0   |   Pressed: pin = 1',{s:11,c:GRN}),560);
+// distance sensor calibration plot (example data, Pico raw 0-65535)
+(function(){
+ const X0=60,Y0=250,W=420,H=200; const px=d=>X0+d/33*W, py=r=>Y0-r/45000*H;
+ let s='';
+ for(let d=0;d<=30;d+=6)s+=L(px(d),Y0,px(d),Y0-H,0.5,'#27498a')+T(px(d),Y0+16,String(d),{s:11});
+ for(let r=0;r<=40000;r+=10000)s+=L(X0,py(r),X0+W,py(r),0.5,'#27498a')+T(X0-6,py(r)+4,String(r),{s:10,a:'end'});
+ s+=L(X0,Y0,X0+W,Y0,2)+L(X0,Y0,X0,Y0-H,2)+T(X0+W/2,Y0+34,'Distance (in)',{s:12,b:1})+`<text transform="translate(14,${Y0-H/2}) rotate(-90)" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">Average reading (0-65535)</text>`;
+ const good=[[6,40000],[9,28100],[12,21900],[15,18100],[18,15400],[21,13500],[24,12000],[27,10900],[30,9900]];
+ const close=[[1,14000],[2,24000],[3,33000]];
+ let pts=[];for(let d=5.5;d<=30.5;d+=0.5)pts.push([px(d),py(189000*Math.pow(d,-0.867))]);
+ s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${GOLD}" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+ good.forEach(p=>s+=`<circle cx="${px(p[0])}" cy="${py(p[1])}" r="4.5" fill="${GRN}"/>`);
+ close.forEach(p=>s+=`<circle cx="${px(p[0])}" cy="${py(p[1])}" r="4.5" fill="${RED}"/>`);
+ s+=T(px(3.7),py(27500),'close range (1, 2, 3 in)',{s:11,c:RED,a:'start'})+T(px(20),py(30000),'calibration points (6 to 30 in)',{s:11,c:GRN,a:'start'})+T(px(20),py(26000),'power trendline: y = a·x^k',{s:11,c:GOLD,a:'start'});
+ FIGS.DISTCAL=svgWrap(520,300,s,520);
+})();
+// distance sensor wiring block diagram
+FIGS.DISTWIRE=svgWrap(460,200,
+ `<rect x="20" y="30" width="130" height="130" rx="8" fill="${BOX}" stroke="${DIM}" stroke-width="1.5"/>`+T(85,52,'IR distance',{s:12,b:1})+T(85,67,'sensor',{s:12,b:1})+
+ T(95,100,'Red',{s:12,c:RED,a:'start'})+T(95,125,'Black',{s:12,a:'start'})+T(95,150,'White',{s:12,a:'start'})+
+ `<rect x="300" y="30" width="140" height="130" rx="8" fill="#0d6b3a" stroke="${GRN}" stroke-width="1.5"/>`+T(370,52,'Pico 2 W',{s:12,b:1})+
+ T(312,100,'VBUS (5 V)',{s:11,a:'start'})+T(312,125,'GND',{s:11,a:'start'})+T(312,150,'GP26 (A0)',{s:11,a:'start'})+
+ L(150,96,300,96,2.4,RED)+L(150,121,300,121,2.4,INK)+L(150,146,300,146,2.4,GOLD)+
+ T(225,90,'supply',{s:10,c:DIM})+T(225,115,'ground',{s:10,c:DIM})+T(225,140,'output voltage',{s:10,c:DIM}),460);
+// Bill of materials with balloons
+FIGS.BOM=svgWrap(520,220,
+ T(260,18,'Bill of Materials',{s:13,b:1,c:GOLD})+
+ `<rect x="20" y="28" width="480" height="30" fill="#1b3f87" stroke="${DIM}"/>`+T(60,48,'Item No.',{s:12,b:1})+T(180,48,'Part',{s:12,b:1})+T(340,48,'Description',{s:12,b:1})+T(470,48,'Qty.',{s:12,b:1})+
+ [['1','Shaft Support Base','ANSI 304 Steel','1'],['2','Gear','ANSI 304 Steel','1'],['3','Shaft','ANSI 304 Steel','1'],['4','Cam','ANSI 304 Steel','1'],['5','Handle','ANSI 304 Steel','1']].map((r,i)=>`<rect x="20" y="${58+i*28}" width="480" height="28" fill="none" stroke="${DIM}"/>`+T(60,76+i*28,r[0],{s:12})+T(180,76+i*28,r[1],{s:12})+T(340,76+i*28,r[2],{s:12})+T(470,76+i*28,r[3],{s:12})).join(''),520);
+})();
+
 const figHTML=q=>q&&q.fig?FIGS[q.fig]||'':'';
 const simHTML=q=>q&&q.sim?` <a href="${SIM_URL}" target="_blank" rel="noopener" style="color:#ffc72c;font-weight:700;text-decoration:underline">🔌 Try it in the simulator: ${q.sim}</a>`:'';
 
@@ -1950,7 +2429,7 @@ function refreshTopicUI() {
   document.querySelectorAll('.trow').forEach(row => {
     row.classList.toggle('sel', selectedTopics.has(row.dataset.id));
   });
-  document.getElementById('tbadge').textContent = selectedTopics.size + '/13';
+  document.getElementById('tbadge').textContent = selectedTopics.size + '/20';
   const fc=getFiltered('fc').length, mc=getFiltered('mc').length,
         tf=getFiltered('tf').length, mt=getFiltered('match').length,
         fib=getFiltered('fib').length;
