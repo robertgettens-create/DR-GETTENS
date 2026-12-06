@@ -2012,6 +2012,40 @@ Q.push(...FINAL_Q,
   exp:"Create the ADC input once, then read, print and wait inside the loop."}
 );
 
+// ════ Additions matched to the uploaded SolidWorks slides (ref geometry, equations, exploded views & BOM) ════
+MORE.push(
+FC('f19h','19','Make a reference AXIS from…','Two points in space (line through them)\nA cylindrical or conical surface (concentric axis)\nTwo intersecting planes (axis = their line of intersection)'),
+FC('f19i','19','Make a reference PLANE from…','An existing plane or face (parallel, at an offset)\nTwo parallel planes (midway between them)\nTwo intersecting lines\nThree points\nA plane/face plus a line, edge or axis in it (pivot at an angle)'),
+FC('f19j','19','Equation for a square sketch','Draw a corner rectangle, then set the X dimension equal to the Y dimension with an equation. Change Y and X follows, so it stays square. Delete the Y-direction equation to make rectangles.'),
+FC('f19k','19','Equations to keep a ratio','An equation such as "dimple height" = 0.5 * "prism height" keeps the dimple-to-prism height ratio the same when you change the prism height. This makes a part configurable.'),
+FC('f19l','19','Mirror in the feature environment','Select the feature(s), choose Mirror, then pick a mirror plane. If no plane is in the right place, create a reference plane first.'),
+_mc('y19o','19','Which is NOT a way to create a reference axis?',['Two points in space','A cylindrical surface','Two intersecting planes','A single sketch dimension'],3,'Axes come from two points, a cylindrical or conical surface, or two intersecting planes.'),
+_mc('y19p','19','A new axis made from two intersecting planes lies:',['Along their line of intersection','Perpendicular to both','At the origin only','On the front plane'],0,'The axis becomes the line where the planes meet.'),
+_mc('y19q','19','A plane made from two parallel planes lies:',['Exactly in the middle of them','Perpendicular to both','On the first plane','At 45° between them'],0,'It is parallel to both, midway.'),
+_mc('y19r','19','To make a plane at an angle you select a plane or face and a:',['Line, edge or axis lying in it, then enter the angle','Second sketch','Mass property','Fillet'],0,'The plane pivots about the line by the angle you set.'),
+_mc('y19s','19','How many points are needed to make a plane from points?',['2','3','4','5'],1,'Three points in space.'),
+_mc('y19t','19','What is the Shell feature used for in the "cup" example?',['Making the top and bottom walls a set thickness after a revolve','Adding a pattern','Mirroring the part','Adding dimensions'],0,'The revolved body was shelled to wall thickness.'),
+_mc('y19u','19','You want X always equal to Y so a sketch stays square. You:',['Add an equation setting X = Y','Delete dimension Y','Use Mirror','Use Shell'],0,'An equation links the two dimensions.'),
+_mc('y19v','19','Why use equations for a configurable part?',['One change updates the linked sizes','They make the file smaller','They add colour','They create the assembly'],0,'Change one value and the linked dimensions follow.'),
+_mc('y19w','19','Before you mirror a feature about a spot with no plane, you should:',['Create a reference plane there','Delete the feature','Use Shell','Export the part'],0,'A reference plane gives the mirror a plane.'),
+_tf('z19i','19','A reference axis can be made from a cylindrical surface.',true,'SolidWorks creates a concentric axis.'),
+_tf('z19j','19','A reference plane can be made from three points.',true,'Three points define a plane.'),
+_tf('z19k','19','Equations can keep a ratio between two dimensions when a size changes.',true,'For example dimple height = 0.5 × prism height.'),
+_tf('z19l','19','A Mirror needs a plane, so you may have to create a reference plane first.',true,'Mirror uses a plane or flat face.'),
+_mc('y20n','20','What do you click after each explode step in the Exploded View tool?',['Done','Rebuild','Mirror','Close sketch'],0,'Hit Done after each step.'),
+_mc('y20o','20','Where can you switch an assembly between exploded and collapsed?',['Configuration Manager (right-click)','Hole Wizard','Equations dialog','Sketch toolbar'],0,'Right-click the exploded view in the ConfigurationManager.'),
+_mc('y20p','20','What does the Animation Controller do for an exploded view?',['Plays the explosion as an animation','Edits dimensions','Creates the BOM','Mirrors parts'],0,'It animates exploding and collapsing.'),
+_mc('y20q','20','What does an Explode Line Sketch add?',['Connecting lines showing the path between parts','Balloons','A BOM','A section view'],0,'For example a line between the wheel and its face.'),
+_mc('y20r','20','What are the Manipulator Handles (triad arrows) used for?',['Dragging a component along an axis to explode it','Setting material','Adding fillets','Naming the sketch'],0,'Drag along an arrow of the triad.'),
+_mc('y20s','20','Where do you add a Bill of Materials and balloons?',['In the drawing of the assembly','In the sketch environment','In Hole Wizard','In Pack and Go'],0,'In the drawing environment, on an assembly view.'),
+_tf('z20h','20','An exploded view is saved in the assembly\'s configurations.',true,'You toggle it in the ConfigurationManager.'),
+_tf('z20i','20','Balloons are added with the Balloon icon on the drawing.',true,'Annotation > Balloon.'),
+_tf('z20j','20','You hit Done after each explode step.',true,'Each move is one step.'),
+_mt('m20g','20','Animation Controller','Plays an exploded view as an animation'),
+_mt('m20h','20','Manipulator handles','Arrows used to drag parts apart'),
+_fb('f20fd','20','Right-click the exploded view in the ___ Manager to collapse it.',['configuration'],'ConfigurationManager.')
+);
+
 (function(){const order=[2,0,3,1,1,3,0,2];let k=0;
   MORE.forEach(q=>{if(q.type==='mc'){const t=order[k++%order.length];const tmp=q.opts[t];q.opts[t]=q.opts[q.ans];q.opts[q.ans]=tmp;q.ans=t;}});
   Q.push(...MORE);})();
