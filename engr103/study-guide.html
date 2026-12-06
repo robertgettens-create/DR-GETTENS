@@ -2046,6 +2046,49 @@ _mt('m20h','20','Manipulator handles','Arrows used to drag parts apart'),
 _fb('f20fd','20','Right-click the exploded view in the ___ Manager to collapse it.',['configuration'],'ConfigurationManager.')
 );
 
+// ════ Additions from the Hole Wizard, Lesson 5 (sketch patterns) and Lesson 6 (revolve) slides ════
+MORE.push(
+FC('f18g','18','Clearance hole vs tapped hole','Clearance hole: slightly larger than the screw, so the screw passes through freely (a nut or a tapped part holds it).\nTapped hole: threaded, so the screw threads into it.'),
+FC('f18h','18','Reading a screw size like #2-56','#2 = the screw size (diameter).\n56 = threads per inch (thread count).\nThe length is given separately.'),
+FC('f18i','18','Tap drill','The drill size used for a hole that will be tapped. It is smaller than the screw, so the tap can cut threads into the wall. A tap drill chart lists the size for each screw.'),
+FC('f18j','18','Using the Hole Wizard in a part','Choose the hole type (counterbore, countersink, tapped…), standard and size, then click Positions and click where the holes go. Dimension the hole positions. Add the screw in the assembly with Toolbox hardware.'),
+FC('f18k','18','Sketch-mode Mirror Entities','Select the entities, then the mirror line (a construction/centerline). Draw half, mirror the rest.'),
+FC('f18l','18','Sketch-mode patterns','Linear Sketch Pattern: select all the entities (for example all 4 sides of a rectangle) and set the number and spacing.\nCircular Sketch Pattern: repeats sketch entities around a center.'),
+FC('f18m','18','Construction geometry','Lines and circles used only as guides (shown dashed). They help position and dimension real geometry but do not form the feature.'),
+FC('f18n','18','Circular Pattern of a hole (feature)','Turn on Temporary Axes, choose Circular Pattern, pick the hole, pick an axis concentric with it, choose Equal spacing and the number. Right-click the pattern > Edit to change the count.'),
+FC('f18o','18','Revolve for part of a handle','Sketch a circle with a construction line as the axis, then revolve a partial angle (such as 60°). You may need to flip the direction.'),
+_mc('y18p','18','A hole where the screw passes straight through without threads is a:',['Clearance hole','Tapped hole','Blind pocket','Slot'],0,'Clearance holes are larger than the screw.'),
+_mc('y18q','18','A hole the screw threads into is a:',['Clearance hole','Tapped hole','Countersink only','Dowel hole'],1,'Tapped = threaded.'),
+_mc('y18r','18','In the screw size #2-56, what does 56 mean?',['Length of 56 mm','56 threads per inch','56 turns to tighten','Size 56 diameter'],1,'The thread count.'),
+_mc('y18s','18','In #2-56, what does #2 describe?',['The screw size (diameter)','The number of screws','The head style','The length'],0,'#2 is the size.'),
+_mc('y18t','18','Why is a tap drill smaller than the screw?',['The tap cuts threads into the remaining wall','To save material','So the screw falls through','To change the color'],0,'The threads are formed in the wall.'),
+_mc('y18u','18','A flat-head screw sits flush in a:',['Countersunk hole','Tapped hole only','Slot','Straight pocket'],0,'Countersink gives a cone for the flat head.'),
+_mc('y18v','18','After the Hole Wizard type and size are chosen, you click the Positions tab to:',['Place the hole centres on the face','Choose the material','Add a fillet','Make the BOM'],0,'Click where the holes go, then dimension them.'),
+_mc('y18w','18','Which Cut-Extrude end condition stops at the next surface instead of going all the way?',['Up to next','Through all','Blind only','Mid plane'],0,'The lesson used "Up to next" rather than "Through all".'),
+_mc('y18x','18','To pattern holes around a part, a Circular Pattern needs a pattern:',['Axis concentric with the part','Plane only','Reference BOM','Mirror line'],0,'Use a temporary or reference axis.'),
+_mc('y18y','18','Where can you change a circular pattern from 4 holes to 5?',['Right-click the pattern in the design tree > Edit','Delete and redo','Sketch relations','Pack and Go'],0,'Edit the feature.'),
+_mc('y18z','18','What is a construction line used for?',['A guide that does not form the feature','A visible edge in the part','A section cut','A dimension style'],0,'Construction geometry is for positioning.'),
+_mc('y18aa','18','In Mirror Entities in a sketch, you select the entities and then the:',['Mirror line (construction line)','Extrude depth','Material','Hole type'],0,'The mirror line is the centerline or construction line.'),
+_mc('y18ab','18','A linear sketch pattern of one small rectangle gives 5 windows. What did you select to pattern?',['All 4 sides of the rectangle','Only one side','The origin','The plane'],0,'Select every entity of the rectangle.'),
+_mc('y18ac','18','Why get "Normal To" the face before sketching?',['So the sketch plane faces you straight on','To add a pattern','To shell the part','To mirror'],0,'It turns the view square to the face.'),
+_mc('y18ad','18','Two concentric circles need which relation to be fully defined?',['Concentric','Parallel','Perpendicular','Horizontal'],0,'The lesson added a Concentric relation.'),
+_tf('z18i','18','A clearance hole is larger than the screw.',true,'The screw passes through freely.'),
+_tf('z18j','18','In #2-56, the 56 is the screw length.',false,'It is threads per inch.'),
+_tf('z18k','18','Construction geometry becomes part of the solid.',false,'It is only a guide.'),
+_tf('z18l','18','The number of holes in a circular pattern can be edited later.',true,'Right-click > Edit.'),
+_tf('z18m','18','A tapped hole is drilled with a tap drill smaller than the screw.',true,'Then the tap cuts the threads.'),
+_tf('z18n','18','Revolve angles must always be 360°.',false,'The handle used 60°.'),
+_tf('z18o','18','A sketch Mirror Entities needs a mirror line.',true,'Often a construction line.'),
+_mt('m18i','18','Clearance hole','Larger than the screw; screw passes through'),
+_mt('m18j','18','Tapped hole','Threaded so a screw grips it'),
+_mt('m18k','18','#2-56','Size 2 screw with 56 threads per inch'),
+_mt('m18l','18','Tap drill','Drill size used before tapping a hole'),
+_mt('m18m','18','Construction line','Guide line that is not part of the feature'),
+_mt('m18n','18','Up to next','End condition that stops at the next surface'),
+_fb('f18fd','18','In #2-56, the 56 is the number of ___ per inch.',['threads'],'Thread count.'),
+_fb('f18fe','18','A ___ hole is larger than the screw so it passes through.',['clearance'],'Clearance hole.')
+);
+
 (function(){const order=[2,0,3,1,1,3,0,2];let k=0;
   MORE.forEach(q=>{if(q.type==='mc'){const t=order[k++%order.length];const tmp=q.opts[t];q.opts[t]=q.opts[q.ans];q.opts[q.ans]=tmp;q.ans=t;}});
   Q.push(...MORE);})();
