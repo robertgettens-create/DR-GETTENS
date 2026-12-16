@@ -1,0 +1,4133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manufacturing Processes</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #12131a;
+      color: #dde1f0;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #sidebar {
+      width: 270px;
+      min-width: 270px;
+      background: #1a1d2e;
+      border-right: 1px solid #2a2d45;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 20px 16px;
+      overflow-y: auto;
+    }
+    #sidebar h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #7eb8f7;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-bottom: 1px solid #2a2d45;
+      padding-bottom: 12px;
+    }
+    .section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #5a6080;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 7px;
+    }
+
+    /* 2-column category grid */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .class-group { margin-bottom: 6px; }
+    .class-header {
+      font-size: 0.60rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 7px;
+      margin-bottom: 5px;
+      border-radius: 4px;
+    }
+    .class-header.primary   { color:#5ab0f0; border-left:2px solid #5ab0f0; background:rgba(90,176,240,.08); }
+    .class-header.secondary { color:#f07850; border-left:2px solid #f07850; background:rgba(240,120,80,.08); }
+    .class-header.post      { color:#cc8840; border-left:2px solid #cc8840; background:rgba(200,136,64,.08); }
+    .class-header.powder    { color:#50c0a0; border-left:2px solid #50c0a0; background:rgba(60,180,150,.08); }
+    .cat-btn {
+      padding: 9px 4px;
+      background: #1e2238;
+      border: 1px solid #2e3355;
+      border-radius: 7px;
+      color: #9ba8c8;
+      cursor: pointer;
+      font-size: 0.70rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.35;
+      transition: background .18s, border-color .18s, color .18s;
+    }
+    .cat-btn:hover { background:#253060; border-color:#4a6bcc; color:#c8d8ff; }
+    .cat-btn.active { background:#2751b8; border-color:#4a79ff; color:#fff; }
+
+    /* Sub-process list */
+    .sub-grid { display: flex; flex-direction: column; gap: 5px; }
+    .sub-btn {
+      padding: 8px 10px;
+      background: #1e2238;
+      border: 1px solid #2e3355;
+      border-radius: 7px;
+      color: #9ba8c8;
+      cursor: pointer;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-align: left;
+      transition: background .18s, border-color .18s, color .18s;
+    }
+    .sub-btn:hover { background:#253060; border-color:#4a6bcc; color:#c8d8ff; }
+    .sub-btn.active { background:#0e4a2a; border-color:#2aaa66; color:#66ffbb; }
+
+    /* Info panel */
+    .info-panel {
+      background: #1e2238;
+      border: 1px solid #2a2d45;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      line-height: 2;
+    }
+    .info-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .info-key { color: #5a6080; font-size: 0.71rem; white-space: nowrap; }
+    .info-val { color: #c8d8ff; font-weight: 600; font-size: 0.74rem; text-align: right; }
+
+    /* Details panel */
+    .details-panel {
+      background: #161828; border: 1px solid #2a2d45;
+      border-radius: 8px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 7px;
+      font-size: 0.72rem;
+    }
+    .det-hrow { display:flex; justify-content:space-between; align-items:center; }
+    .det-key  { color:#5a6080; font-size:0.63rem; font-weight:700; text-transform:uppercase; letter-spacing:.8px; }
+    .det-complexity { font-weight:700; font-size:0.68rem; padding:2px 7px; border-radius:3px; }
+    .det-complexity.low       { color:#66cc88; background:rgba(100,200,120,.13); }
+    .det-complexity.moderate  { color:#e0c040; background:rgba(220,190,60,.13); }
+    .det-complexity.high      { color:#f09040; background:rgba(240,140,60,.13); }
+    .det-complexity.very-high { color:#e06060; background:rgba(220,80,80,.13); }
+    .det-complexity-sub { color:#5a6888; font-size:0.65rem; line-height:1.4; font-style:italic; }
+    .det-group-lbl { font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.8px; margin-bottom:3px; }
+    .det-group-lbl.pro { color:#3a8a54; }
+    .det-group-lbl.con { color:#8a3a3a; }
+    .det-item { display:flex; gap:5px; font-size:0.68rem; line-height:1.4; margin-bottom:2px; }
+    .det-item .dot { flex-shrink:0; margin-top:1px; font-size:0.7rem; }
+    .det-item.pro { color:#90c8a8; } .det-item.pro .dot { color:#55bb77; }
+    .det-item.con { color:#c89090; } .det-item.con .dot { color:#bb5555; }
+    .det-tol-row { display:flex; justify-content:space-between; align-items:center; padding-top:5px; border-top:1px solid #1e2238; }
+
+    /* Category contextual note (e.g. hot/cold working for Forming) */
+    .cat-note {
+      background:#1a1e30; border:1px solid #2a3050;
+      border-radius:8px; padding:10px 12px;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .cat-note-row { display:flex; gap:8px; align-items:flex-start; }
+    .cat-note-badge {
+      font-size:0.62rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:0.6px; padding:2px 7px; border-radius:3px;
+      flex-shrink:0; margin-top:1px;
+    }
+    .cat-note-badge.hot  { color:#ff9040; background:rgba(255,140,60,.15); border:1px solid rgba(255,140,60,.28); }
+    .cat-note-badge.cold { color:#60c0ff; background:rgba(60,160,255,.15); border:1px solid rgba(60,160,255,.28); }
+    .cat-note-text { color:#7888a8; font-size:0.68rem; line-height:1.45; }
+    .det-val { color:#8898b8; font-size:0.70rem; }
+
+    /* Controls */
+    .ctrl-row { display: flex; gap: 8px; }
+    .ctrl-btn {
+      flex: 1;
+      padding: 8px;
+      background: #1e2238;
+      border: 1px solid #2e3355;
+      border-radius: 7px;
+      color: #9ba8c8;
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 600;
+      transition: background .18s, border-color .18s, color .18s;
+    }
+    .ctrl-btn:hover { background:#253060; border-color:#4a6bcc; color:#c8d8ff; }
+    .ctrl-btn.running { background:#2751b8; border-color:#4a79ff; color:#fff; }
+
+    .spd-row { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+    .spd-lbl { display: flex; justify-content: space-between; font-size: .73rem; }
+    .spd-lbl span:first-child { color:#6878a0; }
+    .spd-lbl span:last-child  { color:#c8d8ff; font-weight:600; }
+    input[type=range] { width:100%; accent-color:#4a79ff; }
+
+    .hint { font-size:.71rem; color:#454a65; line-height:1.85; }
+
+    /* Step buttons */
+    .step-section { display:none; }
+    .step-section.visible { display:block; }
+    .step-grid { display:flex; flex-direction:column; gap:5px; }
+    .step-btn {
+      padding:7px 10px;
+      background:#1e2238; border:1px solid #2e3355; border-radius:7px;
+      color:#9ba8c8; cursor:pointer; font-size:.73rem; font-weight:600;
+      text-align:left; transition:background .18s, border-color .18s, color .18s;
+    }
+    .step-btn:hover  { background:#253060; border-color:#4a6bcc; color:#c8d8ff; }
+    .step-btn.active { background:#2a1808; border-color:#c07030; color:#ffcc88; }
+
+    /* Canvas */
+    #canvas-wrap { flex:1; position:relative; overflow:hidden; background:#0d0f1a; }
+    canvas { display:block; }
+    .stage-badge {
+      position:absolute; top:12px; right:14px;
+      background:rgba(39,81,184,.25); border:1px solid #2751b8;
+      border-radius:5px; padding:4px 12px;
+      font-size:.72rem; color:#7eb8f7; pointer-events:none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="sidebar">
+  <h1>Manufacturing<br>Processes</h1>
+
+  <div>
+    <div class="section-label">Category</div>
+    <div class="class-group">
+      <div class="class-header primary">Primary Shaping</div>
+      <div class="cat-grid">
+        <button class="cat-btn active" data-cat="casting">Casting</button>
+        <button class="cat-btn"        data-cat="forming">Forming</button>
+        <button class="cat-btn"        data-cat="molding">Molding</button>
+        <button class="cat-btn"        data-cat="additive">Additive</button>
+      </div>
+    </div>
+    <div class="class-group">
+      <div class="class-header powder">Powder Processing</div>
+      <div class="cat-grid">
+        <button class="cat-btn" data-cat="powderProcessing">Sintering</button>
+      </div>
+    </div>
+    <div class="class-group">
+      <div class="class-header secondary">Secondary Shaping</div>
+      <div class="cat-grid">
+        <button class="cat-btn"        data-cat="machining">Machining</button>
+        <button class="cat-btn"        data-cat="joining">Joining</button>
+      </div>
+    </div>
+    <div class="class-group">
+      <div class="class-header post">Heat Treatment</div>
+      <div class="cat-grid">
+        <button class="cat-btn" data-cat="annealing">Annealing</button>
+        <button class="cat-btn" data-cat="quenching">Quenching</button>
+        <button class="cat-btn" data-cat="tempering">Tempering</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="forming-note" style="display:none">
+    <div class="section-label">Working Temperature</div>
+    <div class="cat-note">
+      <div class="cat-note-row">
+        <span class="cat-note-badge hot">Hot</span>
+        <span class="cat-note-text">Above recrystallization temp (~0.6 T<sub>melt</sub>) — large deformation, no work hardening, grain refinement</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge cold">Cold</span>
+        <span class="cat-note-text">Below recrystallization temp — strain hardening increases strength &amp; hardness, reduces ductility</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="annealing-note" style="display:none">
+    <div class="section-label">Annealing Types</div>
+    <div class="cat-note">
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#cc8040;background:rgba(200,120,40,.15);border:1px solid rgba(200,120,40,.28)">Process</span>
+        <span class="cat-note-text">Heat below Ac₁ — partial recrystallization of cold-worked steel; restores ductility without full softening</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#a0b0cc;background:rgba(120,150,200,.12);border:1px solid rgba(120,150,200,.25)">Stress Relief</span>
+        <span class="cat-note-text">Low temp, no phase change — removes residual stresses from welding, casting, or machining</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#80c0a0;background:rgba(80,180,120,.12);border:1px solid rgba(80,180,120,.25)">Normalize</span>
+        <span class="cat-note-text">Heat above Ac₃, air cool — refines grain size and homogenizes microstructure; improves machinability</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#c0a060;background:rgba(180,150,60,.12);border:1px solid rgba(180,150,60,.25)">Spheroidize</span>
+        <span class="cat-note-text">Long hold near Ac₁ — forms spherical cementite; maximum softness for high-carbon steels</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#8090c8;background:rgba(100,120,200,.12);border:1px solid rgba(100,120,200,.25)">Full</span>
+        <span class="cat-note-text">Heat above Ac₃, furnace cool — maximum softening; used before hardening or heavy forming</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="quenching-note" style="display:none">
+    <div class="section-label">Quench Media</div>
+    <div class="cat-note">
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#80b0d8;background:rgba(80,140,210,.12);border:1px solid rgba(80,140,210,.28)">Water / Brine</span>
+        <span class="cat-note-text">Most severe cooling — maximum hardness; higher risk of distortion or quench cracking</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#c0a040;background:rgba(180,140,40,.12);border:1px solid rgba(180,140,40,.28)">Oil</span>
+        <span class="cat-note-text">Moderate cooling rate — good for alloy steels; reduces stress and distortion vs. water</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#90c090;background:rgba(90,170,90,.12);border:1px solid rgba(90,170,90,.28)">Polymer / Air</span>
+        <span class="cat-note-text">Mild to moderate; adjustable severity — used for low-distortion and air-hardening steels</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="tempering-note" style="display:none">
+    <div class="section-label">Tempering Temperatures</div>
+    <div class="cat-note">
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#c09050;background:rgba(180,130,50,.12);border:1px solid rgba(180,130,50,.28)">Low 150–250 °C</span>
+        <span class="cat-note-text">High hardness retained — cutting tools, dies, and wear-resistant surfaces</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#a0b080;background:rgba(130,160,80,.12);border:1px solid rgba(130,160,80,.28)">Medium 300–500 °C</span>
+        <span class="cat-note-text">Balanced hardness / toughness — springs, die steels, structural components</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#80b0c0;background:rgba(80,150,180,.12);border:1px solid rgba(80,150,180,.28)">High 500–650 °C</span>
+        <span class="cat-note-text">Maximum toughness — gears, shafts, crankshafts; significant hardness reduction</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="sintering-note" style="display:none">
+    <div class="section-label">Common Materials</div>
+    <div class="cat-note">
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#50c0a0;background:rgba(60,180,150,.12);border:1px solid rgba(60,180,150,.28)">Al₂O₃</span>
+        <span class="cat-note-text">Alumina — high hardness, wear resistance; orthopedic and dental implants</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#78b8e0;background:rgba(80,150,210,.12);border:1px solid rgba(80,150,210,.28)">ZrO₂</span>
+        <span class="cat-note-text">Zirconia — high toughness, white color; dental crowns and femoral heads</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#c0a880;background:rgba(180,155,90,.12);border:1px solid rgba(180,155,90,.28)">HA</span>
+        <span class="cat-note-text">Hydroxyapatite — bioactive, bone-like mineral; coatings and bone graft scaffolds</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#a090b8;background:rgba(140,120,180,.12);border:1px solid rgba(140,120,180,.28)">Metal PM</span>
+        <span class="cat-note-text">Ti, Co-Cr, stainless — powder metallurgy route for complex porous implants</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="additive-note" style="display:none">
+    <div class="section-label">Biomaterials Relevance</div>
+    <div class="cat-note">
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#78b0e8;background:rgba(80,140,220,.12);border:1px solid rgba(80,140,220,.28)">LPBF / SLM</span>
+        <span class="cat-note-text">Ti-6Al-4V and Co-Cr-Mo implants with porous lattice structures tuned for osseointegration and bone stiffness matching</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#80c890;background:rgba(80,180,110,.12);border:1px solid rgba(80,180,110,.28)">FDM / SLA</span>
+        <span class="cat-note-text">Polymer scaffolds, anatomical models, and surgical guides — PEEK, PCL, and bioresorbable polymers</span>
+      </div>
+      <div class="cat-note-row">
+        <span class="cat-note-badge" style="color:#c0a860;background:rgba(180,150,60,.12);border:1px solid rgba(180,150,60,.28)">Patient-Specific</span>
+        <span class="cat-note-text">All AM routes allow patient-matched geometries from CT/MRI scan data — no extra tooling required</span>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Process</div>
+    <div class="sub-grid" id="sub-grid"></div>
+  </div>
+
+  <div class="step-section" id="step-section">
+    <div class="section-label">Steps</div>
+    <div class="step-grid" id="step-grid"></div>
+  </div>
+
+  <div>
+    <div class="section-label">Info</div>
+    <div class="info-panel">
+      <div class="info-row"><span class="info-key">Process</span>    <span class="info-val" id="inf-name">Sand Casting</span></div>
+      <div class="info-row"><span class="info-key">Materials</span>   <span class="info-val" id="inf-mat">Metals, Alloys</span></div>
+      <div class="info-row"><span class="info-key">Temperature</span> <span class="info-val" id="inf-temp">700–1600 °C</span></div>
+      <div class="info-row"><span class="info-key">Stage</span>        <span class="info-val" id="inf-stage">—</span></div>
+    </div>
+  </div>
+
+  <div id="details-section" style="display:none">
+    <div class="section-label">Details</div>
+    <div class="details-panel">
+      <div class="det-hrow">
+        <span class="det-key">Complexity</span>
+        <span class="det-complexity" id="det-complexity">—</span>
+      </div>
+      <div class="det-complexity-sub" id="det-complexity-sub"></div>
+      <div>
+        <div class="det-group-lbl pro">Benefits</div>
+        <div id="det-pros"></div>
+      </div>
+      <div>
+        <div class="det-group-lbl con">Drawbacks</div>
+        <div id="det-cons"></div>
+      </div>
+      <div class="det-tol-row">
+        <span class="det-key">Typical Tolerance</span>
+        <span class="det-val" id="det-tolerance">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Controls</div>
+    <div class="ctrl-row">
+      <button class="ctrl-btn running" id="btn-play">⏸ Pause</button>
+      <button class="ctrl-btn"          id="btn-reset">↺ Reset</button>
+    </div>
+    <div class="spd-row">
+      <div class="spd-lbl"><span>Speed</span><span id="spd-val">1×</span></div>
+      <input type="range" id="spd-slider" min="0.25" max="4" step="0.25" value="1">
+    </div>
+  </div>
+
+  <p class="hint">Animated 2D schematic cross-sections of the six main manufacturing process families, inspired by <em>The Efficient Engineer</em>.</p>
+</div>
+
+<div id="canvas-wrap">
+  <canvas id="canvas"></canvas>
+  <div class="stage-badge" id="stage-badge">Sand Casting · Filling</div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  CANVAS
+// ══════════════════════════════════════
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+let W = 0, H = 0;
+
+// Declare these here so resizeCanvas can safely reference them
+let currentSim = null, running = true, speed = 1, animId = null, lastTs = 0;
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvas-wrap');
+  W = canvas.width  = wrap.clientWidth;
+  H = canvas.height = wrap.clientHeight;
+  if (currentSim) currentSim.onResize();
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// ══════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════
+const lerp  = (a,b,t) => a+(b-a)*t;
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+const sat   = t => clamp(t,0,1);
+const ease  = t => t<.5 ? 2*t*t : -1+(4-2*t)*t;
+const easeO = t => t*(2-t);
+
+function rrect(x,y,w,h,r=6){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+function arrow(x1,y1,x2,y2,col='#ffc040',lw=2,hs=10){
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  if(len<1) return;
+  const ux=dx/len,uy=dy/len;
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.fillStyle=col; ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-hs*(ux+uy*.45),y2-hs*(uy-ux*.45));
+  ctx.lineTo(x2-hs*(ux-uy*.45),y2-hs*(uy+ux*.45));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+
+function lbl(text,x,y,{align='center',color='#8090b4',size=11,bold=false}={}){
+  ctx.save();
+  ctx.font=`${bold?'700 ':''}${size}px 'Segoe UI',sans-serif`;
+  ctx.fillStyle=color; ctx.textAlign=align;
+  ctx.fillText(text,x,y); ctx.restore();
+}
+
+function hatch(x,y,w,h,sp=9,col='rgba(0,0,0,.35)'){
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1;
+  ctx.beginPath();
+  const d=Math.hypot(w,h);
+  for(let i=-d;i<d*2;i+=sp){
+    ctx.moveTo(x+i, y); ctx.lineTo(x+i-h, y+h);
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip(); ctx.stroke();
+  ctx.restore(); ctx.restore();
+}
+
+function grid(){
+  ctx.fillStyle='#0d0f1a'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.028)'; ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let x=0;x<=W;x+=40){ctx.moveTo(x,0);ctx.lineTo(x,H);}
+  for(let y=0;y<=H;y+=40){ctx.moveTo(0,y);ctx.lineTo(W,y);}
+  ctx.stroke();
+}
+
+// Thin-line rotational motion indicator on a circle
+function spinMark(cx,cy,r,t,col='rgba(200,220,255,.4)'){
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.5;
+  for(let i=0;i<8;i++){
+    const a=(i/8)*Math.PI*2+t*Math.PI*6;
+    ctx.beginPath();
+    ctx.moveTo(cx+(r*.55)*Math.cos(a),cy+(r*.55)*Math.sin(a));
+    ctx.lineTo(cx+r*.9*Math.cos(a),cy+r*.9*Math.sin(a));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Molten-material color (orange→dark red as it solidifies)
+function moltCol(solid){
+  const r=lerp(255,140,solid), g=lerp(120,50,solid), b=lerp(0,20,solid);
+  return `rgb(${r|0},${g|0},${b|0})`;
+}
+
+// ══════════════════════════════════════
+//  ANIMATION FRAMEWORK
+// ══════════════════════════════════════
+// (currentSim, running, speed, animId, lastTs declared near top with canvas setup)
+
+function animate(ts){
+  const dt=Math.min((ts-lastTs)/1000,.05)*speed;
+  lastTs=ts;
+  try {
+    if(running && currentSim) currentSim.step(dt);
+    if(currentSim) currentSim.draw();
+  } catch(e) {
+    document.getElementById('stage-badge').textContent = 'ERR: ' + e.message;
+    console.error('animate error:', e);
+  }
+  animId=requestAnimationFrame(animate);
+}
+
+function loadSim(sim){
+  if(currentSim && currentSim.cleanup) currentSim.cleanup();
+  currentSim=sim;
+  if(sim.steps){ sim.currentStep=0; }
+  sim.init();
+  document.getElementById('inf-name').textContent  = sim.meta.name;
+  document.getElementById('inf-mat').textContent   = sim.meta.mat;
+  document.getElementById('inf-temp').textContent  = sim.meta.temp;
+  document.getElementById('inf-stage').textContent = '—';
+  buildStepMenu(sim);
+  buildDetails(sim);
+}
+
+function buildDetails(sim){
+  const key=Object.keys(SIMS).find(k=>SIMS[k].sim===sim);
+  const d=key?DETAILS[key]:null;
+  const section=document.getElementById('details-section');
+  if(!d){ section.style.display='none'; return; }
+  section.style.display='';
+
+  // Complexity badge
+  const ct=d.complexity;
+  let level,label;
+  if(ct.startsWith('Very High'))        { level='very-high'; label='Very High'; }
+  else if(ct.startsWith('High'))         { level='high';      label='High'; }
+  else if(ct.startsWith('Moderate–High')){ level='high';      label='Moderate–High'; }
+  else if(ct.startsWith('Low–Moderate')) { level='moderate';  label='Low–Moderate'; }
+  else if(ct.startsWith('Moderate'))     { level='moderate';  label='Moderate'; }
+  else                                   { level='low';       label='Low'; }
+  const ce=document.getElementById('det-complexity');
+  ce.className='det-complexity '+level; ce.textContent=label;
+  document.getElementById('det-complexity-sub').textContent=ct.split('—').slice(1).join('—').trim();
+
+  // Pros / cons
+  document.getElementById('det-pros').innerHTML=
+    d.pros.map(p=>`<div class="det-item pro"><span class="dot">✓</span><span>${p}</span></div>`).join('');
+  document.getElementById('det-cons').innerHTML=
+    d.cons.map(c=>`<div class="det-item con"><span class="dot">✗</span><span>${c}</span></div>`).join('');
+
+  // Tolerance
+  document.getElementById('det-tolerance').textContent=d.tolerance||'—';
+}
+
+function buildStepMenu(sim){
+  const section=document.getElementById('step-section');
+  const grid=document.getElementById('step-grid');
+  grid.innerHTML='';
+  if(!sim.steps||!sim.steps.length){ section.classList.remove('visible'); return; }
+  section.classList.add('visible');
+  sim.steps.forEach((step,i)=>{
+    const btn=document.createElement('button');
+    btn.className='step-btn'+(i===0?' active':'');
+    btn.textContent=`${i+1}. ${step.label}`;
+    btn.dataset.step=i;
+    btn.addEventListener('click',()=>selectStep(i));
+    grid.appendChild(btn);
+  });
+}
+
+function selectStep(n){
+  document.querySelectorAll('.step-btn').forEach(b=>b.classList.toggle('active',+b.dataset.step===n));
+  if(currentSim){ currentSim.currentStep=n; currentSim.init(); }
+}
+
+function setStage(stage,simName){
+  document.getElementById('inf-stage').textContent=stage;
+  document.getElementById('stage-badge').textContent=`${simName} · ${stage}`;
+}
+
+// ══════════════════════════════════════
+//  CASTING — SAND CASTING
+// ══════════════════════════════════════
+const SandCasting = {
+  meta:{name:'Sand Casting',mat:'Metals, Alloys',temp:'700–1600 °C',cat:'Casting'},
+  steps:[
+    {label:'Pattern & Mold Making', period:9},
+    {label:'Gating System',         period:8},
+    {label:'Pouring',               period:11},
+    {label:'Solidification',        period:12},
+  ],
+  currentStep:0, t:0,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/(this.steps[this.currentStep]?.period||9))%1; },
+  draw(){
+    grid();
+    switch(this.currentStep){
+      case 0: this.s0(); break;
+      case 1: this.s1(); break;
+      case 2: this.s2(); break;
+      default:this.s3(); break;
+    }
+  },
+  // ── Shared geometry ────────────────────────────────
+  _geom(){
+    const cx=W/2, cy=H*.47;
+    const mw=Math.min(W*.60,440), mh=Math.min(H*.52,300);
+    const mx=cx-mw/2, my=cy-mh/2, hH=mh/2;
+    const cvW=mw*.28, cvH=mh*.44;
+    const cvX=cx-cvW/2, cvTop=cy-cvH/2;
+    const spW=18, spX=mx+mw*.18;   // sprue centre-x
+    const rsW=14, rsX=mx+mw*.82;   // riser centre-x
+    const runH=13;
+    return {cx,cy,mw,mh,mx,my,hH,cvW,cvH,cvX,cvTop,spW,spX,rsW,rsX,runH};
+  },
+  // ── Draw a sand block ──────────────────────────────
+  _sand(x,y,w,h){
+    ctx.fillStyle='#5c4828'; rrect(x,y,w,h,5); ctx.fill();
+    hatch(x,y,w,h,10,'rgba(0,0,0,.30)');
+    ctx.strokeStyle='#3a2c10'; ctx.lineWidth=2; rrect(x,y,w,h,5); ctx.stroke();
+  },
+  // ── Draw pouring cup above sprue ───────────────────
+  _cup(spX,spW,topY){
+    const cw=30;
+    ctx.fillStyle='#3a3020';
+    ctx.beginPath();
+    ctx.moveTo(spX-cw,topY-22); ctx.lineTo(spX+cw,topY-22);
+    ctx.lineTo(spX+spW/2,topY); ctx.lineTo(spX-spW/2,topY);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#8a7240'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='#0d0f1a';
+    ctx.beginPath();
+    ctx.moveTo(spX-cw+5,topY-20); ctx.lineTo(spX+cw-5,topY-20);
+    ctx.lineTo(spX+spW/2-1,topY-1); ctx.lineTo(spX-spW/2+1,topY-1);
+    ctx.closePath(); ctx.fill();
+  },
+  // ── STEP 0 : Pattern & Mold Making ────────────────
+  s0(){
+    const {cx,cy,mw,mh,mx,my,hH,cvW,cvH,cvX,cvTop}=this._geom();
+    const t=this.t;
+    let stage;
+    if(t<.15)      stage='Pattern in flask';
+    else if(t<.42) stage='Packing sand';
+    else if(t<.60) stage='Removing pattern';
+    else if(t<.82) stage='Cavity formed';
+    else           stage='Mold assembled';
+    setStage(stage,'Sand Casting');
+
+    // Cope separation: opens .60→.72, holds .72→.85, closes .85→1.0
+    let copeOff=0;
+    if(t>=.60&&t<.72)      copeOff=easeO(sat((t-.60)/.12))*H*.20;
+    else if(t>=.72&&t<.85) copeOff=H*.20;
+    else if(t>=.85)        copeOff=(1-easeO(sat((t-.85)/.15)))*H*.20;
+
+    const patA=t<.42?1:1-sat((t-.42)/.18);
+
+    // DRAG
+    this._sand(mx,cy,mw,hH);
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(cvX,cy,cvW,cvH/2);
+    if(patA>0){
+      ctx.save(); ctx.globalAlpha=patA;
+      ctx.fillStyle='#7a5c28'; ctx.fillRect(cvX+1,cy,cvW-2,cvH/2-1);
+      ctx.strokeStyle='#c09030'; ctx.lineWidth=1.5; ctx.strokeRect(cvX+1,cy,cvW-2,cvH/2-1);
+      for(let i=1;i<4;i++){
+        ctx.strokeStyle='rgba(160,120,40,.30)'; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(cvX+cvW*i/4,cy+3); ctx.lineTo(cvX+cvW*i/4,cy+cvH/2-3); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // COPE (lifted)
+    ctx.save(); ctx.translate(0,-copeOff);
+    this._sand(mx,my,mw,hH);
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(cvX,cvTop,cvW,cvH/2);
+    if(patA>0){
+      ctx.save(); ctx.globalAlpha=patA;
+      ctx.fillStyle='#7a5c28'; ctx.fillRect(cvX+1,cvTop,cvW-2,cvH/2-1);
+      ctx.strokeStyle='#c09030'; ctx.lineWidth=1.5; ctx.strokeRect(cvX+1,cvTop,cvW-2,cvH/2-1);
+      for(let i=1;i<4;i++){
+        ctx.strokeStyle='rgba(160,120,40,.30)'; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(cvX+cvW*i/4,cvTop+3); ctx.lineTo(cvX+cvW*i/4,cvTop+cvH/2-3); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Parting line
+    ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(120,140,180,.45)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(mx,cy); ctx.lineTo(mx+mw,cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    lbl('COPE',mx-6,my+hH*.5+4,{align:'right',color:'#7a6840',size:10});
+    lbl('DRAG',mx-6,cy+hH*.5+4, {align:'right',color:'#7a6840',size:10});
+    if(patA>0.05) lbl('Pattern (wood)',cx,cy+cvH*.25,{align:'center',color:`rgba(192,144,48,${patA})`,size:10,bold:true});
+    if(t>=.60){ const ca=sat((t-.60)/.15); lbl('Cavity',cx,cy+cvH*.25,{align:'center',color:`rgba(100,120,180,${ca})`,size:10}); }
+    lbl('Parting line',mx+mw+6,cy,{align:'left',color:'rgba(120,140,180,.5)',size:9});
+  },
+  // ── STEP 1 : Gating System ─────────────────────────
+  s1(){
+    const {cx,cy,mw,mh,mx,my,hH,cvW,cvH,cvX,cvTop,spW,spX,rsW,rsX,runH}=this._geom();
+    const t=this.t;
+    const tCup=.10,tSp=.22,tRun=.38,tGate=.54,tRis=.68,tDone=.82;
+    const fi=tr=>sat((t-tr)/.09);
+
+    let stage='Assembled mold';
+    if(t>tDone)      stage='Gating system complete';
+    else if(t>tRis)  stage='Riser – overflow vent';
+    else if(t>tGate) stage='Gate – cavity entry';
+    else if(t>tRun)  stage='Runner – horizontal channel';
+    else if(t>tSp)   stage='Sprue – vertical channel';
+    else if(t>tCup)  stage='Pouring cup';
+    setStage(stage,'Sand Casting');
+
+    // Base mold
+    this._sand(mx,cy,mw,hH);
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(cvX,cy,cvW,cvH/2);
+    this._sand(mx,my,mw,hH);
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(cvX,cvTop,cvW,cvH/2);
+    ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(120,140,180,.45)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(mx,cy); ctx.lineTo(mx+mw,cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Sprue void (cope)
+    if(t>tSp){
+      ctx.save(); ctx.globalAlpha=fi(tSp);
+      ctx.fillStyle='#0d0f1a'; ctx.fillRect(spX-spW/2,my,spW,hH);
+      lbl('Sprue',spX+spW/2+5,my+hH*.35,{align:'left',color:'#8898c0',size:10});
+      ctx.restore();
+    }
+    // Pouring cup
+    if(t>tCup){
+      ctx.save(); ctx.globalAlpha=fi(tCup);
+      this._cup(spX,spW,my);
+      lbl('Pouring cup',spX,my-30,{align:'center',color:'#aaa060',size:10});
+      ctx.restore();
+    }
+    // Runner (just below parting line, in drag surface)
+    if(t>tRun){
+      ctx.save(); ctx.globalAlpha=fi(tRun);
+      ctx.fillStyle='#0d0f1a';
+      ctx.fillRect(spX-spW/2,cy,cvX-(spX-spW/2),runH);
+      lbl('Runner',(spX-spW/2+cvX)/2,cy-18,{align:'center',color:'#8898c0',size:10});
+      ctx.restore();
+    }
+    // Gate highlight at cavity entry
+    if(t>tGate){
+      ctx.save(); ctx.globalAlpha=fi(tGate);
+      ctx.fillStyle='rgba(255,160,40,.50)';
+      ctx.fillRect(cvX-3,cy,4,runH+cvH*.10);
+      arrow(cvX-22,cy+runH/2,cvX-4,cy+runH/2,'#ffaa40',2,7);
+      lbl('Gate',cvX-28,cy+runH+12,{align:'right',color:'#ffaa40',size:10});
+      ctx.restore();
+    }
+    // Riser (cope) + right runner
+    if(t>tRis){
+      ctx.save(); ctx.globalAlpha=fi(tRis);
+      ctx.fillStyle='#0d0f1a';
+      ctx.fillRect(rsX-rsW/2,my,rsW,hH);
+      ctx.fillRect(cvX+cvW,cy,rsX+rsW/2-(cvX+cvW),runH);
+      lbl('Riser',rsX,my+hH*.30,{align:'center',color:'#8898c0',size:10});
+      ctx.restore();
+    }
+
+    lbl('COPE',mx-6,my+hH*.5+4,{align:'right',color:'#7a6840',size:10});
+    lbl('DRAG',mx-6,cy+hH*.5+4, {align:'right',color:'#7a6840',size:10});
+    lbl('Cavity',cx,cy+cvH*.25,  {align:'center',color:'#4a5878',size:9});
+  },
+  // ── STEP 2 : Pouring ───────────────────────────────
+  s2(){
+    const {cx,cy,mw,mh,mx,my,hH,cvW,cvH,cvX,cvTop,spW,spX,rsW,rsX,runH}=this._geom();
+    const t=this.t;
+    let stage;
+    if(t<.08)      stage='Ready to pour';
+    else if(t<.28) stage='Sprue filling';
+    else if(t<.62) stage='Cavity filling';
+    else if(t<.82) stage='Metal reaching riser';
+    else           stage='Mold filled';
+    setStage(stage,'Sand Casting');
+
+    // Mold
+    this._sand(mx,cy,mw,hH);
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(cvX,cy,cvW,cvH/2);
+    this._sand(mx,my,mw,hH);
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(cvX,cvTop,cvW,cvH/2);
+    // Gating voids
+    ctx.fillStyle='#0d0f1a';
+    ctx.fillRect(spX-spW/2,my,spW,hH);                          // sprue
+    ctx.fillRect(spX-spW/2,cy,cvX-(spX-spW/2),runH);            // left runner
+    ctx.fillRect(rsX-rsW/2,my,rsW,hH);                          // riser
+    ctx.fillRect(cvX+cvW,cy,rsX+rsW/2-(cvX+cvW),runH);        // right runner
+    // Parting line
+    ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(120,140,180,.28)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(mx,cy); ctx.lineTo(mx+mw,cy); ctx.stroke();
+    ctx.setLineDash([]);
+    // Cup always shown
+    this._cup(spX,spW,my);
+
+    if(t>.08){
+      const ff=sat((t-.08)/.84);
+      const solid=t>.82?sat((t-.82)/.18)*.35:0;
+      const col=moltCol(solid);
+
+      // Pour stream into cup
+      if(ff<.15){
+        ctx.save(); ctx.globalAlpha=1-ff/.15;
+        ctx.strokeStyle=col; ctx.lineWidth=6;
+        ctx.beginPath(); ctx.moveTo(spX,my-22); ctx.lineTo(spX,my-2); ctx.stroke();
+        ctx.restore();
+      }
+      // Metal in cup
+      if(ff>.0){
+        ctx.save(); ctx.globalAlpha=Math.min(sat(ff/.05),.95);
+        ctx.fillStyle=col;
+        ctx.beginPath();
+        ctx.moveTo(spX-24,my-20); ctx.lineTo(spX+24,my-20);
+        ctx.lineTo(spX+spW/2-1,my-1); ctx.lineTo(spX-spW/2+1,my-1);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      // Sprue fill top→bottom
+      const spF=sat(ff/.20);
+      if(spF>0){ ctx.fillStyle=col; ctx.fillRect(spX-spW/2,my,spW,hH*spF); }
+      // Left runner left→right
+      const rF=sat((ff-.18)/.18);
+      if(rF>0){ ctx.fillStyle=col; ctx.fillRect(spX-spW/2,cy,(cvX-(spX-spW/2))*rF,runH); }
+      // Cavity fill BOTTOM→TOP
+      const cF=ease(sat((ff-.32)/.52));
+      if(cF>0){ ctx.fillStyle=col; ctx.fillRect(cvX,cvTop+cvH*(1-cF),cvW,cvH*cF); }
+      // Right runner
+      const rrF=sat((ff-.78)/.14);
+      if(rrF>0){ ctx.fillStyle=col; ctx.fillRect(cvX+cvW,cy,(rsX+rsW/2-(cvX+cvW))*rrF,runH); }
+      // Riser fill bottom→top
+      const risF=sat((ff-.88)/.12);
+      if(risF>0){ ctx.fillStyle=col; ctx.fillRect(rsX-rsW/2,cy-hH*risF,rsW,hH*risF); }
+    }
+
+    // Fill-direction arrow
+    if(t>.38&&t<.78){
+      const fa=Math.min(sat((t-.38)/.08),1-sat((t-.72)/.06));
+      ctx.save(); ctx.globalAlpha=fa;
+      arrow(cx+cvW*.25,cvTop+cvH*.78,cx+cvW*.25,cvTop+cvH*.14,'#ffd060',1.5,8);
+      ctx.restore();
+    }
+
+    lbl('Pouring cup',spX,my-32,{align:'center',color:'#aaa060',size:9});
+    lbl('Sprue',spX+spW/2+4,my+hH*.35,{align:'left',color:'#6878a0',size:9});
+    lbl('Runner',(spX-spW/2+cvX)/2,cy-18,{align:'center',color:'#6878a0',size:9});
+    lbl('Cavity',cx,cy+cvH*.25,{align:'center',color:'rgba(100,120,160,.55)',size:9});
+    lbl('Riser',rsX,my+hH*.28,{align:'center',color:'#6878a0',size:9});
+    lbl('COPE',mx-6,my+hH*.5+4,{align:'right',color:'#7a6840',size:10});
+    lbl('DRAG',mx-6,cy+hH*.5+4, {align:'right',color:'#7a6840',size:10});
+  },
+  // ── STEP 3 : Solidification & Shakeout ────────────
+  s3(){
+    const {cx,cy,mw,mh,mx,my,hH,cvW,cvH,cvX,cvTop,spW,spX,rsW,rsX,runH}=this._geom();
+    const t=this.t;
+    let stage;
+    if(t<.22)      stage='Solidifying';
+    else if(t<.45) stage='Removing cope';
+    else if(t<.68) stage='Shakeout';
+    else if(t<.80) stage='Casting complete';
+    else if(t<.93) stage='Trimming gating system';
+    else           stage='Finished casting';
+    setStage(stage,'Sand Casting');
+
+    const solid=sat(t/.22);
+    const col=moltCol(solid);
+    const copeRise=t>.22?easeO(sat((t-.22)/.23))*H*.24:0;
+    const sandA=t>.45?Math.max(0,1-sat((t-.45)/.23)):1;
+
+    // Trim-phase progress (0→1 over t=0.80–0.93)
+    const trimP=t>.80?sat((t-.80)/.13):0;
+    const trimA=1-trimP;          // gating opacity: 1→0 as pieces fly off
+    const dist=trimP*90;          // travel distance in px (max 90)
+
+    // DRAG (fades during shakeout)
+    ctx.save(); ctx.globalAlpha=sandA;
+    this._sand(mx,cy,mw,hH);
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(cvX,cy,cvW,cvH/2);
+    ctx.restore();
+
+    // COPE (lifts then fades)
+    ctx.save(); ctx.translate(0,-copeRise); ctx.globalAlpha=sandA;
+    this._sand(mx,my,mw,hH);
+    ctx.fillStyle='#0d0f1a';
+    ctx.fillRect(cvX,cvTop,cvW,cvH/2);
+    ctx.fillRect(spX-spW/2,my,spW,hH);
+    ctx.fillRect(rsX-rsW/2,my,rsW,hH);
+    ctx.restore();
+
+    // METAL casting body (always visible)
+    ctx.fillStyle=col;
+    ctx.fillRect(cvX,cvTop,cvW,cvH);
+    if(solid>.5){
+      ctx.strokeStyle='#606880'; ctx.lineWidth=1;
+      ctx.strokeRect(cvX,cvTop,cvW,cvH);
+    }
+
+    // GATING pieces — static until trim phase, then fly off at 45°
+    if(trimA>0){
+      ctx.fillStyle=col;
+      // Sprue stub → NW (left + up)
+      ctx.save(); ctx.translate(-dist,-dist); ctx.globalAlpha=trimA;
+      ctx.fillRect(spX-spW/2,my+hH*.08,spW,hH*.92);
+      ctx.restore();
+      // Left runner → SW (left + down)
+      ctx.save(); ctx.translate(-dist,+dist); ctx.globalAlpha=trimA;
+      ctx.fillRect(spX-spW/2,cy,cvX-(spX-spW/2),runH);
+      ctx.restore();
+      // Riser stub → NE (right + up)
+      ctx.save(); ctx.translate(+dist,-dist); ctx.globalAlpha=trimA;
+      ctx.fillRect(rsX-rsW/2,my+hH*.08,rsW,hH*.92);
+      ctx.restore();
+      // Right runner → SE (right + down)
+      ctx.save(); ctx.translate(+dist,+dist); ctx.globalAlpha=trimA;
+      ctx.fillRect(cvX+cvW,cy,rsX+rsW/2-(cvX+cvW),runH);
+      ctx.restore();
+    }
+
+    // Parting line + COPE/DRAG labels (while sand visible)
+    ctx.save(); ctx.globalAlpha=sandA;
+    ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(120,140,180,.45)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(mx,cy); ctx.lineTo(mx+mw,cy); ctx.stroke();
+    ctx.setLineDash([]);
+    lbl('COPE',mx-6,my+hH*.5+4,{align:'right',color:`rgba(122,104,64,${sandA})`,size:10});
+    lbl('DRAG',mx-6,cy+hH*.5+4, {align:'right',color:`rgba(122,104,64,${sandA})`,size:10});
+    ctx.restore();
+
+    // Post-shakeout labels
+    if(t>.68){
+      const la=sat((t-.68)/.12);
+      // "Casting" label — persists throughout
+      ctx.save(); ctx.globalAlpha=la;
+      lbl('Casting',cx,cy+4,{align:'center',color:'#a0b8d8',size:13,bold:true});
+      ctx.restore();
+      // Stub + hint labels — fade away with the gating pieces
+      const stubA=la*trimA;
+      if(stubA>0.01){
+        ctx.save(); ctx.globalAlpha=stubA;
+        lbl('Sprue stub',spX,my+hH*.5,    {align:'center',color:'#7080a0',size:9});
+        lbl('Riser stub',rsX,my+hH*.5,    {align:'center',color:'#7080a0',size:9});
+        lbl('← cut off after casting →',cx,cvTop+cvH+20,{align:'center',color:'#485868',size:9});
+        ctx.restore();
+      }
+    }
+
+    // Trimming comment — fades in then out during trim phase
+    if(t>.80&&t<.93){
+      const ta=Math.min(sat((t-.80)/.06), 1-sat((t-.87)/.06));
+      ctx.save(); ctx.globalAlpha=ta;
+      lbl('Removing sprue, runners & riser…',cx,cvTop-24,
+          {align:'center',color:'#c09050',size:11,bold:true});
+      ctx.restore();
+    }
+
+    // Finished casting label — fades in at the end
+    if(t>=.93){
+      const fa=sat((t-.93)/.07);
+      ctx.save(); ctx.globalAlpha=fa;
+      lbl('Finished casting — ready for post-processing',cx,cvTop-24,
+          {align:'center',color:'#70d890',size:11,bold:true});
+      ctx.restore();
+    }
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  CASTING — DIE CASTING
+// ══════════════════════════════════════
+const DieCasting = {
+  meta:{name:'Die Casting',mat:'Zn, Al, Mg alloys',temp:'400–700 °C',cat:'Casting'},
+  t:0, period:7,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    // ── PHASES ──
+    let phase, stageName;
+    if(t<.08)      {phase=0;stageName='Dies open';}
+    else if(t<.22) {phase=1;stageName='Dies closing';}
+    else if(t<.55) {phase=2;stageName='Injection';}
+    else if(t<.72) {phase=3;stageName='Solidifying';}
+    else if(t<.88) {phase=4;stageName='Dies opening';}
+    else           {phase=5;stageName='Ejection';}
+    setStage(stageName,'Die Casting');
+
+    // ── GEOMETRY ──
+    const dw=Math.min(W*.22,128), dh=Math.min(H*.56,265);
+    const maxOpen=Math.min(W*.14,78);
+    const dieTop=cy-dh/2;
+
+    // Only the MOVING die (right) slides; fixed die stays put
+    let openGap=0;
+    if(phase===0)      openGap=maxOpen;
+    else if(phase===1) openGap=maxOpen*(1-ease(sat((t-.08)/.14)));
+    else if(phase<=3)  openGap=0;
+    else if(phase===4) openGap=maxOpen*ease(sat((t-.72)/.16));
+    else               openGap=maxOpen;
+
+    // Fixed die (left) — parting line at fixR
+    const fixL=cx-1-dw, fixR=cx-1;
+    // Moving die (right) — parting line at movL
+    const movL=cx+1+openGap, movR=movL+dw;
+
+    // Cavity dimensions — SAME for cavity voids AND part shape
+    const cavW=Math.min(dw*.48,62), cavH=Math.min(dh*.42,110);
+    const cavY=cy-cavH/2;
+
+    // Runner channel inside fixed die (horizontal, connects sleeve to cavity)
+    const runH=Math.min(cavH*.17,20), runY=cy-runH/2;
+    const runLen=dw-cavW/2; // from fixL to left edge of fixed-half cavity
+
+    // Shot sleeve (horizontal, attached to left face of fixed die)
+    const slW=Math.min(W*.13,82), slH=Math.min(cavH*.22,26);
+    const slX=fixL-slW, slY=cy-slH/2;
+
+    // Plunger: tip moves rightward through sleeve
+    const plungAdv=(phase>=2)?ease(sat((t-.22)/.22)):0;
+    const plW=slW*.24;
+    const plTip=slX+plW+plungAdv*(slW-plW); // right face (tip) moves toward fixL
+    const plLeft=plTip-plW;
+
+    // ── DRAW DIES ──
+    // Fixed die
+    ctx.fillStyle='#2d3d58';
+    rrect(fixL,dieTop,dw,dh,5); ctx.fill();
+    hatch(fixL,dieTop,dw,dh,12,'rgba(255,255,255,.05)');
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2;
+    rrect(fixL,dieTop,dw,dh,5); ctx.stroke();
+
+    // Moving die
+    ctx.fillStyle='#2d3d58';
+    rrect(movL,dieTop,dw,dh,5); ctx.fill();
+    hatch(movL,dieTop,dw,dh,12,'rgba(255,255,255,.05)');
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2;
+    rrect(movL,dieTop,dw,dh,5); ctx.stroke();
+
+    // ── CAVITY VOIDS (carved into die faces) ──
+    ctx.fillStyle='#0d0f1a';
+    ctx.fillRect(fixR-cavW/2, cavY, cavW/2+1, cavH);   // fixed-half cavity
+    ctx.fillRect(fixL, runY, runLen, runH);              // runner channel
+    ctx.fillRect(movL-1, cavY, cavW/2+2, cavH);         // moving-half cavity
+
+    // Ejector pin holes visible in moving-half cavity back wall
+    for(let i=0;i<3;i++){
+      const phY=cavY+cavH*(.15+i*.35);
+      ctx.fillStyle='#141828';
+      ctx.fillRect(movL+cavW*.22, phY-2, 7, 4);
+    }
+
+    // ── SHOT SLEEVE ──
+    ctx.fillStyle='#1e2a40';
+    rrect(slX,slY,slW,slH,3); ctx.fill();
+    ctx.strokeStyle='#3a5080'; ctx.lineWidth=1.5;
+    rrect(slX,slY,slW,slH,3); ctx.stroke();
+
+    // Metal in sleeve (present phases 0–2, consumed as plunger advances)
+    if(phase<=2 && plTip<fixL-1){
+      ctx.fillStyle=moltCol(0);
+      ctx.fillRect(plTip, slY+3, fixL-plTip, slH-6);
+    }
+
+    // Plunger block
+    ctx.fillStyle='#5a7aaa';
+    ctx.fillRect(plLeft, slY+2, plW, slH-4);
+    ctx.strokeStyle='#7898c8'; ctx.lineWidth=1;
+    ctx.strokeRect(plLeft, slY+2, plW, slH-4);
+    // Plunger rod extending left of block
+    if(plLeft>slX){
+      ctx.fillStyle='#3a5070';
+      ctx.fillRect(slX, cy-3, plLeft-slX, 6);
+    }
+
+    // ── METAL FLOW (injection phase) ──
+    if(phase===2){
+      const ff=ease(sat((t-.22)/.25));
+      const col=moltCol(0);
+      const runF=sat(ff/.30);                  // runner fills in first 30%
+      const cavF=ease(sat((ff-.30)/.70));      // cavity fills in last 70%
+      if(runF>0){
+        ctx.fillStyle=col;
+        ctx.fillRect(fixL, runY, runLen*runF, runH);
+      }
+      if(cavF>0){
+        ctx.fillStyle=col;
+        ctx.fillRect(fixL, runY, runLen, runH); // keep runner full
+        const fillH=cavH*cavF;
+        ctx.fillRect(fixR-cavW/2, cavY+cavH-fillH, cavW, fillH); // cavity fills bottom-up
+      }
+    }
+
+    // ── SOLIDIFIED PART (drawn in phases 3, 4, 5 — no gaps) ──
+    if(phase===3){
+      // Full part in closed cavity, color transitions molten → solid
+      const solid=sat((t-.55)/.17);
+      ctx.fillStyle=moltCol(solid);
+      ctx.fillRect(fixR-cavW/2, cavY, cavW+2, cavH); // +2 spans parting-line gap
+      ctx.fillRect(fixL, runY, runLen, runH);          // solidified runner
+    }
+
+    if(phase===4){
+      // Part stays with moving die, center tracks movL
+      ctx.fillStyle=moltCol(1);
+      ctx.fillRect(movL-cavW/2, cavY, cavW, cavH);
+    }
+
+    if(phase===5){
+      const ejF=ease(sat((t-.88)/.10));           // 0→1 over first 10% of phase: pins extend
+      const dropP=ease(sat((t-.94)/.06));         // 0→1 over last 6%: part falls
+      const maxPin=cavW*.80;
+      const pinLen=ejF*maxPin;
+
+      // Ejector pins: 3 rods extending leftward from cavity back wall (movL+cavW/2)
+      if(dropP<0.05){
+        for(let i=0;i<3;i++){
+          const pinCY=cavY+cavH*(.15+i*.35);
+          const pinRight=movL+cavW/2;
+          const pinTip=pinRight-pinLen;
+          ctx.fillStyle='#a8c0dc';
+          ctx.fillRect(pinTip, pinCY-2, pinLen, 4);
+          if(pinLen>3){
+            ctx.beginPath(); ctx.arc(pinTip,pinCY,4.5,0,Math.PI*2);
+            ctx.fillStyle='#c8daf0'; ctx.fill();
+          }
+        }
+      }
+
+      // Part: pushed leftward by pins (center = movL − pinLen), then arcs down with tumble
+      const partCX = movL - pinLen;
+      const fallX  = partCX - dropP*maxPin*.20;
+      const fallY  = cavY   + dropP*(H - cavY - cavH + 20);
+      const rot    = dropP*.40;
+      ctx.save();
+      ctx.translate(fallX, fallY+cavH/2);
+      ctx.rotate(rot);
+      ctx.fillStyle=moltCol(1);
+      rrect(-cavW/2,-cavH/2,cavW,cavH,3); ctx.fill();
+      ctx.strokeStyle='rgba(200,200,120,.4)'; ctx.lineWidth=1;
+      rrect(-cavW/2,-cavH/2,cavW,cavH,3); ctx.stroke();
+      ctx.restore();
+    }
+
+    // ── LABELS ──
+    lbl('Fixed Die',  fixL+dw*.5,    dieTop-12, {align:'center',color:'#5a7090',size:10});
+    lbl('Moving Die', movL+dw*.5,    dieTop-12, {align:'center',color:'#5a7090',size:10});
+    lbl('Shot Sleeve',slX+slW*.5,    slY-10,    {align:'center',color:'#5a7090',size:10});
+    lbl('Plunger',    plLeft+plW*.5, slY+slH+14,{align:'center',color:'#6878a0',size:10});
+    if(openGap<25){
+      lbl('Cavity', cx, cavY+cavH+16, {align:'center',color:'#6878a0',size:10});
+      lbl('Runner', fixL+runLen*.5, runY+runH+14, {align:'center',color:'#6878a0',size:10});
+    }
+    if(phase===1){
+      arrow(movL+dw*.5, cy, movL+6, cy, '#ffc040', 2, 8);
+    }
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  CASTING — INVESTMENT CASTING
+// ══════════════════════════════════════
+const InvestmentCasting = {
+  meta:{name:'Investment Casting',mat:'Metals, Superalloys',temp:'1000–1700 °C',cat:'Casting'},
+  steps:[
+    {label:'Wax Pattern Tree', period:10},
+    {label:'Shell Building',   period:12},
+    {label:'Dewaxing',         period:9},
+    {label:'Pouring',          period:10},
+    {label:'Breakout',         period:11},
+  ],
+  currentStep:0, t:0,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/(this.steps[this.currentStep]?.period||9))%1; },
+  draw(){
+    grid();
+    switch(this.currentStep){
+      case 0:this.s0();break;
+      case 1:this.s1();break;
+      case 2:this.s2();break;
+      case 3:this.s3();break;
+      default:this.s4();break;
+    }
+  },
+  _geom(){
+    const cx=W/2;
+    const spW=14, spH=Math.min(H*.66,360);
+    const spTop=H*.13, spBot=spTop+spH;
+    const cupW=58, cupH=20, cupTop=spTop-cupH;
+    const pW=38, pH=52, runLen=26, runH=9, sT=12;
+    const parts=[
+      {side:-1, yF:0.12}, {side: 1, yF:0.27},
+      {side:-1, yF:0.44}, {side: 1, yF:0.59},
+      {side:-1, yF:0.74}, {side: 1, yF:0.89},
+    ];
+    return {cx,spW,spH,spTop,spBot,cupW,cupH,cupTop,pW,pH,runLen,runH,sT,parts};
+  },
+  // Draw entire tree with optional expansion e (used for ceramic shell)
+  _tree(col, e=0){
+    const {cx,spW,spH,spTop,cupW,cupH,cupTop,pW,pH,runLen,runH,parts}=this._geom();
+    ctx.fillStyle=col;
+    ctx.beginPath();
+    ctx.moveTo(cx-cupW/2-e,cupTop-e);   ctx.lineTo(cx+cupW/2+e,cupTop-e);
+    ctx.lineTo(cx+spW/2+e, cupTop+cupH+e); ctx.lineTo(cx-spW/2-e,cupTop+cupH+e);
+    ctx.closePath(); ctx.fill();
+    ctx.fillRect(cx-spW/2-e, spTop, spW+e*2, spH+e);
+    parts.forEach(p=>{
+      const py=spTop+p.yF*spH;
+      if(p.side===-1){
+        ctx.fillRect(cx-spW/2-runLen-e, py-runH/2-e, runLen+e, runH+e*2);
+        ctx.fillRect(cx-spW/2-runLen-pW-e, py-pH/2-e, pW+e*2, pH+e*2);
+      } else {
+        ctx.fillRect(cx+spW/2, py-runH/2-e, runLen+e, runH+e*2);
+        ctx.fillRect(cx+spW/2+runLen, py-pH/2-e, pW+e*2, pH+e*2);
+      }
+    });
+  },
+
+  // ── STEP 0 : Wax Pattern Tree ────────────────────────
+  s0(){
+    const {cx,spW,spH,spTop,spBot,cupW,cupH,cupTop,pW,pH,runLen,runH,parts}=this._geom();
+    const t=this.t;
+    setStage(t<.82?'Assembling wax tree':'Wax tree complete','Investment Casting');
+
+    // Central sprue + cup appear first
+    const spA=ease(sat(t/.07));
+    ctx.save(); ctx.globalAlpha=spA; ctx.fillStyle='#d8c44a';
+    ctx.fillRect(cx-spW/2,spTop,spW,spH);
+    ctx.beginPath();
+    ctx.moveTo(cx-cupW/2,cupTop); ctx.lineTo(cx+cupW/2,cupTop);
+    ctx.lineTo(cx+spW/2,cupTop+cupH); ctx.lineTo(cx-spW/2,cupTop+cupH);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Each wax pattern slides outward from sprue, one by one
+    parts.forEach((p,i)=>{
+      const slideP=ease(sat((t-0.08-i*0.12)/0.09));
+      if(slideP<=0) return;
+      const rW=runLen*slideP;
+      const py=spTop+p.yF*spH;
+      ctx.save(); ctx.globalAlpha=Math.min(1,slideP*3);
+      ctx.fillStyle='#d8c44a';
+      if(p.side===-1){
+        ctx.fillRect(cx-spW/2-rW, py-runH/2, rW, runH);
+        ctx.fillRect(cx-spW/2-rW-pW, py-pH/2, pW, pH);
+      } else {
+        ctx.fillRect(cx+spW/2, py-runH/2, rW, runH);
+        ctx.fillRect(cx+spW/2+rW, py-pH/2, pW, pH);
+      }
+      ctx.restore();
+    });
+
+    if(t>.82){
+      const la=ease(sat((t-.82)/.12));
+      ctx.save(); ctx.globalAlpha=la;
+      lbl('Wax pattern tree',cx,cupTop-14,{align:'center',color:'#d4b830',size:11,bold:true});
+      lbl('6 wax patterns on central sprue',cx,spBot+16,{align:'center',color:'#8a7820',size:9});
+      ctx.restore();
+    }
+  },
+
+  // ── STEP 1 : Shell Building ───────────────────────────
+  s1(){
+    const {cx,spW,spH,spTop,spBot,cupW,cupH,cupTop,pW,pH,runLen,sT,parts}=this._geom();
+    const t=this.t;
+    const numCoats=6;
+    const ci=Math.min(numCoats-1,Math.floor(t/(0.78/numCoats)));
+    const cf=(t/(0.78/numCoats))-ci;
+    const dipP=t<0.78?Math.sin(cf*Math.PI):0;
+    const dipAmt=dipP*38;
+    const shellT=t<0.78?(ci+cf*0.9)/numCoats*sT:sT;
+    setStage(t<0.78?`Dip coat ${ci+1} of ${numCoats}`:'Ceramic shell drying','Investment Casting');
+
+    // Slurry vat at bottom
+    if(t<0.82){
+      const vA=t<0.78?1:Math.max(0,1-sat((t-0.78)/0.04));
+      ctx.save(); ctx.globalAlpha=vA*0.7;
+      ctx.fillStyle='#1a304a';
+      ctx.fillRect(0,spBot+20+dipAmt,W,H);
+      ctx.strokeStyle='rgba(60,100,150,.7)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(0,spBot+20+dipAmt); ctx.lineTo(W,spBot+20+dipAmt); ctx.stroke();
+      lbl('Ceramic slurry vat',cx,spBot+34+dipAmt,{align:'center',color:'#3a5878',size:9});
+      ctx.restore();
+    }
+
+    // Tree dips with dipAmt offset
+    ctx.save(); ctx.translate(0,dipAmt);
+    if(shellT>0.5) this._tree('#5a6272',shellT);
+    this._tree('#d8c44a',0);
+    ctx.restore();
+
+    if(t<0.78){
+      lbl(`Coat ${ci+1} / ${numCoats}`,cx,cupTop+dipAmt-14,
+          {align:'center',color:'rgba(200,220,255,.55)',size:10,bold:true});
+    } else {
+      const fa=ease(sat((t-0.78)/0.22));
+      ctx.save(); ctx.globalAlpha=fa;
+      lbl('Ceramic shell complete',cx,cupTop-14,{align:'center',color:'#a0c0e0',size:11,bold:true});
+      lbl(`${numCoats} coats — ~${sT} mm thick`,cx,spBot+18,{align:'center',color:'#5a7090',size:9});
+      ctx.restore();
+    }
+  },
+
+  // ── STEP 2 : Dewaxing ────────────────────────────────
+  s2(){
+    const {cx,spW,spH,spTop,spBot,cupW,cupH,cupTop,pW,runLen,sT,parts}=this._geom();
+    const t=this.t;
+    const waxDrain=t>.20?ease(sat((t-.20)/.50)):0;
+    setStage(
+      t<.20?'Autoclave heating':t<.70?'Wax melting & draining':t<.88?'Flash firing':'Hollow shell ready',
+      'Investment Casting'
+    );
+
+    // Furnace glow
+    if(t<.88){
+      const gA=sat(t/.15)*Math.max(0,1-sat((t-.80)/.08));
+      if(gA>0){
+        const g=ctx.createRadialGradient(cx,H*.5,0,cx,H*.5,(pW+runLen+spW)*2);
+        g.addColorStop(0,`rgba(255,120,20,${gA*.35})`);
+        g.addColorStop(1,'rgba(255,60,0,0)');
+        ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      }
+    }
+
+    // Grey shell, dark interior, wax fading out
+    this._tree('#5a6272',sT);
+    this._tree('#0d0f1a',0);
+    if(waxDrain<0.99){
+      ctx.save(); ctx.globalAlpha=Math.max(0,1-waxDrain);
+      this._tree('#d4b830',0);
+      ctx.restore();
+    }
+
+    // Wax drips below shell
+    if(waxDrain>0.05&&waxDrain<0.92){
+      const dBase=spBot+sT+4;
+      ctx.fillStyle='rgba(196,168,32,.72)';
+      for(let i=0;i<4;i++){
+        ctx.beginPath();
+        ctx.arc(cx+(i-1.5)*10, dBase+waxDrain*24+i*9, 2.5, 0, Math.PI*2);
+        ctx.fill();
+      }
+      if(waxDrain>0.2)
+        lbl('Wax drains via gravity',cx,dBase+waxDrain*24+30,
+            {align:'center',color:'#7a6820',size:9});
+    }
+
+    if(t>.88){
+      const fa=ease(sat((t-.88)/.12));
+      ctx.save(); ctx.globalAlpha=fa;
+      lbl('Hollow ceramic mold',cx,cupTop-14,{align:'center',color:'#80a0c8',size:11,bold:true});
+      lbl('Tree-shaped cavity — ready for metal',cx,spBot+sT+18,
+          {align:'center',color:'#4a6888',size:9});
+      ctx.restore();
+    }
+  },
+
+  // ── STEP 3 : Pouring ─────────────────────────────────
+  s3(){
+    const {cx,spW,spH,spTop,spBot,cupW,cupH,cupTop,pW,pH,runLen,runH,sT,parts}=this._geom();
+    const t=this.t;
+    const solid=t>.90?sat((t-.90)/.10):0;
+    const col=moltCol(solid);
+    const ff=t>.10?ease(sat((t-.10)/.80)):0;
+    setStage(
+      t<.10?'Preheated shell ready':t<.92?'Pouring molten metal':'Solidifying',
+      'Investment Casting'
+    );
+
+    // Shell + dark interior
+    this._tree('#5a6272',sT);
+    this._tree('#0d0f1a',0);
+
+    // Pouring cup overlay
+    ctx.fillStyle='#2a3550';
+    ctx.beginPath();
+    ctx.moveTo(cx-cupW/2,cupTop); ctx.lineTo(cx+cupW/2,cupTop);
+    ctx.lineTo(cx+spW/2,cupTop+cupH); ctx.lineTo(cx-spW/2,cupTop+cupH);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#4a5878'; ctx.lineWidth=1; ctx.stroke();
+
+    // Metal fill
+    if(ff>0){
+      ctx.fillStyle=col;
+      // Sprue fills top-to-bottom
+      const spF=sat(ff/.30);
+      if(spF>0) ctx.fillRect(cx-spW/2,spTop,spW,spH*spF);
+      // Each part fills as metal level descends to its runner junction
+      parts.forEach(p=>{
+        const py=spTop+p.yF*spH;
+        const jF=p.yF*.40;
+        const runF=sat((ff-jF)/.10);
+        const partF=sat((ff-jF-.10)/.25);
+        if(p.side===-1){
+          if(runF>0) ctx.fillRect(cx-spW/2-runLen*runF, py-runH/2, runLen*runF, runH);
+          if(partF>0) ctx.fillRect(cx-spW/2-runLen-pW, py+pH/2-pH*partF, pW, pH*partF);
+        } else {
+          if(runF>0) ctx.fillRect(cx+spW/2, py-runH/2, runLen*runF, runH);
+          if(partF>0) ctx.fillRect(cx+spW/2+runLen, py+pH/2-pH*partF, pW, pH*partF);
+        }
+      });
+    }
+
+    // Molten stream from cup
+    if(t>.06&&t<.88){
+      const sa=Math.min(sat((t-.06)/.07), 1-sat((t-.82)/.06));
+      ctx.save(); ctx.globalAlpha=sa;
+      ctx.fillStyle='#ff9040';
+      ctx.fillRect(cx-3,cupTop+cupH,6,spTop-(cupTop+cupH)+3);
+      ctx.fillStyle='#ff8020';
+      ctx.fillRect(cx-cupW/2+3,cupTop+3,cupW-6,cupH-5);
+      ctx.restore();
+    }
+
+    lbl('Pouring cup',cx,cupTop-12,{align:'center',color:'#6878a0',size:9});
+    if(solid>.2){
+      const fa=sat((solid-.2)/.8);
+      ctx.save(); ctx.globalAlpha=fa;
+      lbl('Solidifying…',cx,spBot+sT+18,{align:'center',color:'#8090c0',size:10,bold:true});
+      ctx.restore();
+    }
+  },
+
+  // ── STEP 4 : Breakout ────────────────────────────────
+  s4(){
+    const {cx,spW,spH,spTop,spBot,cupW,cupH,cupTop,pW,pH,runLen,runH,sT,parts}=this._geom();
+    const t=this.t;
+    const breakP=ease(sat(t/.38));
+    const shellA=Math.max(0,1-breakP);
+    setStage(
+      t<.38?'Breaking ceramic shell':t<.72?'Metal tree revealed':'Finished castings',
+      'Investment Casting'
+    );
+    const col=moltCol(1);
+
+    // Ceramic shell fragments scatter radially
+    if(shellA>0.01){
+      const midY=(spTop+spBot)/2;
+      const numFrag=14;
+      for(let i=0;i<numFrag;i++){
+        const ang=i/numFrag*Math.PI*2;
+        const rx=pW+runLen+spW/2+sT+6, ry=spH/2+sT+6;
+        const dist=breakP*85;
+        ctx.save();
+        ctx.translate(cx+Math.cos(ang)*rx+Math.cos(ang)*dist,
+                      midY+Math.sin(ang)*ry+Math.sin(ang)*dist);
+        ctx.rotate(breakP*ang*2.5);
+        ctx.globalAlpha=shellA*.88; ctx.fillStyle='#5a6272';
+        ctx.fillRect(-sT*.8,-sT*.65,sT*1.6,sT*1.3);
+        ctx.restore();
+      }
+    }
+
+    // Metal tree fades in as shell breaks
+    ctx.save(); ctx.globalAlpha=ease(breakP);
+    this._tree(col,0);
+    ctx.restore();
+
+    if(t>.38){
+      const la=ease(sat((t-.38)/.16));
+      ctx.save(); ctx.globalAlpha=la;
+      lbl('Metal casting tree',cx,cupTop-14,{align:'center',color:'#a0b8d8',size:11,bold:true});
+      lbl('6 investment castings on sprue',cx,spBot+16,{align:'center',color:'#6878a0',size:9});
+      ctx.restore();
+    }
+    if(t>.72){
+      const fa=ease(sat((t-.72)/.20));
+      ctx.save(); ctx.globalAlpha=fa;
+      lbl('Near-net shape — minimal machining required',cx,spBot+sT+34,
+          {align:'center',color:'#70d890',size:10,bold:true});
+      ctx.restore();
+    }
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  FORMING — ROLLING
+// ══════════════════════════════════════
+const Rolling = {
+  meta:{name:'Rolling',mat:'Metals, Polymers',temp:'Cold–1200 °C',cat:'Forming'},
+  t:0, period:4,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    setStage('Under compression','Rolling');
+
+    const rollerR=Math.min(H*.2,100);
+    const gap=Math.min(H*.035,18);
+    const topY=cy-rollerR-gap/2, botY=cy+rollerR+gap/2;
+
+    // Workpiece travelling left-to-right
+    // t=0: left of rollers, t=0.5: through rollers, t=1: right of rollers
+    const pos=t; // 0→1
+    const inRollers=pos>0.2 && pos<0.8;
+    const bW=W*.45;
+    const thickIn=H*.072, thickOut=H*.042;
+
+    // Compute current thickness at cross-section
+    const cx_piece=lerp(-bW*.6, bW*.6+W, pos); // position of piece center
+    const pieceLeft=cx_piece-bW/2, pieceRight=cx_piece+bW/2;
+
+    // Roller axis positions (fixed)
+    const lRoller=cx-W*.05, rRoller=cx+W*.05; // start/end of roll zone
+
+    // Draw workpiece (tapered shape):
+    // Left of rollers: full thick; in rollers: reducing; right: reduced
+    ctx.save();
+    const entryX=cx-rollerR*.7, exitX=cx+rollerR*.7;
+    ctx.fillStyle='#5b8ab5';
+    ctx.strokeStyle='#3a6080'; ctx.lineWidth=2;
+    ctx.beginPath();
+    // We draw a polygon that is thick on the left, transitions in middle
+    const pl=pieceLeft, pr=pieceRight;
+    const segLen=exitX-entryX;
+
+    function pieceY(x){
+      if(x<entryX) return thickIn/2;
+      if(x>exitX)  return thickOut/2;
+      return lerp(thickIn/2, thickOut/2, (x-entryX)/segLen);
+    }
+    const steps=40;
+    ctx.beginPath();
+    for(let i=0;i<=steps;i++){
+      const x=pl+i/steps*(pr-pl);
+      const hh=pieceY(x);
+      if(i===0) ctx.moveTo(x, cy-hh);
+      else       ctx.lineTo(x, cy-hh);
+    }
+    for(let i=steps;i>=0;i--){
+      const x=pl+i/steps*(pr-pl);
+      const hh=pieceY(x);
+      ctx.lineTo(x, cy+hh);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // ── ROLLERS ──
+    function drawRoller(ry,dir){
+      const grd=ctx.createRadialGradient(cx-rollerR*.2,ry-rollerR*.2,rollerR*.1,cx,ry,rollerR);
+      grd.addColorStop(0,'#4a5a70'); grd.addColorStop(1,'#1e2838');
+      ctx.beginPath(); ctx.arc(cx,ry,rollerR,0,Math.PI*2);
+      ctx.fillStyle=grd; ctx.fill();
+      ctx.strokeStyle='#5a7090'; ctx.lineWidth=2; ctx.stroke();
+      spinMark(cx,ry,rollerR,t*dir,'rgba(200,220,255,.35)');
+      // Roller shaft stubs
+      ctx.fillStyle='#3a4a60';
+      ctx.fillRect(cx+rollerR, ry-6, 20, 12);
+      ctx.fillRect(cx-rollerR-20, ry-6, 20, 12);
+    }
+    drawRoller(topY, 1);
+    drawRoller(botY,-1);
+
+    // Force arrows
+    arrow(cx-W*.22, topY-rollerR*.5, cx-W*.22, topY+rollerR*.3,'#ff6060',2,8);
+    arrow(cx-W*.22, botY+rollerR*.5, cx-W*.22, botY-rollerR*.3,'#ff6060',2,8);
+
+    // ── LABELS ──
+    lbl('Rolls', cx+rollerR+28, cy,{align:'left',color:'#5a7090',size:11});
+    lbl('↑ Reduction',cx-W*.22-6, topY-rollerR*.6,{align:'right',color:'#ff6060',size:10});
+    const redPct=Math.round((1-thickOut/thickIn)*100);
+    lbl(`${redPct}% thickness reduction`,cx,H-22,{color:'#8090b4',size:11});
+    lbl('Entry →', lerp(pl,cx-.5,0.3), cy-thickIn/2-12,{color:'#8090b4',size:10});
+    lbl('→ Exit',  lerp(cx+.5,pr,0.7), cy-thickOut/2-12,{color:'#8090b4',size:10});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  FORMING — FORGING
+// ══════════════════════════════════════
+const Forging = {
+  meta:{name:'Forging',mat:'Metals, Superalloys',temp:'700–1300 °C',cat:'Forming'},
+  t:0, period:5,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    let stageName;
+    let press;
+    if(t<.15){press=0; stageName='Billet placed';}
+    else if(t<.50){press=ease(sat((t-.15)/.35)); stageName='Die closing';}
+    else if(t<.65){press=1; stageName='Full compression';}
+    else if(t<.85){press=1-ease(sat((t-.65)/.20)); stageName='Die opening';}
+    else{press=0; stageName='Part removed';}
+    setStage(stageName,'Forging');
+
+    const dW=Math.min(W*.55,320), dH=Math.min(H*.14,55);
+    const clearance=Math.min(H*.22,90);
+    // Die positions unchanged from original (same visual travel)
+    const topY=cy-clearance*(1-press)-dH;
+    const botY=cy+clearance*(1-press);
+
+    const bW0=dW*.42, bH0=Math.min(H*.18,75);
+    // Contact when die face reaches billet: clearance*(1-pressContact) = bH0/2
+    const pressContact=Math.max(0, 1-bH0/(2*clearance));
+    const touching=press>=pressContact;
+    // Map post-contact press onto 0→1 so compression only begins at contact
+    const effectivePress=touching ? sat((press-pressContact)/(1-pressContact)) : 0;
+    // Original compression formula, now gated behind contact
+    const bH=bH0*(1-effectivePress*.62);
+    const bW=bW0*(bH0/bH);
+    const bR=Math.min(bW,bH)*.15;
+    const bX=cx-bW/2, bY=cy-bH/2;
+
+    // ── DIES ──
+    const dieGrad=(x,y,w,h)=>{
+      const g=ctx.createLinearGradient(x,y,x,y+h);
+      g.addColorStop(0,'#3a4a65'); g.addColorStop(1,'#1e2838'); return g;
+    };
+    // Top die
+    ctx.fillStyle=dieGrad(cx-dW/2,topY,dW,dH);
+    rrect(cx-dW/2,topY,dW,dH,4); ctx.fill();
+    ctx.strokeStyle='#5a7090'; ctx.lineWidth=2;
+    rrect(cx-dW/2,topY,dW,dH,4); ctx.stroke();
+    // Bottom die
+    ctx.fillStyle=dieGrad(cx-dW/2,botY,dW,dH);
+    rrect(cx-dW/2,botY,dW,dH,4); ctx.fill();
+    ctx.strokeStyle='#5a7090'; ctx.lineWidth=2;
+    rrect(cx-dW/2,botY,dW,dH,4); ctx.stroke();
+
+    // ── BILLET ──
+    const hot=Math.min(1,(t-.10)/.25)*0.8;
+    ctx.fillStyle=hot>0?`rgb(${lerp(90,255,hot)|0},${lerp(140,140,hot)|0},${lerp(180,0,hot)|0})`:'#5b8ab5';
+    rrect(bX,bY,bW,bH,bR); ctx.fill();
+    ctx.strokeStyle='rgba(80,120,160,.7)'; ctx.lineWidth=1.5;
+    rrect(bX,bY,bW,bH,bR); ctx.stroke();
+
+    // Flash (thin fin at die parting line) — only after die makes contact
+    if(touching && effectivePress>.3){
+      const fl=effectivePress-.3, flashW=fl*dW*.26, flashH=Math.max(2,bH*.12);
+      ctx.fillStyle=moltCol(.3);
+      ctx.fillRect(cx-bW/2-flashW, cy-flashH/2, flashW, flashH);
+      ctx.fillRect(cx+bW/2,        cy-flashH/2, flashW, flashH);
+    }
+
+    // Force arrows
+    if(press>0){
+      const fLen=H*.12*press;
+      arrow(cx,topY-fLen,cx,topY,'#ff6060',2.5,10);
+      arrow(cx,botY+fLen,cx,botY,'#ff6060',2.5,10);
+    }
+
+    // ── LABELS ──
+    lbl('Top Die',   cx-dW/2-8, topY+dH/2+4,{align:'right',color:'#5a7090',size:10});
+    lbl('Bottom Die',cx-dW/2-8, botY+dH/2+4,{align:'right',color:'#5a7090',size:10});
+    lbl('Billet',    cx,         bY-12,       {align:'center',color:'#8090b4',size:11});
+    if(touching && effectivePress>.45) lbl('Flash',cx+bW/2+28,cy,{align:'left',color:'#8090b4',size:10});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  FORMING — EXTRUSION
+// ══════════════════════════════════════
+const Extrusion = {
+  meta:{name:'Extrusion',mat:'Metals, Polymers',temp:'150–1300 °C',cat:'Forming'},
+  t:0, period:6,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    const advance=ease(sat((t-.05)/.75));
+    let stageName=(t<.05)?'Billet loaded':(t<.80)?'Extrusion':'Reset';
+    setStage(stageName,'Extrusion');
+
+    const ctnW=Math.min(W*.50,280), ctnH=Math.min(H*.20,80);
+    const ctnX=cx-ctnW*.25, ctnY=cy-ctnH/2;
+
+    // Die block on left
+    const dieW=Math.min(W*.07,36), dieH=ctnH*1.4;
+    const dieX=ctnX-dieW, dieY=cy-dieH/2;
+    ctx.fillStyle='#2d3d58'; rrect(dieX,dieY,dieW,dieH,3); ctx.fill();
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2; rrect(dieX,dieY,dieW,dieH,3); ctx.stroke();
+    // Die opening
+    const dieOpenH=ctnH*.32;
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(dieX,cy-dieOpenH/2,dieW+1,dieOpenH);
+
+    // Container
+    ctx.fillStyle='#2d3d58'; rrect(ctnX,ctnY,ctnW,ctnH,3); ctx.fill();
+    hatch(ctnX,ctnY,ctnW,ctnH,10,'rgba(255,255,255,.05)');
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2; rrect(ctnX,ctnY,ctnW,ctnH,3); ctx.stroke();
+    // Container bore
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(ctnX+1,ctnY+ctnH*.12,ctnW-2,ctnH*.76);
+
+    // Ram: starts at container right edge, moves LEFT as advance increases
+    const ramW=ctnW*.22;
+    const ramX=ctnX+ctnW - advance*ctnW*.88;
+
+    // Billet fills gap between die face (left) and ram face (right); shrinks as ram advances
+    const billetWidth=Math.max(0, ramX-(ctnX+2));
+    ctx.fillStyle=moltCol(.15);
+    if(billetWidth>1) ctx.fillRect(ctnX+2, ctnY+ctnH*.12, billetWidth, ctnH*.76);
+
+    // Ram body
+    ctx.fillStyle='#3a5070'; rrect(ramX,ctnY+ctnH*.08,ramW,ctnH*.84,3); ctx.fill();
+    ctx.strokeStyle='#5a78a0'; ctx.lineWidth=1.5; rrect(ramX,ctnY+ctnH*.08,ramW,ctnH*.84,3); ctx.stroke();
+    // Ram rod: extends rightward from ram back (grows longer as ram moves left)
+    ctx.fillStyle='#2a3a50';
+    ctx.fillRect(ramX+ramW, cy-ctnH*.10, Math.max(0,W-4-(ramX+ramW)), ctnH*.20);
+
+    // Extrudate grows leftward from die opening
+    const extLen=advance * Math.min(W*.30, dieX-10);
+    if(extLen>1){
+      ctx.fillStyle='#7aaccc';
+      ctx.fillRect(dieX-extLen, cy-dieOpenH/2, extLen, dieOpenH);
+      ctx.strokeStyle='#4a7a9a'; ctx.lineWidth=1.5;
+      ctx.strokeRect(dieX-extLen, cy-dieOpenH/2, extLen, dieOpenH);
+    }
+
+    // Force arrow on rod pointing LEFT (showing ram push direction)
+    if(advance<.9){
+      const arrowTail=Math.min(W-6, ramX+ramW+28);
+      const arrowHead=ramX+ramW+6;
+      if(arrowTail>arrowHead+6) arrow(arrowTail, cy, arrowHead, cy, '#ffc040',2,8);
+    }
+
+    // ── LABELS ──
+    lbl('Container', ctnX+ctnW*.5, ctnY-12,{align:'center',color:'#5a7090',size:10});
+    lbl('Ram',       ramX+ramW*.5, ctnY+ctnH+16,{align:'center',color:'#6878a0',size:10});
+    lbl('Die',       dieX+dieW*.5, dieY-12,{align:'center',color:'#5a7090',size:10});
+    if(extLen>24) lbl('Extrudate', dieX-extLen*.5, cy-dieOpenH/2-12,{align:'center',color:'#7aaccc',size:10});
+    // die opening cross-section marker
+    ctx.setLineDash([3,3]); ctx.strokeStyle='rgba(100,140,180,.4)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(dieX-2,cy-dieOpenH/2); ctx.lineTo(dieX-12,cy-dieOpenH/2);
+    ctx.moveTo(dieX-2,cy+dieOpenH/2); ctx.lineTo(dieX-12,cy+dieOpenH/2); ctx.stroke();
+    ctx.setLineDash([]);
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  MOLDING — INJECTION MOLDING
+// ══════════════════════════════════════
+const InjectionMolding = {
+  meta:{name:'Injection Molding',mat:'Thermoplastics, Thermosets',temp:'180–320 °C',cat:'Molding'},
+  t:0, period:9,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    let phase, stageName;
+    if(t<.10){phase=0;stageName='Mold closed';}
+    else if(t<.38){phase=1;stageName='Injection';}
+    else if(t<.58){phase=2;stageName='Packing / cooling';}
+    else if(t<.72){phase=3;stageName='Mold opening';}
+    else if(t<.88){phase=4;stageName='Ejection';}
+    else{phase=5;stageName='Mold closing';}
+    setStage(stageName,'Injection Molding');
+
+    // ── BARREL ──
+    const barH=Math.min(H*.14,58), barW=Math.min(W*.38,210);
+    const barX=Math.min(W*.05,30), barY=cy-barH/2;
+    ctx.fillStyle='#2d3d58'; rrect(barX,barY,barW,barH,3); ctx.fill();
+    hatch(barX,barY,barW,barH,8,'rgba(255,255,255,.06)');
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2; rrect(barX,barY,barW,barH,3); ctx.stroke();
+    ctx.fillStyle='rgba(80,40,10,.7)';
+    ctx.fillRect(barX+barW*.05,barY+barH*.14,barW*.9,barH*.72);
+
+    // Heater bands
+    for(let i=0;i<4;i++){
+      const hx=barX+barW*.15+i*barW*.18;
+      const grd=ctx.createLinearGradient(hx,barY,hx,barY+barH);
+      grd.addColorStop(0,'rgba(255,120,0,.0)');
+      grd.addColorStop(.5,'rgba(255,120,0,.18)');
+      grd.addColorStop(1,'rgba(255,120,0,.0)');
+      ctx.fillStyle=grd; ctx.fillRect(hx,barY,barW*.08,barH);
+    }
+
+    // Screw (advances toward nozzle during injection)
+    const screwAdv=(phase>=1&&phase<=2)?ease(sat((t-.10)/.15))*.35:0;
+    for(let i=0;i<16;i++){
+      const sx=barX+barW*.06+i*barW*.055+screwAdv*barW*.3;
+      if(sx>barX+barW*.95) break;
+      ctx.strokeStyle='rgba(140,180,220,.5)'; ctx.lineWidth=1;
+      ctx.beginPath();
+      ctx.moveTo(sx,barY+barH*.15); ctx.lineTo(sx-barW*.03,barY+barH*.85); ctx.stroke();
+    }
+
+    // Hopper — at REAR (left/feed) end of barrel, opposite the nozzle
+    const hopX=barX+barW*.20, hopW=barW*.14;
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2; ctx.fillStyle='#1e2838';
+    ctx.beginPath();
+    ctx.moveTo(hopX,barY); ctx.lineTo(hopX-hopW*.5,barY-barH*.9);
+    ctx.lineTo(hopX+hopW*.5,barY-barH*.9); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    for(let i=0;i<6;i++){
+      const px=hopX-hopW*.3+i%3*hopW*.3+(i>2?hopW*.15:0);
+      const py=barY-barH*.5-(i>2?barH*.25:0);
+      ctx.beginPath(); ctx.arc(px,py,3,0,Math.PI*2);
+      ctx.fillStyle='#44aa66'; ctx.fill();
+    }
+
+    // Nozzle (right/front end of barrel)
+    ctx.fillStyle='#3a5070'; ctx.beginPath();
+    ctx.moveTo(barX+barW,barY+barH*.15);
+    ctx.lineTo(barX+barW+barW*.04,barY+barH*.35);
+    ctx.lineTo(barX+barW+barW*.04,barY+barH*.65);
+    ctx.lineTo(barX+barW,barY+barH*.85);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#5a7090'; ctx.lineWidth=1.5; ctx.stroke();
+
+    // ── MOLD HALVES ──
+    const moldW=Math.min(W*.18,100), moldH=Math.min(H*.58,260);
+    const moldY=cy-moldH/2;
+    const maxOpen=W*.10;
+    // Fix: separate phase conditions so mold closes correctly in phase 5
+    let moldOpenDist=0;
+    if(phase===3)      moldOpenDist=easeO(sat((t-.58)/.14))*maxOpen;
+    else if(phase===4) moldOpenDist=maxOpen;
+    else if(phase===5) moldOpenDist=maxOpen*(1-ease(sat((t-.88)/.12)));
+
+    const fixX=barX+barW+barW*.04;
+    const movX=fixX+moldW+moldOpenDist;
+    const moldClosed=moldOpenDist<4;
+
+    // Fixed mold (left)
+    ctx.fillStyle='#2d3d58'; rrect(fixX,moldY,moldW,moldH,3); ctx.fill();
+    hatch(fixX,moldY,moldW,moldH,10,'rgba(255,255,255,.05)');
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2; rrect(fixX,moldY,moldW,moldH,3); ctx.stroke();
+    // Moving mold (right) — tracks moldOpenDist
+    ctx.fillStyle='#2d3d58'; rrect(movX,moldY,moldW,moldH,3); ctx.fill();
+    hatch(movX,moldY,moldW,moldH,10,'rgba(255,255,255,.05)');
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2; rrect(movX,moldY,moldW,moldH,3); ctx.stroke();
+
+    // Sprue channel through fixed half (nozzle → parting line)
+    const spH=Math.min(barH*.25,14), spX=fixX, spY=cy-spH/2;
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(spX,spY,moldW+1,spH);
+
+    // Cavity — inside moving half; gate at left (parting line), back wall at right
+    // Tracks movX so part stays with moving half during mold opening
+    const cavW=moldW*.68, cavH=moldH*.40, cavY=cy-cavH/2;
+    if(moldClosed){
+      ctx.fillStyle='#0d0f1a'; ctx.fillRect(movX,cavY,cavW,cavH);
+    }
+
+    // ── POLYMER ──
+    const solid=phase>=2?sat((t-.38)/.20):0;
+    const polyCol=`rgb(${lerp(70,180,solid)|0},${lerp(180,180,solid)|0},${lerp(80,80,solid)|0})`;
+
+    if(phase===1){
+      // Sprue fills left→right, then cavity fills left→right (gate to back wall)
+      const ff=ease(sat((t-.10)/.22));
+      ctx.fillStyle=polyCol;
+      ctx.fillRect(spX,spY,Math.min(moldW,moldW*ff*3),spH);
+      if(ff>.3 && moldClosed){
+        const cff=ease(sat((ff-.3)/.7));
+        ctx.fillStyle=polyCol;
+        ctx.fillRect(movX,cavY,cavW*cff,cavH);
+      }
+    }
+    if(phase===2){
+      // Fully packed; solidifying
+      ctx.fillStyle=polyCol;
+      ctx.fillRect(spX,spY,moldW,spH);
+      ctx.fillRect(movX,cavY,cavW,cavH);
+    }
+    if(phase===3){
+      // Solid part stays with moving half as mold opens
+      ctx.fillStyle=polyCol;
+      ctx.fillRect(movX,cavY,cavW,cavH);
+    }
+    if(phase===4){
+      // Phase 4 split: first half = pins extend & push part left; second half = part arcs down
+      const phaseF=sat((t-.72)/.16);
+      const pinP=ease(sat(phaseF/.50));              // 0→1 in first half: pins extend
+      const dropP=ease(sat((phaseF-.52)/.48));       // 0→1 in second half: part falls
+      const pinLen=pinP*cavW;                        // how far pins have pushed into cavity
+
+      // Redraw cavity as empty dark void (part is leaving)
+      ctx.fillStyle='#0d0f1a';
+      ctx.fillRect(movX,cavY,cavW,cavH);
+
+      // Ejector pins — 3 rods extending leftward from back wall, retract when part falls
+      if(dropP<0.05){
+        for(let i=0;i<3;i++){
+          const pinCY=cavY+cavH*(0.18+i*0.32);
+          // Pin rod (silver)
+          ctx.fillStyle='#a8c0dc';
+          ctx.fillRect(movX+cavW-pinLen, pinCY-2, pinLen, 4);
+          // Pin tip circle
+          if(pinLen>2){
+            ctx.beginPath(); ctx.arc(movX+cavW-pinLen, pinCY, 4, 0, Math.PI*2);
+            ctx.fillStyle='#c8daf0'; ctx.fill();
+          }
+        }
+      }
+
+      // Part: slides left while pushed, then arcs down with slight rotation
+      const partX=movX-pinLen;                        // left edge tracks pin extension
+      const fallX=partX - dropP*cavW*.40;             // leftward arc during fall
+      const fallY=cavY + dropP*(moldY+moldH+cavH-cavY+30); // drops below mold
+      const rot=dropP*.40;                            // slight clockwise tumble
+
+      ctx.save();
+      ctx.translate(fallX+cavW/2, fallY+cavH/2);
+      ctx.rotate(rot);
+      ctx.fillStyle=polyCol;
+      rrect(-cavW/2,-cavH/2,cavW,cavH,3); ctx.fill();
+      ctx.strokeStyle='rgba(200,200,120,.4)'; ctx.lineWidth=1;
+      rrect(-cavW/2,-cavH/2,cavW,cavH,3); ctx.stroke();
+      ctx.restore();
+    }
+
+    // ── LABELS ──
+    lbl('Barrel',      barX+barW*.5,  barY-12,         {align:'center',color:'#5a7090',size:10});
+    lbl('Hopper',      hopX,          barY-barH*.9-14, {align:'center',color:'#6878a0',size:10});
+    lbl('Fixed Half',  fixX+moldW*.5, moldY-12,        {align:'center',color:'#5a7090',size:10});
+    lbl('Moving Half', movX+moldW*.5, moldY-12,        {align:'center',color:'#5a7090',size:10});
+    if(moldClosed) lbl('Cavity', movX+cavW*.5, cavY-11,{align:'center',color:'#6878a0',size:9});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  MOLDING — BLOW MOLDING
+// ══════════════════════════════════════
+const BlowMolding = {
+  meta:{name:'Blow Molding',mat:'HDPE, PET, PP',temp:'180–250 °C',cat:'Molding'},
+  t:0, period:12,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+
+    // ── PHASES ──
+    let phase, stageName;
+    if(t<.12)      {phase=0; stageName='Preform';}
+    else if(t<.26) {phase=1; stageName='Heating';}
+    else if(t<.40) {phase=2; stageName='Loading into mold';}
+    else if(t<.54) {phase=3; stageName='Mold closing';}
+    else if(t<.74) {phase=4; stageName='Blow inflation';}
+    else if(t<.86) {phase=5; stageName='Cooling';}
+    else           {phase=6; stageName='Part ejection';}
+    setStage(stageName,'Blow Molding');
+
+    // ── GEOMETRY ──
+    // Mold positioned slightly right of center (leaves room for preform on left)
+    const moldCX = cx + Math.min(W*.04,14);
+    const mW = Math.min(W*.30,108);    // total mold width (both halves)
+    const mH = Math.min(H*.62,265);    // mold height
+    const mTop = cy - mH*.47;
+
+    // Bottle cavity dimensions (SAME shape used for void AND inflated bottle)
+    const botH   = mH*.84;
+    const botMaxW= mW*.72;
+    const botTop = mTop + (mH-botH)*.5;
+
+    // Preform dimensions: ~50% of bottle height, ~26% of bottle width
+    const pfH = botH*.50;
+    const pfW = botMaxW*.27;
+
+    // Mold open/close gap
+    const maxOpen = Math.min(W*.10,38);
+    let moldGap = maxOpen;
+    if(phase<=2)       moldGap = maxOpen;
+    else if(phase===3) moldGap = maxOpen*(1-ease(sat((t-.40)/.14)));
+    else if(phase<=5)  moldGap = 0;
+    else               moldGap = maxOpen*ease(sat((t-.86)/.12));
+
+    const lMoldR = moldCX-moldGap;   // right face of left mold half
+    const lMoldL = lMoldR-mW/2;     // left face of left mold half
+    const rMoldL = moldCX+moldGap;   // left face of right mold half
+    const rMoldR = rMoldL+mW/2;     // right face of right mold half
+
+    // ── BOTTLE PATH HELPER ──
+    // Proper bottle shape: narrow neck → shoulder taper → cylindrical body → rounded bottom
+    const bpath=(bx,btop,bH,bMaxW)=>{
+      const nW=bMaxW*.26;            // neck width
+      const sh =btop+bH*.20;        // shoulder top
+      const bs =btop+bH*.38;        // body start
+      const be =btop+bH*.87;        // body end
+      ctx.beginPath();
+      ctx.moveTo(bx-nW/2, btop);
+      ctx.lineTo(bx-nW/2, sh);
+      // left shoulder (neck widens to body)
+      ctx.bezierCurveTo(bx-nW/2,btop+bH*.31, bx-bMaxW/2,btop+bH*.33, bx-bMaxW/2,bs);
+      ctx.lineTo(bx-bMaxW/2, be);
+      // bottom-left curve
+      ctx.quadraticCurveTo(bx-bMaxW/2, btop+bH, bx, btop+bH);
+      // bottom-right curve
+      ctx.quadraticCurveTo(bx+bMaxW/2, btop+bH, bx+bMaxW/2, be);
+      ctx.lineTo(bx+bMaxW/2, bs);
+      // right shoulder (body narrows to neck)
+      ctx.bezierCurveTo(bx+bMaxW/2,btop+bH*.33, bx+nW/2,btop+bH*.31, bx+nW/2,sh);
+      ctx.lineTo(bx+nW/2, btop);
+      ctx.closePath();
+    };
+
+    // ── PREFORM PATH HELPER ──
+    // Short thick-walled tube: wider neck relative to body, short, rounded bottom
+    const ppath=(bx,btop,pH,pW)=>{
+      const nW=pW*.82;
+      const sh=btop+pH*.18;
+      const bs=btop+pH*.30;
+      const be=btop+pH*.86;
+      ctx.beginPath();
+      ctx.moveTo(bx-nW/2, btop);
+      ctx.lineTo(bx-nW/2, sh);
+      ctx.bezierCurveTo(bx-nW/2,btop+pH*.26, bx-pW/2,btop+pH*.27, bx-pW/2,bs);
+      ctx.lineTo(bx-pW/2, be);
+      ctx.quadraticCurveTo(bx-pW/2, btop+pH, bx, btop+pH);
+      ctx.quadraticCurveTo(bx+pW/2, btop+pH, bx+pW/2, be);
+      ctx.lineTo(bx+pW/2, bs);
+      ctx.bezierCurveTo(bx+pW/2,btop+pH*.27, bx+nW/2,btop+pH*.26, bx+nW/2,sh);
+      ctx.lineTo(bx+nW/2, btop);
+      ctx.closePath();
+    };
+
+    // ── DRAW LEFT MOLD HALF ──
+    ctx.fillStyle='#2d3d58';
+    rrect(lMoldL,mTop,mW/2,mH,5); ctx.fill();
+    hatch(lMoldL,mTop,mW/2,mH,12,'rgba(255,255,255,.05)');
+    // Cavity void: bottle path centered on this half's inner face, overdraw dark
+    bpath(lMoldR, botTop, botH, botMaxW);
+    ctx.fillStyle='#0d0f1a'; ctx.fill();
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2;
+    rrect(lMoldL,mTop,mW/2,mH,5); ctx.stroke();
+
+    // ── DRAW RIGHT MOLD HALF ──
+    ctx.fillStyle='#2d3d58';
+    rrect(rMoldL,mTop,mW/2,mH,5); ctx.fill();
+    hatch(rMoldL,mTop,mW/2,mH,12,'rgba(255,255,255,.05)');
+    // Cavity void: centered on right mold's inner face
+    bpath(rMoldL, botTop, botH, botMaxW);
+    ctx.fillStyle='#0d0f1a'; ctx.fill();
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2;
+    rrect(rMoldL,mTop,mW/2,mH,5); ctx.stroke();
+
+    // ── PREFORM POSITION ──
+    const pfStagedX = Math.max(pfW*.7+6, lMoldL-46);
+    const pfLoadF   = ease(sat((t-.26)/.14));
+    const pfX = (phase<2) ? pfStagedX
+              : (phase===2) ? lerp(pfStagedX, moldCX, pfLoadF)
+              : moldCX;
+
+    // ── DRAW PREFORM (phases 0, 1, 2, and early phase 3) ──
+    const pfVisible = phase<=2 || (phase===3 && moldGap>4);
+    if(pfVisible){
+      const heatF = (phase===1) ? sat((t-.12)/.14) : (phase>=2 ? 1 : 0);
+      const pfR = lerp(210,255,heatF)|0;
+      const pfG = lerp(210,105,heatF)|0;
+      const pfB = lerp(225, 45,heatF)|0;
+
+      // Outer preform shape
+      ppath(pfX, botTop, pfH, pfW);
+      ctx.fillStyle=`rgba(${pfR},${pfG},${pfB},.90)`; ctx.fill();
+      ctx.strokeStyle=`rgba(${Math.min(255,pfR+30)},${pfG},${pfB},.90)`;
+      ctx.lineWidth=1.5; ctx.stroke();
+
+      // Inner bore — thick-walled tube appearance
+      // Bore starts ~30% down from top (neck is solid), fills lower 70%
+      ppath(pfX, botTop+pfH*.30, pfH*.66, pfW*.54);
+      ctx.fillStyle='rgba(10,14,24,.82)'; ctx.fill();
+
+      // Neck ring (threaded collar, always white-ish / cold)
+      const nkW=pfW*.82, nkH=pfH*.12;
+      rrect(pfX-nkW/2, botTop, nkW, nkH, 2);
+      ctx.fillStyle='rgba(220,225,235,.75)'; ctx.fill();
+      ctx.strokeStyle='rgba(180,185,200,.5)'; ctx.lineWidth=1; ctx.stroke();
+
+      // Heat glow
+      if(heatF>0.05){
+        ppath(pfX, botTop, pfH, pfW);
+        ctx.fillStyle=`rgba(255,130,0,${heatF*.22})`; ctx.fill();
+      }
+
+      // IR heater wavy lines radiating horizontally (phase 1)
+      if(phase===1){
+        const gF = sat((t-.12)/.14);
+        ctx.strokeStyle=`rgba(255,100,0,${gF*.40})`;
+        ctx.lineWidth=1.5;
+        for(let i=0;i<3;i++){
+          const ly = botTop + pfH*(.28+i*.24);
+          ctx.beginPath();
+          ctx.moveTo(pfX-pfW*.9,ly);
+          ctx.lineTo(pfX+pfW*.9,ly);
+          ctx.stroke();
+        }
+        lbl('Heating',pfX,botTop-14,{align:'center',color:'#ff9040',size:10});
+      }
+    }
+
+    // ── INFLATING BOTTLE (phases 4, 5, 6) ──
+    if(phase>=4){
+      const inflate  = ease(sat((t-.54)/.18));  // 0→1 as bottle expands
+      const solid    = (phase>=5) ? sat((t-.74)/.12) : 0;
+      // Shape morphs from preform → full bottle (both use same bpath)
+      const curH   = lerp(pfH,  botH,   inflate);
+      const curMaxW= lerp(pfW,  botMaxW,inflate);
+
+      // Phase 6: bottle drops after mold fully open
+      const dropF   = (phase===6) ? ease(sat((t-.93)/.07)) : 0;
+      const bottleTop = botTop + dropF*(H - botTop - botH + 15);
+
+      // Color: warm translucent clear → cooler solid plastic
+      const rC = lerp(150,25, solid)|0;
+      const gC = lerp(210,155,solid)|0;
+      const bC = lerp(255,215,solid)|0;
+      const al = lerp(0.72,0.92,solid);
+
+      const grd = ctx.createRadialGradient(
+        moldCX-curMaxW*.25, bottleTop+curH*.30, 2,
+        moldCX,             bottleTop+curH*.52, curMaxW*.60
+      );
+      grd.addColorStop(0,`rgba(${Math.min(255,rC+90)},${Math.min(255,gC+55)},${Math.min(255,bC+10)},${al})`);
+      grd.addColorStop(0.65,`rgba(${rC},${gC},${bC},${al})`);
+      grd.addColorStop(1,`rgba(${Math.max(0,rC-40)},${Math.max(0,gC-25)},${Math.max(0,bC-45)},${al*.75})`);
+
+      bpath(moldCX, bottleTop, curH, curMaxW);
+      ctx.fillStyle=grd; ctx.fill();
+      ctx.strokeStyle=`rgba(${Math.max(0,rC-20)},${Math.min(255,gC+30)},${Math.min(255,bC+55)},.80)`;
+      ctx.lineWidth=1.5; ctx.stroke();
+    }
+
+    // ── BLOW PIN + AIR ARROWS (phase 4) ──
+    if(phase===4){
+      const blowF = ease(sat((t-.54)/.10));
+      const pinTop = mTop-22, pinBot = botTop+pfH*.12;
+      // Pin rod entering through neck
+      ctx.fillStyle='#7090b8';
+      ctx.fillRect(moldCX-3, pinTop, 6, pinBot-pinTop);
+      ctx.strokeStyle='#90b0d8'; ctx.lineWidth=1;
+      ctx.strokeRect(moldCX-3, pinTop, 6, pinBot-pinTop);
+      // Air flow arrow above pin
+      arrow(moldCX, pinTop-14, moldCX, pinTop, '#88ccff', 2, 7);
+      lbl('Air',moldCX+9,pinTop-5,{align:'left',color:'#88ccff',size:10});
+      // Radial expansion arrows in mold body area
+      if(blowF>0.25){
+        const midY = botTop + botH*.60;
+        const arW  = lerp(pfW,botMaxW,ease(sat((t-.54)/.18)))*.42;
+        arrow(moldCX,midY,moldCX+arW,midY,'#88ccff',1.5,5);
+        arrow(moldCX,midY,moldCX-arW,midY,'#88ccff',1.5,5);
+      }
+    }
+
+    // ── LABELS ──
+    lbl('Mold', lMoldL-6, mTop+mH*.45, {align:'right',color:'#5a7090',size:10});
+    if(phase<=1){
+      lbl('Preform', pfX, botTop+pfH+16, {align:'center',color:'#8898b8',size:10});
+    }
+    if(phase===2){
+      lbl('Loading →', pfStagedX+Math.min((moldCX-pfStagedX)*pfLoadF*.5,30), botTop+pfH+16,
+        {align:'center',color:'#88aacc',size:10});
+    }
+    if(moldGap<20 && phase>=3){
+      lbl('Cavity', moldCX, mTop+mH+14, {align:'center',color:'#6878a0',size:10});
+    }
+    // Mold-closing arrows
+    if(phase===3){
+      arrow(rMoldL+mW*.4, cy, rMoldL+5, cy, '#ffc040',2,8);
+      arrow(lMoldR-mW*.4, cy, lMoldR-5, cy, '#ffc040',2,8);
+    }
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  MOLDING — COMPRESSION MOLDING
+// ══════════════════════════════════════
+const CompressionMolding = {
+  meta:{name:'Compression Molding',mat:'BMC, SMC, Rubber, CFRP prepregs',temp:'130–200 °C',cat:'Molding'},
+  t:0, period:11,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid(); const cx=W/2, t=this.t;
+    const phase=t<.10?0:t<.30?1:t<.60?2:t<.76?3:t<.90?4:5;
+    const pLabels=['Charge Loading','Mold Closing','Compression / Cure','Mold Opening','Part Ejection','Reset'];
+    setStage(pLabels[phase],'Compression Molding');
+
+    // ── GEOMETRY ──
+    const platW=Math.min(W*.65,300),platH=Math.min(H*.18,84);
+    const platX=cx-platW/2;
+    const cavW=platW*.68,cavH=Math.min(H*.10,44),cavX=cx-cavW/2;
+    const loY=H*.50;  // top of lower platen (fixed)
+
+    // Upper platen travel
+    const openGap=Math.min(H*.26,118);
+    const upClose=phase===0?0:phase===1?ease(sat((t-.10)/.20)):phase===2?1:phase===3?1-ease(sat((t-.60)/.16)):0;
+    const upBottomY=loY-lerp(openGap,0,upClose);
+    const upTopY=upBottomY-platH;
+
+    // Heat: active phases 1-3
+    const hF=phase===0||phase>=4?0:phase===1?ease(sat((t-.10)/.20)):phase===2?1:1-ease(sat((t-.60)/.12));
+
+    // Cure fraction (during phase 2)
+    const cureF=phase<2?0:phase===2?sat((t-.30)/.30):1;
+
+    // Charge color (uncured warm brown-green → cured darker)
+    const rC=lerp(145,100,cureF)|0;
+    const gC=lerp(185,155,cureF)|0;
+    const bC=lerp(78,70,cureF)|0;
+
+    // ── LOWER PLATEN ──
+    rrect(platX,loY,platW,platH,4); ctx.fillStyle='#2d3d58'; ctx.fill();
+    hatch(platX,loY,platW,platH,10,'rgba(255,255,255,.05)');
+    // Lower heating elements
+    if(hF>.05){
+      ctx.lineWidth=2;
+      ctx.strokeStyle=`rgba(255,${(90+hF*100)|0},0,${(hF*.65).toFixed(2)})`;
+      for(let i=0;i<5;i++){
+        const ex=platX+18+(platW-36)*(i/4);
+        ctx.beginPath(); ctx.moveTo(ex,loY+platH*.68); ctx.lineTo(ex,loY+platH*.88); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2; rrect(platX,loY,platW,platH,4); ctx.stroke();
+    // Cavity cutout
+    ctx.fillStyle='#0d0f1a'; ctx.fillRect(cavX,loY,cavW,cavH);
+
+    // ── UPPER PLATEN ──
+    rrect(platX,upTopY,platW,platH,4); ctx.fillStyle='#2d3d58'; ctx.fill();
+    hatch(platX,upTopY,platW,platH,10,'rgba(255,255,255,.05)');
+    // Upper heating elements
+    if(hF>.05){
+      ctx.lineWidth=2;
+      ctx.strokeStyle=`rgba(255,${(90+hF*100)|0},0,${(hF*.65).toFixed(2)})`;
+      for(let i=0;i<5;i++){
+        const ex=platX+18+(platW-36)*(i/4);
+        ctx.beginPath(); ctx.moveTo(ex,upTopY+platH*.12); ctx.lineTo(ex,upTopY+platH*.32); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2; rrect(platX,upTopY,platW,platH,4); ctx.stroke();
+
+    // Interior glow (in the gap between platens while heating)
+    if(hF>.05){
+      const gapTop=upBottomY,gapH=loY-upBottomY;
+      if(gapH>2){
+        const gr=ctx.createRadialGradient(cx,gapTop+gapH/2,0,cx,gapTop+gapH/2,platW*.44);
+        gr.addColorStop(0,`rgba(255,140,0,${(hF*.10).toFixed(2)})`);
+        gr.addColorStop(1,'rgba(255,80,0,0)');
+        ctx.fillStyle=gr; ctx.fillRect(platX,gapTop,platW,gapH);
+      }
+    }
+
+    // ── CHARGE / CURED PART ──
+    // Contact: platen bottom reaches blob top when openGap*(1-upClose) = cavH*0.65
+    const upCloseContact=Math.max(0,1-cavH*.65/openGap);
+    const touching=upClose>=upCloseContact;
+    const effectiveSquish=touching?sat((upClose-upCloseContact)/(1-upCloseContact)):0;
+    if(phase<=1){
+      // Squishing blob charge — only deforms after platen makes contact
+      const chW=lerp(cavW*.40,cavW*.93,effectiveSquish);
+      const chH=lerp(cavH*1.65,cavH,effectiveSquish);
+      const chX=cx-chW/2;
+      const chTopY=loY+cavH-chH;
+      rrect(chX,chTopY,chW,chH,3);
+      ctx.fillStyle=`rgba(${rC},${gC},${bC},.88)`; ctx.fill();
+      ctx.strokeStyle=`rgba(${Math.min(255,rC+30)},${Math.min(255,gC+20)},${bC},.45)`;
+      ctx.lineWidth=1; rrect(chX,chTopY,chW,chH,3); ctx.stroke();
+    } else if(phase===2||phase===3){
+      // Rigid cured part in cavity
+      const partW=cavW*.93,partX=cx-cavW*.93/2;
+      rrect(partX,loY,partW,cavH,3);
+      ctx.fillStyle=`rgba(${rC},${gC},${bC},.90)`; ctx.fill();
+      ctx.strokeStyle=`rgba(${Math.min(255,rC+40)},${Math.min(255,gC+30)},${bC},.55)`;
+      ctx.lineWidth=1; rrect(partX,loY,partW,cavH,3); ctx.stroke();
+      // Flash lines at parting line edges (phase 2 when curing)
+      if(phase===2&&cureF>.3){
+        ctx.strokeStyle=`rgba(${rC},${gC},${bC},.42)`;
+        ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(cavX-10,loY); ctx.lineTo(cavX-1,loY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cavX+cavW+1,loY); ctx.lineTo(cavX+cavW+10,loY); ctx.stroke();
+      }
+    } else if(phase===4){
+      // Ejection: part lifts, pins extend
+      const ejF=ease(sat((t-.76)/.10));
+      const partW=cavW*.93,partX=cx-cavW*.93/2;
+      const partTopY=lerp(loY,loY-cavH*1.15,ejF);
+      rrect(partX,partTopY,partW,cavH,3);
+      ctx.fillStyle=`rgba(${rC},${gC},${bC},.90)`; ctx.fill();
+      ctx.strokeStyle=`rgba(${Math.min(255,rC+40)},${Math.min(255,gC+30)},${bC},.55)`;
+      ctx.lineWidth=1; rrect(partX,partTopY,partW,cavH,3); ctx.stroke();
+      // Ejector pins
+      if(ejF>0.02){
+        const pinH=cavH*ejF;
+        ctx.fillStyle='#a8c0dc';
+        for(let i=0;i<3;i++){
+          const px=cavX+cavW*(0.18+i*0.32);
+          ctx.fillRect(px-2,loY+cavH-pinH,4,pinH);
+        }
+      }
+    }
+
+    // Closing force arrow (phase 1)
+    if(phase===1&&upClose>.08){
+      arrow(cx,upTopY-22,cx,upTopY-4,'#ffc040',2,8);
+    }
+
+    // ── TEMP GAUGE ──
+    const tbX=platX-16;
+    rrect(tbX-4,loY,8,platH,3); ctx.fillStyle='#161620'; ctx.fill();
+    if(hF>.02){
+      const fg=ctx.createLinearGradient(0,loY+platH,0,loY+platH*(1-hF));
+      fg.addColorStop(0,'#ff5500'); fg.addColorStop(1,'#ffee00');
+      rrect(tbX-2,loY+platH*(1-hF),4,platH*hF,2); ctx.fillStyle=fg; ctx.fill();
+    }
+    lbl('T',tbX,loY-8,{align:'center',color:'#8090b4',size:9});
+
+    // ── LABELS ──
+    lbl('Upper Platen',cx,upTopY-12,{align:'center',color:'#5a7090',size:10});
+    lbl('Lower Platen',cx,loY+platH+14,{align:'center',color:'#5a7090',size:10});
+    if(phase>=1&&phase<=3) lbl('Cavity',cx,loY+cavH/2+4,{align:'center',color:'rgba(100,120,180,.35)',size:9});
+    lbl(pLabels[phase],cx,loY+platH+30,{align:'center',color:'#c0ceff',size:12,bold:true});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  MACHINING — TURNING
+// ══════════════════════════════════════
+const Turning = {
+  meta:{name:'Turning (Lathe)',mat:'Metals, Plastics',temp:'Cold – 600 °C',cat:'Machining'},
+  t:0, period:6,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    const cut=sat(t/.85); // 0→1 as tool advances
+    setStage('Turning','Turning');
+
+    const wpR0=Math.min(H*.22,95);   // original radius
+    const finalCut=wpR0*.28;
+    const r=(x)=>wpR0-finalCut*sat((x-wpStart)/wpLen)*cut; // radius at position x
+    const wpLen=Math.min(W*.50,260), wpStart=cx-wpLen*.5;
+
+    // Workpiece body (left to right, radius varies)
+    // Draw as filled shape
+    ctx.fillStyle='#5b8ab5';
+    ctx.strokeStyle='#3a6080'; ctx.lineWidth=2;
+    ctx.beginPath();
+    const steps=60;
+    for(let i=0;i<=steps;i++){
+      const x=wpStart+i/steps*wpLen;
+      const rad=r(x);
+      if(i===0) ctx.moveTo(x,cy-rad);
+      else       ctx.lineTo(x,cy-rad);
+    }
+    for(let i=steps;i>=0;i--){
+      const x=wpStart+i/steps*wpLen;
+      ctx.lineTo(x,cy+r(x));
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Rotation marks
+    spinMark(wpStart+wpLen*.5, cy, wpR0*.75, t*8, 'rgba(200,220,255,.3)');
+
+    // Chuck (left) simplified as hatched block
+    const chuckW=Math.min(W*.07,36);
+    ctx.fillStyle='#3a4a60';
+    rrect(wpStart-chuckW,cy-wpR0*.6,chuckW,wpR0*1.2,3); ctx.fill();
+    ctx.strokeStyle='#5a7090'; ctx.lineWidth=1.5;
+    rrect(wpStart-chuckW,cy-wpR0*.6,chuckW,wpR0*1.2,3); ctx.stroke();
+
+    // Tool (approaches from right, cutting upper surface)
+    const toolX=wpStart+wpLen*cut;
+    const toolTipY=cy-r(toolX);
+    const toolW=22, toolH=16;
+    ctx.fillStyle='#c8a040'; // carbide insert color
+    ctx.beginPath();
+    ctx.moveTo(toolX,      toolTipY);
+    ctx.lineTo(toolX+toolW,toolTipY-toolH*.5);
+    ctx.lineTo(toolX+toolW,toolTipY-toolH*2.5);
+    ctx.lineTo(toolX-toolW*.3,toolTipY-toolH*2.5);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#a08030'; ctx.lineWidth=1.5; ctx.stroke();
+    // Tool holder
+    ctx.fillStyle='#3a4a60';
+    ctx.fillRect(toolX-toolW*.3,toolTipY-toolH*3.5,toolW*1.3,toolH);
+    ctx.strokeStyle='#5a7090'; ctx.lineWidth=1; ctx.strokeRect(toolX-toolW*.3,toolTipY-toolH*3.5,toolW*1.3,toolH);
+
+    // Chip (curled)
+    if(cut>.05){
+      ctx.save();
+      ctx.strokeStyle='#8a9a60'; ctx.lineWidth=2; ctx.lineCap='round';
+      ctx.beginPath();
+      for(let a=0;a<Math.PI*2;a+=.15){
+        const cr=6+a*2;
+        const px=toolX+4+cr*Math.cos(a-Math.PI*.5);
+        const py=toolTipY-4-cr*Math.sin(a-Math.PI*.5);
+        if(a<.01) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+
+    // Depth-of-cut arrow
+    if(cut>.1){
+      const midX=wpStart+wpLen*.5;
+      arrow(midX,cy-wpR0+2,midX,cy-r(midX)+2,'#ffc040',1.5,7);
+      lbl(`${(finalCut*cut).toFixed(1)} mm`,midX+8,cy-wpR0+14,{align:'left',color:'#ffc040',size:10});
+    }
+
+    // ── LABELS ──
+    lbl('Chuck',   wpStart-chuckW*.5,cy-wpR0*.6-14,{align:'center',color:'#5a7090',size:10});
+    lbl('Workpiece',cx,cy-wpR0-14,{align:'center',color:'#8090b4',size:11});
+    lbl('Cutting Tool',toolX,toolTipY-toolH*4.5,{align:'center',color:'#c8a040',size:10});
+    lbl('⟲ Rotation',cx,cy+wpR0+16,{align:'center',color:'rgba(200,220,255,.5)',size:11});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  MACHINING — MILLING
+// ══════════════════════════════════════
+const Milling = {
+  meta:{name:'Milling',mat:'Metals, Plastics, Composites',temp:'Cold – 500 °C',cat:'Machining'},
+  t:0, period:5,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    const pos=t; // cutter position 0→1 left-to-right
+    setStage('Peripheral milling','Milling');
+
+    const wpW=Math.min(W*.68,380), wpH=Math.min(H*.22,80);
+    const wpX=cx-wpW/2, wpY=cy+Math.min(H*.05,20);
+
+    // Surface profile: cutter has already removed material on left
+    const cutDepth=wpH*.42;
+    const cutterX=lerp(wpX-wpW*.08,wpX+wpW*1.08,pos);
+    const doneX=cutterX;
+
+    // Workpiece (draw as two regions: cut and uncut)
+    ctx.fillStyle='#5b8ab5'; ctx.strokeStyle='#3a6080'; ctx.lineWidth=2;
+    // Uncut portion
+    ctx.fillRect(Math.max(wpX,doneX),wpY,Math.max(0,wpX+wpW-doneX),wpH);
+    ctx.strokeRect(Math.max(wpX,doneX),wpY,Math.max(0,wpX+wpW-doneX),wpH);
+    // Cut (machined) portion
+    if(doneX>wpX){
+      ctx.fillStyle='#7aadd0';
+      ctx.fillRect(wpX,wpY+cutDepth,Math.min(doneX-wpX,wpW),wpH-cutDepth);
+      ctx.strokeStyle='#4a8090'; ctx.lineWidth=1.5;
+      ctx.strokeRect(wpX,wpY+cutDepth,Math.min(doneX-wpX,wpW),wpH-cutDepth);
+    }
+    // Workpiece base
+    ctx.fillStyle='#3a4a60'; ctx.fillRect(wpX,wpY+wpH,wpW,wpH*.22);
+    ctx.strokeStyle='#2a3a50'; ctx.lineWidth=1; ctx.strokeRect(wpX,wpY+wpH,wpW,wpH*.22);
+
+    // ── MILLING CUTTER ──
+    const cutterR=Math.min(H*.18,70);
+    const cutterCY=wpY-cutterR+cutDepth;
+    // Body
+    const grd=ctx.createRadialGradient(cutterX-cutterR*.3,cutterCY-cutterR*.3,3,cutterX,cutterCY,cutterR);
+    grd.addColorStop(0,'#5a6a80'); grd.addColorStop(1,'#1e2838');
+    ctx.beginPath(); ctx.arc(cutterX,cutterCY,cutterR,0,Math.PI*2);
+    ctx.fillStyle=grd; ctx.fill();
+    ctx.strokeStyle='#5a7090'; ctx.lineWidth=2; ctx.stroke();
+    // Flute marks (spinning)
+    spinMark(cutterX,cutterCY,cutterR,t*10,'rgba(180,210,255,.4)');
+    // Cutting edge inserts
+    for(let i=0;i<4;i++){
+      const a=i/4*Math.PI*2+t*Math.PI*8;
+      const tx=cutterX+cutterR*Math.cos(a), ty=cutterCY+cutterR*Math.sin(a);
+      ctx.beginPath(); ctx.arc(tx,ty,4,0,Math.PI*2);
+      ctx.fillStyle='#c8a040'; ctx.fill();
+    }
+    // Arbor
+    ctx.fillStyle='#2a3a50';
+    ctx.fillRect(cutterX-6, wpY-cutterR*2.2-H*.15, 12, H*.15);
+
+    // Chips flying
+    const chipCount=5;
+    for(let i=0;i<chipCount;i++){
+      const ca=((t*8+i*.6)%1)*Math.PI+Math.PI*.8;
+      const cr=cutterR*lerp(.8,1.3,(t*3+i*.4)%1);
+      const cpx=cutterX+cr*Math.cos(ca), cpy=cutterCY+cr*Math.sin(ca);
+      if(cpy>wpY-5 && cpy<cutterCY+cutterR*.6){
+        ctx.beginPath(); ctx.arc(cpx,cpy,2.5,0,Math.PI*2);
+        ctx.fillStyle='rgba(160,180,100,.8)'; ctx.fill();
+      }
+    }
+
+    // Feed direction arrow
+    arrow(wpX,wpY-12,wpX+wpW*.15,wpY-12,'#ffc040',2,8);
+    lbl('Feed direction',wpX+wpW*.18,wpY-8,{align:'left',color:'#ffc040',size:10});
+    lbl('⟲',cutterX,cutterCY,{align:'center',color:'rgba(200,220,255,.5)',size:22});
+    lbl('Cutter',cutterX,cutterCY-cutterR-16,{align:'center',color:'#8090b4',size:11});
+    lbl('Workpiece',cx,wpY+wpH+30,{align:'center',color:'#8090b4',size:11});
+    lbl('Machined surface',wpX+wpW*.3,wpY+cutDepth-10,{align:'center',color:'#7aadd0',size:10});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  JOINING — ARC WELDING
+// ══════════════════════════════════════
+const ArcWelding = {
+  meta:{name:'Arc Welding (SMAW)',mat:'Structural steel, Stainless',temp:'1400–3500 °C',cat:'Joining'},
+  t:0, period:8,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    const weldAdv=sat(t/.80); // 0→1 weld progresses left-to-right
+    setStage(weldAdv<.05?'Arc struck':weldAdv<.95?'Welding':'Bead complete','Arc Welding');
+
+    const plateW=Math.min(W*.68,360), plateH=Math.min(H*.16,56);
+    const plateX=cx-plateW/2;
+    const gapY=cy, gapW=plateW*.015;
+
+    // ── WORKPIECE PLATES ──
+    // Left plate
+    ctx.fillStyle='#5b8ab5';
+    rrect(plateX,gapY-plateH,plateX+plateW*.5-gapW/2-plateX,plateH,3); ctx.fill();
+    ctx.strokeStyle='#3a6080'; ctx.lineWidth=2;
+    rrect(plateX,gapY-plateH,plateX+plateW*.5-gapW/2-plateX,plateH,3); ctx.stroke();
+    // Right plate
+    ctx.fillStyle='#5b8ab5';
+    rrect(cx+gapW/2,gapY-plateH,plateW*.5-gapW/2,plateH,3); ctx.fill();
+    ctx.strokeStyle='#3a6080'; ctx.lineWidth=2;
+    rrect(cx+gapW/2,gapY-plateH,plateW*.5-gapW/2,plateH,3); ctx.stroke();
+    // Heat affected zone gradient (around weld region)
+    const weldX=plateX+weldAdv*plateW;
+    const hazW=plateW*.14;
+    const hazGrd=ctx.createRadialGradient(weldX,gapY,1,weldX,gapY,hazW);
+    hazGrd.addColorStop(0,'rgba(255,100,0,.22)');
+    hazGrd.addColorStop(1,'rgba(255,100,0,.0)');
+    ctx.fillStyle=hazGrd; ctx.fillRect(weldX-hazW,gapY-plateH,hazW*2,plateH);
+
+    // ── SOLIDIFIED WELD BEAD ──
+    if(weldAdv>0.03){
+      const beadX=plateX, beadLen=(weldAdv-.03)*plateW;
+      ctx.fillStyle='#8a4020';
+      ctx.beginPath();
+      ctx.ellipse(beadX+beadLen*.5, gapY, beadLen*.5, plateH*.28, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.strokeStyle='#6a3015'; ctx.lineWidth=1; ctx.stroke();
+    }
+
+    // Weld pool (glowing orange at current position)
+    const poolW=plateH*.60, poolH=plateH*.35;
+    const poolGrd=ctx.createRadialGradient(weldX,gapY-poolH*.2,1,weldX,gapY,poolW);
+    poolGrd.addColorStop(0,'rgba(255,220,80,.95)');
+    poolGrd.addColorStop(.4,'rgba(255,120,0,.85)');
+    poolGrd.addColorStop(1,'rgba(255,60,0,.0)');
+    ctx.beginPath(); ctx.ellipse(weldX,gapY-poolH*.2,poolW,poolH,0,0,Math.PI);
+    ctx.fillStyle=poolGrd; ctx.fill();
+
+    // ── ELECTRODE ──
+    const elecLen=Math.min(H*.28,120);
+    const elecX=weldX+6, elecTipY=gapY-plateH-Math.min(H*.06,22);
+    ctx.save();
+    ctx.strokeStyle='#d0c090'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(elecX,elecTipY-elecLen); ctx.lineTo(elecX,elecTipY); ctx.stroke();
+    // Flux coating
+    ctx.strokeStyle='#8a7050'; ctx.lineWidth=9;
+    ctx.beginPath(); ctx.moveTo(elecX,elecTipY-elecLen); ctx.lineTo(elecX,elecTipY+4); ctx.stroke();
+    ctx.strokeStyle='#d0c090'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(elecX,elecTipY-elecLen); ctx.lineTo(elecX,elecTipY); ctx.stroke();
+    ctx.restore();
+
+    // ── ARC ──
+    const arcFlicker=.9+.1*Math.sin(Date.now()*.04);
+    for(let i=0;i<3;i++){
+      const ax=elecX+Math.sin(Date.now()*.01+i*2)*4;
+      ctx.strokeStyle=`rgba(180,220,255,${(.5+i*.15)*arcFlicker})`;
+      ctx.lineWidth=2-i*.5;
+      ctx.beginPath(); ctx.moveTo(ax,elecTipY); ctx.lineTo(weldX+Math.sin(Date.now()*.015)*3,gapY-2); ctx.stroke();
+    }
+    // Arc glow
+    const arcGrd=ctx.createRadialGradient(weldX,elecTipY+8,1,weldX,elecTipY+8,28);
+    arcGrd.addColorStop(0,'rgba(200,230,255,.35)');
+    arcGrd.addColorStop(1,'rgba(200,230,255,0)');
+    ctx.fillStyle=arcGrd; ctx.beginPath(); ctx.arc(weldX,elecTipY+8,28,0,Math.PI*2); ctx.fill();
+
+    // Slag layer on bead
+    if(weldAdv>.1){
+      const slagLen=(weldAdv-.1)*plateW;
+      ctx.fillStyle='rgba(60,40,20,.75)';
+      ctx.beginPath();
+      ctx.ellipse(plateX+slagLen*.5, gapY, slagLen*.5, plateH*.18, 0, 0, Math.PI);
+      ctx.fill();
+    }
+
+    // ── LABELS ──
+    lbl('Electrode',   elecX+10, elecTipY-elecLen*.6,{align:'left',color:'#d0c090',size:10});
+    lbl('Arc',         weldX+24, elecTipY+10,         {align:'left',color:'#aacfff',size:10});
+    lbl('Weld pool',   weldX+28, gapY-8,              {align:'left',color:'#ff9040',size:10});
+    lbl('Slag',        plateX+weldAdv*plateW*.4,gapY+14,{align:'center',color:'#806040',size:10});
+    lbl('HAZ',         weldX-hazW*.6,gapY-plateH*.55, {align:'center',color:'rgba(255,100,0,.6)',size:9});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  JOINING — RESISTANCE SPOT WELDING
+// ══════════════════════════════════════
+const SpotWelding = {
+  meta:{name:'Resistance Spot Welding',mat:'Sheet steel, Al alloys',temp:'1000–1500 °C',cat:'Joining'},
+  t:0, period:5,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    let phase, stageName;
+    if(t<.12){phase=0;stageName='Electrodes positioned';}
+    else if(t<.28){phase=1;stageName='Squeeze force applied';}
+    else if(t<.55){phase=2;stageName='Current flowing';}
+    else if(t<.72){phase=3;stageName='Nugget forming';}
+    else if(t<.85){phase=4;stageName='Current off / hold';}
+    else{phase=5;stageName='Electrodes retract';}
+    setStage(stageName,'Spot Welding');
+
+    const sheetW=Math.min(W*.60,320), sheetH=Math.min(H*.07,24);
+    const sheetX=cx-sheetW/2;
+
+    // Electrode dimensions
+    const eW=Math.min(W*.07,34), eH=Math.min(H*.22,80);
+
+    // Squeeze: electrodes move inward
+    const squeeze=(phase>=1&&phase<5)?ease(sat((t-.12)/.16)):
+                  (phase>=5)?1-ease(sat((t-.85)/.15)):0;
+
+    const gapBase=sheetH*.3;
+    const topElecY=cy-sheetH-eH-gapBase+gapBase*squeeze;
+    const botElecY=cy+sheetH+gapBase-gapBase*squeeze;
+
+    // ── METAL SHEETS ──
+    ctx.fillStyle='#5b8ab5';
+    ctx.fillRect(sheetX,cy-sheetH,sheetW,sheetH);   // top sheet
+    ctx.fillRect(sheetX,cy,       sheetW,sheetH);   // bottom sheet
+    ctx.strokeStyle='#3a6080'; ctx.lineWidth=1.5;
+    ctx.strokeRect(sheetX,cy-sheetH,sheetW,sheetH);
+    ctx.strokeRect(sheetX,cy,       sheetW,sheetH);
+
+    // Faying surface gap line
+    ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(120,140,180,.4)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(sheetX,cy); ctx.lineTo(sheetX+sheetW,cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Weld nugget (forms during current phase)
+    if(phase>=2){
+      const nugGrow=ease(sat((t-.28)/.25));
+      const nugR=sheetH*.85*nugGrow;
+      const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,nugR);
+      grd.addColorStop(0,'rgba(255,200,0,.9)');
+      grd.addColorStop(.5,'rgba(255,80,0,.7)');
+      grd.addColorStop(1,'rgba(200,60,0,0)');
+      ctx.beginPath(); ctx.arc(cx,cy,nugR,0,Math.PI*2);
+      ctx.fillStyle=grd; ctx.fill();
+    }
+
+    // Solidified nugget (after current off)
+    if(phase>=4){
+      const solid=sat((t-.55)/.17);
+      ctx.beginPath(); ctx.arc(cx,cy,sheetH*.8,0,Math.PI*2);
+      ctx.fillStyle=`rgba(160,80,30,${.7*solid})`; ctx.fill();
+      ctx.strokeStyle=`rgba(200,100,40,${solid})`; ctx.lineWidth=1.5; ctx.stroke();
+    }
+
+    // ── ELECTRODES ──
+    function drawElec(ex,ey,flip){
+      const tipH=eH*.22;
+      ctx.fillStyle='#c0a040';
+      ctx.beginPath();
+      if(!flip){
+        ctx.moveTo(ex-eW*.5,ey); ctx.lineTo(ex+eW*.5,ey);
+        ctx.lineTo(ex+eW*.35,ey+tipH); ctx.lineTo(ex-eW*.35,ey+tipH);
+      } else {
+        ctx.moveTo(ex-eW*.5,ey+eH); ctx.lineTo(ex+eW*.5,ey+eH);
+        ctx.lineTo(ex+eW*.35,ey+eH-tipH); ctx.lineTo(ex-eW*.35,ey+eH-tipH);
+      }
+      ctx.closePath(); ctx.fillStyle='#c0a040'; ctx.fill();
+      ctx.strokeStyle='#906020'; ctx.lineWidth=1.5; ctx.stroke();
+      // Body
+      ctx.fillStyle='#8a7030';
+      ctx.fillRect(ex-eW*.35,flip?ey:ey+tipH,eW*.7,eH-tipH);
+      ctx.strokeStyle='#5a4820'; ctx.lineWidth=1;
+      ctx.strokeRect(ex-eW*.35,flip?ey:ey+tipH,eW*.7,eH-tipH);
+      // Cooling water fitting
+      ctx.beginPath(); ctx.arc(ex,flip?ey+eH*.8:ey+eH*.2,eW*.12,0,Math.PI*2);
+      ctx.fillStyle='#3a6090'; ctx.fill();
+    }
+    drawElec(cx,topElecY,false);
+    drawElec(cx,botElecY,true);
+
+    // Electrode arms
+    ctx.fillStyle='#4a5a70';
+    ctx.fillRect(cx+eW*.35,topElecY+eH*.35,W*.15,eH*.14);
+    ctx.fillRect(cx+eW*.35,botElecY+eH*.51,W*.15,eH*.14);
+
+    // Current flow indicator
+    if(phase===2||phase===3){
+      const cf=sat((t-.28)/.10);
+      for(let i=0;i<5;i++){
+        const py=topElecY+eH+(i+.5)/5*(sheetH*2)-1;
+        const alpha=(.3+.7*(i===2?.8:.3))*cf;
+        ctx.strokeStyle=`rgba(255,220,80,${alpha})`; ctx.lineWidth=2*(i===2?2:1);
+        ctx.beginPath(); ctx.moveTo(cx-eW*.15,py); ctx.lineTo(cx+eW*.15,py); ctx.stroke();
+      }
+      // Down arrow for current
+      arrow(cx+eW*.35,topElecY+eH*.5,cx+eW*.35,botElecY+eH*.5,'rgba(255,220,80,.5)',1.5,7);
+      lbl('I',cx+eW*.35+12,cy,{align:'left',color:'rgba(255,220,80,.7)',size:12,bold:true});
+    }
+
+    // Force arrows
+    if(phase>=1&&phase<5){
+      const fa=ease(sat((t-.12)/.10));
+      arrow(cx,topElecY-18,cx,topElecY,'#ff6060',2,8);
+      arrow(cx,botElecY+eH+18,cx,botElecY+eH,'#ff6060',2,8);
+    }
+
+    // ── LABELS ──
+    lbl('Upper electrode',cx+eW*.6,topElecY+eH*.4,{align:'left',color:'#c0a040',size:10});
+    lbl('Lower electrode',cx+eW*.6,botElecY+eH*.6,{align:'left',color:'#c0a040',size:10});
+    lbl('Sheet 1',sheetX-6,cy-sheetH*.5+4,{align:'right',color:'#8090b4',size:10});
+    lbl('Sheet 2',sheetX-6,cy+sheetH*.5+4, {align:'right',color:'#8090b4',size:10});
+    if(phase>=3) lbl('Nugget',cx+sheetH+8,cy+4,{align:'left',color:'#ff9040',size:10});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  ADDITIVE — FDM
+// ══════════════════════════════════════
+const FDM = {
+  meta:{name:'FDM (Fused Deposition)',mat:'PLA, ABS, PETG, Nylon',temp:'180–260 °C',cat:'Additive'},
+  t:0, period:10, layers:[], curLayer:0,
+  init(){
+    this.t=0; this.layers=[]; this.curLayer=0;
+  },
+  onResize(){ this.init(); },
+  step(dt){
+    this.t=(this.t+dt/this.period)%1;
+    const totalLayers=10;
+    const layerFrac=this.t*totalLayers;
+    this.curLayer=Math.floor(layerFrac);
+    this.layerProg=layerFrac-this.curLayer;
+    setStage(`Layer ${this.curLayer+1} / ${totalLayers}`,'FDM');
+  },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2, t=this.t;
+    const totalLayers=10;
+    const partW=Math.min(W*.38,200), partH0=Math.min(H*.40,160);
+    const bedW=Math.min(W*.60,320), bedH=Math.min(H*.06,18);
+    const bedX=cx-bedW/2, bedY=cy+partH0*.55;
+
+    // Print bed
+    ctx.fillStyle='#2d3d58';
+    rrect(bedX,bedY,bedW,bedH,3); ctx.fill();
+    hatch(bedX,bedY,bedW,bedH,6,'rgba(255,255,255,.07)');
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=2; rrect(bedX,bedY,bedW,bedH,3); ctx.stroke();
+    // Bed surface
+    ctx.fillStyle='#3a5070'; ctx.fillRect(bedX,bedY,bedW,bedH*.3);
+
+    // ── PRINTED LAYERS ──
+    const layerH=partH0/totalLayers;
+    const completeLayers=this.curLayer;
+    const layProg=this.layerProg;
+
+    // Part colors per layer (alternating slightly for visual interest)
+    const layerColors=['#e85c30','#e86430','#dd5828','#d54e22','#cc4820',
+                       '#c84220','#c03c1e','#b8381c','#b0341a','#a83018'];
+
+    for(let l=0;l<completeLayers;l++){
+      const ly=bedY-layerH*(l+1);
+      // Full layer
+      ctx.fillStyle=layerColors[l%layerColors.length];
+      ctx.fillRect(cx-partW/2,ly,partW,layerH);
+      ctx.strokeStyle='rgba(60,20,10,.4)'; ctx.lineWidth=.5;
+      ctx.strokeRect(cx-partW/2,ly,partW,layerH);
+      // Perimeter lines
+      ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.lineWidth=1;
+      ctx.strokeRect(cx-partW/2+1.5,ly,partW-3,layerH);
+    }
+
+    // Current layer (partial — nozzle sweeping)
+    if(completeLayers<totalLayers){
+      const ly=bedY-layerH*(completeLayers+1);
+      const curW=partW*layProg;
+      ctx.fillStyle=layerColors[completeLayers%layerColors.length];
+      ctx.fillRect(cx-partW/2,ly,curW,layerH);
+    }
+
+    // ── NOZZLE ──
+    const nozzX=cx-partW/2+partW*layProg;
+    const nozzY=bedY-layerH*(completeLayers+1)-2;
+
+    // Gantry rod
+    ctx.fillStyle='#3a4a60';
+    ctx.fillRect(bedX,nozzY-Math.min(H*.12,48),bedW,8);
+    ctx.strokeStyle='#5a7090'; ctx.lineWidth=1; ctx.strokeRect(bedX,nozzY-Math.min(H*.12,48),bedW,8);
+
+    // Hot-end body
+    ctx.fillStyle='#4a5a70';
+    rrect(nozzX-10,nozzY-Math.min(H*.09,36),20,Math.min(H*.09,36)-10,3); ctx.fill();
+    ctx.strokeStyle='#6878a0'; ctx.lineWidth=1.5;
+    rrect(nozzX-10,nozzY-Math.min(H*.09,36),20,Math.min(H*.09,36)-10,3); ctx.stroke();
+    // Heater block (orange glow)
+    const hbH=12;
+    ctx.fillStyle='#c04010';
+    ctx.fillRect(nozzX-8,nozzY-hbH,16,hbH);
+    ctx.strokeStyle='#e05020'; ctx.lineWidth=1; ctx.strokeRect(nozzX-8,nozzY-hbH,16,hbH);
+    // Nozzle tip
+    ctx.fillStyle='#8a9aaa';
+    ctx.beginPath();
+    ctx.moveTo(nozzX-6,nozzY); ctx.lineTo(nozzX+6,nozzY);
+    ctx.lineTo(nozzX+2,nozzY+10); ctx.lineTo(nozzX-2,nozzY+10);
+    ctx.closePath(); ctx.fill();
+
+    // Filament exiting nozzle
+    if(completeLayers<totalLayers){
+      ctx.strokeStyle='rgba(200,80,30,.8)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(nozzX,nozzY+10); ctx.lineTo(nozzX,nozzY+14); ctx.stroke();
+    }
+
+    // Filament spool (right side)
+    const spoolCX=bedX+bedW+Math.min(W*.08,38), spoolCY=cy-partH0*.2;
+    const spoolR=Math.min(H*.09,32);
+    const grd=ctx.createRadialGradient(spoolCX,spoolCY,spoolR*.3,spoolCX,spoolCY,spoolR);
+    grd.addColorStop(0,'#4a5a70'); grd.addColorStop(1,'#1e2838');
+    ctx.beginPath(); ctx.arc(spoolCX,spoolCY,spoolR,0,Math.PI*2);
+    ctx.fillStyle=grd; ctx.fill(); ctx.strokeStyle='#5a7090'; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(spoolCX,spoolCY,spoolR*.35,0,Math.PI*2);
+    ctx.fillStyle='#0d0f1a'; ctx.fill();
+    // Filament path to nozzle
+    ctx.strokeStyle='rgba(200,80,30,.5)'; ctx.lineWidth=2; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(spoolCX,spoolCY-spoolR); ctx.lineTo(nozzX,nozzY-Math.min(H*.09,36)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ── LABELS ──
+    lbl('Print Head', nozzX,nozzY-Math.min(H*.09,36)-14,{align:'center',color:'#8090b4',size:10});
+    lbl('Filament',   spoolCX,spoolCY+spoolR+14,        {align:'center',color:'#8090b4',size:10});
+    lbl('Print Bed',  bedX+bedW*.5,bedY+bedH+14,        {align:'center',color:'#5a7090',size:10});
+    lbl(`Height: ${(completeLayers*layerH).toFixed(0)} px`,cx,bedY-partH0-22,{color:'#6878a0',size:10});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  ADDITIVE — SLA (Stereolithography)
+// ══════════════════════════════════════
+const SLA = {
+  meta:{name:'SLA (Stereolithography)',mat:'UV-curable photopolymer',temp:'Room temperature',cat:'Additive'},
+  t:0, period:10, totalLayers:12,
+  init(){ this.t=0; },
+  onResize(){},
+  step(dt){
+    this.t=(this.t+dt/this.period)%1;
+    const lf=this.t*this.totalLayers;
+    this.curLayer=Math.floor(lf); this.layerProg=lf-this.curLayer;
+    setStage(`Layer ${this.curLayer+1} / ${this.totalLayers}`,'SLA');
+  },
+  draw(){
+    grid();
+    const cx=W/2, cy=H/2;
+    const vatW=Math.min(W*.52,280), vatH=Math.min(H*.56,240);
+    const vatX=cx-vatW/2, vatY=cy-vatH*.35;
+    const totalLayers=this.totalLayers;
+    const layerH=vatH*.65/totalLayers;
+    const partW=vatW*.55;
+
+    // ── RESIN VAT ──
+    // Back wall + bottom
+    ctx.fillStyle='rgba(30,50,80,.5)';
+    rrect(vatX,vatY,vatW,vatH,5); ctx.fill();
+    ctx.strokeStyle='#3a5a88'; ctx.lineWidth=2; rrect(vatX,vatY,vatW,vatH,5); ctx.stroke();
+    // Resin liquid (semi-transparent blue)
+    const resinTop=vatY+vatH*.10;
+    const resinBot=vatY+vatH*.92;
+    ctx.fillStyle='rgba(20,60,120,.55)';
+    ctx.fillRect(vatX+2,resinTop,vatW-4,resinBot-resinTop);
+    // Resin surface shimmer
+    ctx.strokeStyle='rgba(100,180,255,.25)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(vatX+2,resinTop); ctx.lineTo(vatX+vatW-2,resinTop); ctx.stroke();
+
+    // ── BUILD PLATFORM (rises each layer) ──
+    const doneH=layerH*(this.curLayer+this.layerProg);
+    const platW=vatW*.80, platH=8;
+    const platX=cx-platW/2;
+    const platY=resinBot-doneH-platH;
+    // Platform support rod
+    ctx.fillStyle='#3a4a60';
+    ctx.fillRect(cx-4,vatY-Math.min(H*.12,50),8,platY-(vatY-Math.min(H*.12,50))+2);
+    ctx.strokeStyle='#5a7090'; ctx.lineWidth=1;
+    ctx.strokeRect(cx-4,vatY-Math.min(H*.12,50),8,platY-(vatY-Math.min(H*.12,50))+2);
+    // Motor/linear rail at top
+    ctx.fillStyle='#2d3d58';
+    rrect(cx-Math.min(W*.08,40),vatY-Math.min(H*.14,58),Math.min(W*.16,80),Math.min(H*.07,24),4); ctx.fill();
+    ctx.strokeStyle='#4a6088'; ctx.lineWidth=1.5;
+    rrect(cx-Math.min(W*.08,40),vatY-Math.min(H*.14,58),Math.min(W*.16,80),Math.min(H*.07,24),4); ctx.stroke();
+    lbl('Z axis motor',cx,vatY-Math.min(H*.14,58)-10,{align:'center',color:'#5a7090',size:9});
+
+    // Platform
+    ctx.fillStyle='#4a5a70';
+    ctx.fillRect(platX,platY,platW,platH);
+    ctx.strokeStyle='#6878a0'; ctx.lineWidth=1.5;
+    ctx.strokeRect(platX,platY,platW,platH);
+
+    // ── PRINTED LAYERS ──
+    for(let l=0;l<this.curLayer;l++){
+      const ly=platY+platH+l*layerH;
+      const a=lerp(.5,.85,l/totalLayers);
+      ctx.fillStyle=`rgba(180,80,220,${a})`;
+      ctx.fillRect(cx-partW/2,ly,partW,layerH);
+      ctx.strokeStyle='rgba(100,40,140,.4)'; ctx.lineWidth=.5;
+      ctx.strokeRect(cx-partW/2,ly,partW,layerH);
+    }
+    // Partial current layer (UV curing flash)
+    const curLayY=platY+platH+this.curLayer*layerH;
+    const cureW=partW*this.layerProg;
+    ctx.fillStyle='rgba(210,100,255,.65)';
+    ctx.fillRect(cx-partW/2,curLayY,cureW,layerH);
+
+    // ── UV LASER ──
+    const laserX=cx-partW/2+partW*this.layerProg;
+    const laserSrcY=vatY-Math.min(H*.25,100);
+    // Laser source
+    ctx.fillStyle='#5a3080';
+    rrect(laserX-14,laserSrcY-16,28,16,3); ctx.fill();
+    ctx.strokeStyle='#8a50cc'; ctx.lineWidth=1.5;
+    rrect(laserX-14,laserSrcY-16,28,16,3); ctx.stroke();
+    lbl('UV Laser',laserX,laserSrcY-28,{align:'center',color:'#aa70ee',size:10});
+
+    // Laser beam
+    const beamGrd=ctx.createLinearGradient(laserX,laserSrcY,laserX,curLayY+layerH);
+    beamGrd.addColorStop(0,'rgba(180,80,255,.6)');
+    beamGrd.addColorStop(1,'rgba(180,80,255,.15)');
+    ctx.strokeStyle=beamGrd; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(laserX,laserSrcY); ctx.lineTo(laserX,curLayY+layerH*.5); ctx.stroke();
+    // Beam spot glow
+    const spotGrd=ctx.createRadialGradient(laserX,curLayY+layerH*.5,0,laserX,curLayY+layerH*.5,10);
+    spotGrd.addColorStop(0,'rgba(220,150,255,.9)');
+    spotGrd.addColorStop(1,'rgba(220,150,255,0)');
+    ctx.fillStyle=spotGrd; ctx.beginPath(); ctx.arc(laserX,curLayY+layerH*.5,10,0,Math.PI*2); ctx.fill();
+
+    // Up-arrow (platform rising)
+    arrow(platX-16,platY+platH*2,platX-16,platY,'#ffc040',1.5,7);
+    lbl('↑ Rise',platX-28,platY+platH,'#ffc040',{align:'right',size:10});
+
+    // ── LABELS ──
+    lbl('Build Platform',cx,platY-10,{align:'center',color:'#6878a0',size:10});
+    lbl('Resin Vat',vatX+vatW+10,vatY+vatH*.5,{align:'left',color:'#4a7aaa',size:10});
+    lbl('Cured polymer',cx,curLayY-10,{align:'center',color:'#cc80ff',size:10});
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  ANNEALING
+// ══════════════════════════════════════
+const Annealing = {
+  meta:{name:'Annealing',mat:'Steel, Al alloys, Cu alloys',temp:'200–900 °C',cat:'Heat Treatment'},
+  t:0, period:14, gW:120, gH:78,
+  oCvs:null, nCvs:null, _tmp:null,
+  oA:null, nA:null, nDs:null,
+  oSeeds:null, nSeeds:null, oCols:null, nCols:null,
+  init(){ this.t=0; this._build(); },
+  onResize(){ this._build(); },
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  _prng(seed){ let s=seed>>>0; return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;}; },
+  _hsl(H,S,L){
+    const a=S*Math.min(L,1-L);
+    const f=n=>{const k=(n+H/30)%12;return L-a*Math.max(-1,Math.min(k-3,9-k,1));};
+    return [f(0)*255|0,f(8)*255|0,f(4)*255|0];
+  },
+  _build(){
+    const {gW,gH}=this, r=this._prng(42);
+    this.oSeeds=Array.from({length:9},()=>({x:r()*gW,y:r()*gH}));
+    this.nSeeds=Array.from({length:32},()=>({x:r()*gW,y:r()*gH,ts:r()*0.45}));
+    this.oCols=this.oSeeds.map((_,i)=>this._hsl((i*51+190)%360,.45,.36));
+    this.nCols=this.nSeeds.map((_,i)=>this._hsl((i*47+30)%360,.56,.42));
+    this.oA=new Uint8Array(gW*gH); this.nA=new Uint8Array(gW*gH);
+    this.nDs=new Float32Array(gW*gH);
+    const {oSeeds,nSeeds,oA,nA,nDs}=this;
+    for(let py=0;py<gH;py++){
+      for(let px=0;px<gW;px++){
+        const idx=py*gW+px;
+        let bd=Infinity,bg=0;
+        for(let i=0;i<oSeeds.length;i++){
+          const dx=px-oSeeds[i].x,dy=(py-oSeeds[i].y)*1.8;
+          const d=dx*dx+dy*dy; if(d<bd){bd=d;bg=i;}
+        }
+        oA[idx]=bg; bd=Infinity; bg=0;
+        for(let i=0;i<nSeeds.length;i++){
+          const dx=px-nSeeds[i].x,dy=py-nSeeds[i].y;
+          const d=dx*dx+dy*dy; if(d<bd){bd=d;bg=i;}
+        }
+        nA[idx]=bg; nDs[idx]=bd;
+      }
+    }
+    this.oCvs=this._makeCvs(oA,this.oCols,gW,gH);
+    this.nCvs=this._makeCvs(nA,this.nCols,gW,gH);
+    this._tmp=document.createElement('canvas');
+    this._tmp.width=gW; this._tmp.height=gH;
+  },
+  _makeCvs(assign,colors,W,H){
+    const cvs=document.createElement('canvas'); cvs.width=W; cvs.height=H;
+    const tc=cvs.getContext('2d'),id=tc.createImageData(W,H),d=id.data;
+    for(let py=0;py<H;py++){
+      for(let px=0;px<W;px++){
+        const idx=py*W+px,gi=assign[idx];
+        const bnd=(px>0&&assign[idx-1]!==gi)||(px<W-1&&assign[idx+1]!==gi)||
+                  (py>0&&assign[idx-W]!==gi)||(py<H-1&&assign[idx+W]!==gi);
+        const p=idx*4;
+        if(bnd){d[p]=18;d[p+1]=18;d[p+2]=26;d[p+3]=255;}
+        else{const[r,g,b]=colors[gi];d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;}
+      }
+    }
+    tc.putImageData(id,0,0); return cvs;
+  },
+  draw(){
+    grid(); const cx=W/2,t=this.t;
+    const phase=t<.12?0:t<.28?1:t<.42?2:t<.72?3:4;
+    const pLabels=['Initial Structure','Heating','Recovery','Recrystallization','Grain Growth / Cooling'];
+    // ─ Furnace ─
+    const fW=Math.min(W*.55,270),fH=Math.min(H*.26,128);
+    const fX=cx-fW/2,fY=H*.06;
+    const barW=fW*.58,barH=fH*.34,barX=cx-barW/2,barY=fY+(fH-barH)/2;
+    const hF=phase===0?0:phase===1?ease(sat((t-.12)/.16)):phase<=3?1:1-ease(sat((t-.72)/.28));
+    // Body
+    rrect(fX,fY,fW,fH,8); ctx.fillStyle='rgba(28,22,18,.95)'; ctx.fill();
+    ctx.strokeStyle='#4a3820'; ctx.lineWidth=2; ctx.stroke();
+    // Heating elements
+    ctx.lineWidth=2.5;
+    ctx.strokeStyle=`rgba(${lerp(70,255,hF)|0},${lerp(30,155,hF)|0},0,${lerp(.12,.88,hF).toFixed(2)})`;
+    for(let i=0;i<6;i++){
+      const ex=fX+14+(fW-28)*(i/5);
+      ctx.beginPath(); ctx.moveTo(ex,fY+7); ctx.lineTo(ex,fY+16);
+      ctx.moveTo(ex,fY+fH-7); ctx.lineTo(ex,fY+fH-16); ctx.stroke();
+    }
+    // Interior glow
+    if(hF>.05){
+      const gr=ctx.createRadialGradient(cx,fY+fH/2,0,cx,fY+fH/2,fW*.42);
+      gr.addColorStop(0,`rgba(255,${(110+hF*90)|0},0,${(hF*.2).toFixed(2)})`);
+      gr.addColorStop(1,'rgba(255,70,0,0)');
+      ctx.fillStyle=gr; ctx.fillRect(fX+3,fY+3,fW-6,fH-6);
+    }
+    // Metal bar
+    const hh=sat((hF-.3)/.7);
+    rrect(barX,barY,barW,barH,4);
+    ctx.fillStyle=hF<.3?'#6a7080':`rgb(${lerp(106,255,hh)|0},${lerp(112,145,hh)|0},${lerp(128,25,hh)|0})`;
+    ctx.fill();
+    if(hh>.02){
+      const hl=ctx.createLinearGradient(barX,barY,barX,barY+barH);
+      hl.addColorStop(0,`rgba(255,255,200,${(hh*.28).toFixed(2)})`); hl.addColorStop(1,'rgba(255,100,0,0)');
+      ctx.fillStyle=hl; rrect(barX,barY,barW,barH,4); ctx.fill();
+    }
+    ctx.strokeStyle='#201812'; ctx.lineWidth=1; rrect(barX,barY,barW,barH,4); ctx.stroke();
+    lbl('Metal',cx,barY+barH/2+4,{align:'center',color:'rgba(200,180,120,.4)',size:9});
+    // Temp gauge
+    const tbX=fX+fW+10;
+    rrect(tbX,fY,10,fH,3); ctx.fillStyle='#161620'; ctx.fill();
+    if(hF>.02){
+      const fg=ctx.createLinearGradient(0,fY+fH,0,fY+fH*(1-hF));
+      fg.addColorStop(0,'#ff5500'); fg.addColorStop(1,'#ffee00');
+      rrect(tbX+2,fY+fH*(1-hF),6,fH*hF,2); ctx.fillStyle=fg; ctx.fill();
+    }
+    lbl('T',tbX+5,fY-6,{align:'center',color:'#8090b4',size:9});
+    lbl('Furnace',cx,fY-10,{align:'center',color:'#8090b4',size:10});
+    // ─ Grain view ─
+    const gDW=Math.min(W-60,320,barW*2.2),gDH=Math.min(H*.32,160);
+    const gX=cx-gDW/2,gapY=fY+fH,gY=gapY+(H-gapY-gDH-30)*.45;
+    // Zoom connectors
+    ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(90,130,190,.3)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(barX,barY+barH); ctx.lineTo(gX,gY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(barX+barW,barY+barH); ctx.lineTo(gX+gDW,gY); ctx.stroke();
+    ctx.restore();
+    lbl('Grain Microstructure',cx,gY-9,{align:'center',color:'rgba(90,130,190,.45)',size:9});
+    this._grainDraw(gX,gY,gDW,gDH,phase,t);
+    ctx.strokeStyle='rgba(70,90,150,.5)'; ctx.lineWidth=1; ctx.strokeRect(gX,gY,gDW,gDH);
+    lbl(pLabels[phase],cx,gY+gDH+18,{align:'center',color:'#c0ceff',size:12,bold:true});
+    setStage(pLabels[phase],'Annealing');
+  },
+  _grainDraw(gX,gY,gDW,gDH,phase,t){
+    const {gW,gH,oCvs,nCvs,_tmp,oA,nA,nDs,nSeeds,nCols,oCols}=this;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(gX,gY,gDW,gDH); ctx.clip();
+    ctx.imageSmoothingEnabled=false;
+    if(phase<=1){
+      ctx.drawImage(oCvs,gX,gY,gDW,gDH);
+      if(phase===1){
+        const hf=ease(sat((t-.12)/.16));
+        ctx.fillStyle=`rgba(255,120,20,${(hf*.1).toFixed(2)})`; ctx.fillRect(gX,gY,gDW,gDH);
+      }
+    } else if(phase===2){
+      ctx.drawImage(oCvs,gX,gY,gDW,gDH);
+      ctx.fillStyle='rgba(255,110,20,.09)'; ctx.fillRect(gX,gY,gDW,gDH);
+    } else if(phase===3){
+      const growF=ease(sat((t-.42)/.30));
+      const maxR=Math.hypot(gW,gH)*1.15;
+      const nRSq=nSeeds.map(({ts})=>{if(growF<=ts)return-1;const r=(growF-ts)*maxR;return r*r;});
+      const n=gW*gH, eff=new Uint16Array(n);
+      for(let i=0;i<n;i++) eff[i]=nRSq[nA[i]]>=nDs[i]?nA[i]+100:oA[i];
+      const tc=_tmp.getContext('2d'),id=tc.createImageData(gW,gH),d=id.data;
+      for(let py=0;py<gH;py++){
+        for(let px=0;px<gW;px++){
+          const idx=py*gW+px,myE=eff[idx];
+          const bnd=(px>0&&eff[idx-1]!==myE)||(px<gW-1&&eff[idx+1]!==myE)||
+                    (py>0&&eff[idx-gW]!==myE)||(py<gH-1&&eff[idx+gW]!==myE);
+          const p=idx*4;
+          if(bnd){d[p]=18;d[p+1]=18;d[p+2]=26;}
+          else if(myE>=100){const[r,g,b]=nCols[myE-100];d[p]=r;d[p+1]=g;d[p+2]=b;}
+          else{const[r,g,b]=oCols[myE];d[p]=r;d[p+1]=g;d[p+2]=b;}
+          d[p+3]=255;
+        }
+      }
+      tc.putImageData(id,0,0); ctx.drawImage(_tmp,gX,gY,gDW,gDH);
+    } else {
+      ctx.drawImage(nCvs,gX,gY,gDW,gDH);
+    }
+    ctx.restore();
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  HEAT-TREATMENT SHARED UTILITIES
+// ══════════════════════════════════════
+const _ht = {
+  prng(s){ s=s>>>0; return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;}; },
+  hsl(H,S,L){
+    const a=S*Math.min(L,1-L),f=n=>{const k=(n+H/30)%12;return L-a*Math.max(-1,Math.min(k-3,9-k,1));};
+    return [f(0)*255|0,f(8)*255|0,f(4)*255|0];
+  },
+  makeCvs(assign,colors,W,H){
+    const cvs=document.createElement('canvas'); cvs.width=W; cvs.height=H;
+    const tc=cvs.getContext('2d'),id=tc.createImageData(W,H),d=id.data;
+    for(let py=0;py<H;py++){
+      for(let px=0;px<W;px++){
+        const idx=py*W+px,gi=assign[idx];
+        const bnd=(px>0&&assign[idx-1]!==gi)||(px<W-1&&assign[idx+1]!==gi)||
+                  (py>0&&assign[idx-W]!==gi)||(py<H-1&&assign[idx+W]!==gi);
+        const p=idx*4;
+        if(bnd){d[p]=18;d[p+1]=18;d[p+2]=26;d[p+3]=255;}
+        else{const[r,g,b]=colors[gi];d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;}
+      }
+    }
+    tc.putImageData(id,0,0); return cvs;
+  },
+  makeMartCvs(ausA,martA,martCols,W,H){
+    const cvs=document.createElement('canvas'); cvs.width=W; cvs.height=H;
+    const tc=cvs.getContext('2d'),id=tc.createImageData(W,H),d=id.data;
+    for(let py=0;py<H;py++){
+      for(let px=0;px<W;px++){
+        const idx=py*W+px,mg=martA[idx],ag=ausA[idx];
+        const abnd=(px>0&&ausA[idx-1]!==ag)||(px<W-1&&ausA[idx+1]!==ag)||
+                   (py>0&&ausA[idx-W]!==ag)||(py<H-1&&ausA[idx+W]!==ag);
+        const mbnd=(px>0&&martA[idx-1]!==mg)||(px<W-1&&martA[idx+1]!==mg)||
+                   (py>0&&martA[idx-W]!==mg)||(py<H-1&&martA[idx+W]!==mg);
+        const p=idx*4;
+        if(abnd){d[p]=10;d[p+1]=12;d[p+2]=18;d[p+3]=255;}
+        else if(mbnd){d[p]=30;d[p+1]=35;d[p+2]=50;d[p+3]=255;}
+        else{const[r,g,b]=martCols[mg];d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;}
+      }
+    }
+    tc.putImageData(id,0,0); return cvs;
+  },
+  buildMart(gW,gH){
+    const r=this.prng(42),nA=12,nM=50;
+    const aS=Array.from({length:nA},()=>({x:r()*gW,y:r()*gH}));
+    const grainAngles=aS.map(()=>r()*Math.PI);
+    const mS=Array.from({length:nM},()=>({x:r()*gW,y:r()*gH,ag:Math.floor(r()*nA)}));
+    const ausA=new Uint8Array(gW*gH),martA=new Uint8Array(gW*gH);
+    const rn=this.prng(77),noise=new Float32Array(gW*gH);
+    for(let i=0;i<gW*gH;i++) noise[i]=rn();
+    for(let py=0;py<gH;py++){
+      for(let px=0;px<gW;px++){
+        const idx=py*gW+px;
+        let bd=Infinity,bg=0;
+        for(let i=0;i<nA;i++){
+          const dx=px-aS[i].x,dy=py-aS[i].y;
+          const d=dx*dx+dy*dy; if(d<bd){bd=d;bg=i;}
+        }
+        ausA[idx]=bg; bd=Infinity; bg=0;
+        for(let i=0;i<nM;i++){
+          const ang=grainAngles[mS[i].ag];
+          const co=Math.cos(ang),si=Math.sin(ang);
+          const dx=px-mS[i].x,dy=py-mS[i].y;
+          const rx=dx*co+dy*si,ry=-dx*si+dy*co;
+          const d=rx*rx*0.05+ry*ry; if(d<bd){bd=d;bg=i;}
+        }
+        martA[idx]=bg;
+      }
+    }
+    const ausCols=aS.map((_,i)=>this.hsl((i*51+190)%360,.45,.36));
+    const martCols=Array.from({length:nM},(_,i)=>this.hsl(210+(i%5)*6,.20,.30+(i%6)*.04));
+    const ausCvs=this.makeCvs(ausA,ausCols,gW,gH);
+    const martCvs=this.makeMartCvs(ausA,martA,martCols,gW,gH);
+    return {ausA,martA,ausCols,martCols,noise,ausCvs,martCvs};
+  }
+};
+
+const Quenching = {
+  meta:{name:'Quenching',mat:'Steel alloys',temp:'850°C → room temp',cat:'Quenching'},
+  t:0, period:12, gW:120, gH:78,
+  ausA:null,martA:null,ausCols:null,martCols:null,noise:null,ausCvs:null,martCvs:null,_tmp:null,
+  init(){ this.t=0; this._build(); },
+  onResize(){ this._build(); },
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  _build(){
+    Object.assign(this,_ht.buildMart(this.gW,this.gH));
+    this._tmp=document.createElement('canvas');
+    this._tmp.width=this.gW; this._tmp.height=this.gH;
+  },
+  draw(){
+    grid(); const cx=W/2,t=this.t;
+    const phase=t<.12?0:t<.35?1:t<.58?2:3;
+    const pLabels=['Austenitizing','Soaking','Quenching!','Hard Martensite'];
+    // ─ Furnace ─
+    const fW=Math.min(W*.50,240),fH=Math.min(H*.21,105);
+    const fX=cx-fW/2,fY=H*.04;
+    const barW=fW*.58,barH=fH*.38,barX=cx-barW/2,barY=fY+(fH-barH)/2;
+    const hF=t<.12?ease(t/.12):t<.35?1:t<.50?1-ease(sat((t-.35)/.15)):0;
+    rrect(fX,fY,fW,fH,8); ctx.fillStyle='rgba(28,22,18,.95)'; ctx.fill();
+    ctx.strokeStyle='#4a3820'; ctx.lineWidth=2; ctx.stroke();
+    ctx.lineWidth=2.5;
+    ctx.strokeStyle=`rgba(${lerp(70,255,hF)|0},${lerp(30,155,hF)|0},0,${lerp(.12,.88,hF).toFixed(2)})`;
+    for(let i=0;i<6;i++){
+      const ex=fX+14+(fW-28)*(i/5);
+      ctx.beginPath(); ctx.moveTo(ex,fY+7); ctx.lineTo(ex,fY+16);
+      ctx.moveTo(ex,fY+fH-7); ctx.lineTo(ex,fY+fH-16); ctx.stroke();
+    }
+    if(hF>.05){
+      const gr=ctx.createRadialGradient(cx,fY+fH/2,0,cx,fY+fH/2,fW*.42);
+      gr.addColorStop(0,`rgba(255,${(110+hF*90)|0},0,${(hF*.2).toFixed(2)})`);
+      gr.addColorStop(1,'rgba(255,70,0,0)');
+      ctx.fillStyle=gr; ctx.fillRect(fX+3,fY+3,fW-6,fH-6);
+    }
+    const tbX=fX+fW+10;
+    rrect(tbX,fY,10,fH,3); ctx.fillStyle='#161620'; ctx.fill();
+    if(hF>.02){
+      const fg=ctx.createLinearGradient(0,fY+fH,0,fY+fH*(1-hF));
+      fg.addColorStop(0,'#ff5500'); fg.addColorStop(1,'#ffee00');
+      rrect(tbX+2,fY+fH*(1-hF),6,fH*hF,2); ctx.fillStyle=fg; ctx.fill();
+    }
+    lbl('T',tbX+5,fY-6,{align:'center',color:'#8090b4',size:9});
+    lbl('Furnace',cx,fY-10,{align:'center',color:'#8090b4',size:10});
+    // ─ Quench tank ─
+    const tkW=Math.min(fW*.72,175),tkH=Math.min(H*.15,68);
+    const tkX=cx-tkW/2,tkY=fY+fH+8;
+    rrect(tkX,tkY,tkW,tkH,5); ctx.fillStyle='#0a1018'; ctx.fill();
+    ctx.strokeStyle='#1a3050'; ctx.lineWidth=2; ctx.stroke();
+    if(phase>=1){
+      const fillH=tkH*.82,fillY=tkY+tkH-fillH;
+      rrect(tkX+2,fillY,tkW-4,fillH,4); ctx.fillStyle='rgba(20,55,100,.80)'; ctx.fill();
+      ctx.strokeStyle='rgba(60,120,200,.20)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(tkX+4,fillY); ctx.lineTo(tkX+tkW-4,fillY); ctx.stroke();
+    }
+    lbl('Quench Tank',cx,tkY-8,{align:'center',color:'#5080b0',size:9});
+    // ─ Part (drops from furnace to tank in phase 2) ─
+    const qP=phase>=2?ease(sat((t-.35)/.14)):0;
+    const dropY=tkY+tkH*.28;
+    const actBarY=lerp(barY,dropY,qP);
+    const partHeat=(1-qP)*hF;
+    const hh=sat((partHeat-.3)/.7);
+    rrect(barX,actBarY,barW,barH,4);
+    ctx.fillStyle=phase===3?'#3a4a60':(partHeat<.3?'#6a7080':`rgb(${lerp(106,255,hh)|0},${lerp(112,145,hh)|0},${lerp(128,25,hh)|0})`);
+    ctx.fill();
+    ctx.strokeStyle='#201812'; ctx.lineWidth=1; rrect(barX,actBarY,barW,barH,4); ctx.stroke();
+    lbl('Metal',cx,actBarY+barH/2+4,{align:'center',color:'rgba(200,180,120,.4)',size:9});
+    // ─ Grain view ─
+    const gDW=Math.min(W-60,300,barW*2.4),gDH=Math.min(H*.26,130);
+    const gX=cx-gDW/2,gapY=tkY+tkH,gY=gapY+(H-gapY-gDH-24)*.5;
+    ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(90,130,190,.3)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(barX,actBarY+barH); ctx.lineTo(gX,gY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(barX+barW,actBarY+barH); ctx.lineTo(gX+gDW,gY); ctx.stroke();
+    ctx.restore();
+    lbl('Grain Microstructure',cx,gY-9,{align:'center',color:'rgba(90,130,190,.45)',size:9});
+    this._grainDraw(gX,gY,gDW,gDH,phase,t);
+    ctx.strokeStyle='rgba(70,90,150,.5)'; ctx.lineWidth=1; ctx.strokeRect(gX,gY,gDW,gDH);
+    lbl(pLabels[phase],cx,gY+gDH+18,{align:'center',color:'#c0ceff',size:12,bold:true});
+    setStage(pLabels[phase],'Quenching');
+  },
+  _grainDraw(gX,gY,gDW,gDH,phase,t){
+    const {gW,gH,ausCvs,martCvs,_tmp,ausA,martA,noise,martCols,ausCols}=this;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(gX,gY,gDW,gDH); ctx.clip();
+    ctx.imageSmoothingEnabled=false;
+    if(phase<=1){
+      ctx.drawImage(ausCvs,gX,gY,gDW,gDH);
+      if(phase===1){
+        const hf=ease(sat((t-.12)/.23));
+        ctx.fillStyle=`rgba(255,120,20,${(hf*.08).toFixed(2)})`; ctx.fillRect(gX,gY,gDW,gDH);
+      }
+    } else {
+      const tF=phase===3?1:ease(sat((t-.35)/.18));
+      if(tF<0.01){ ctx.drawImage(ausCvs,gX,gY,gDW,gDH); }
+      else if(tF>0.99){ ctx.drawImage(martCvs,gX,gY,gDW,gDH); }
+      else {
+        const tc=_tmp.getContext('2d'),id=tc.createImageData(gW,gH),d=id.data;
+        for(let py=0;py<gH;py++){
+          for(let px=0;px<gW;px++){
+            const idx=py*gW+px,mg=martA[idx],ag=ausA[idx];
+            const isMart=noise[idx]<tF;
+            const abnd=(px>0&&ausA[idx-1]!==ag)||(px<gW-1&&ausA[idx+1]!==ag)||
+                       (py>0&&ausA[idx-gW]!==ag)||(py<gH-1&&ausA[idx+gW]!==ag);
+            const mbnd=isMart&&((px>0&&martA[idx-1]!==mg)||(px<gW-1&&martA[idx+1]!==mg)||
+                               (py>0&&martA[idx-gW]!==mg)||(py<gH-1&&martA[idx+gW]!==mg));
+            const p=idx*4;
+            if(isMart){
+              if(abnd){d[p]=10;d[p+1]=12;d[p+2]=18;}
+              else if(mbnd){d[p]=30;d[p+1]=35;d[p+2]=50;}
+              else{const[r,g,b]=martCols[mg];d[p]=r;d[p+1]=g;d[p+2]=b;}
+            } else {
+              if(abnd){d[p]=18;d[p+1]=18;d[p+2]=26;}
+              else{const[r,g,b]=ausCols[ag];d[p]=r;d[p+1]=g;d[p+2]=b;}
+            }
+            d[p+3]=255;
+          }
+        }
+        tc.putImageData(id,0,0); ctx.drawImage(_tmp,gX,gY,gDW,gDH);
+      }
+    }
+    ctx.restore();
+  },
+  cleanup(){}
+};
+
+const Tempering = {
+  meta:{name:'Tempering',mat:'Quenched steel',temp:'150–650 °C',cat:'Tempering'},
+  t:0, period:12, gW:120, gH:78,
+  ausA:null,martA:null,ausCols:null,martCols:null,noise:null,ausCvs:null,martCvs:null,
+  tempCols:null,tempCvs:null,carbides:null,_tmp:null,
+  init(){ this.t=0; this._build(); },
+  onResize(){ this._build(); },
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  _build(){
+    const {gW,gH}=this;
+    Object.assign(this,_ht.buildMart(gW,gH));
+    const nM=this.martCols.length;
+    this.tempCols=Array.from({length:nM},(_,i)=>_ht.hsl(25+(i%3)*8,.16,.34+(i%6)*.04));
+    this.tempCvs=_ht.makeMartCvs(this.ausA,this.martA,this.tempCols,gW,gH);
+    const rc=_ht.prng(33);
+    this.carbides=Array.from({length:160},()=>({x:rc()*gW|0,y:rc()*gH|0}));
+    this._tmp=document.createElement('canvas');
+    this._tmp.width=gW; this._tmp.height=gH;
+  },
+  draw(){
+    grid(); const cx=W/2,t=this.t;
+    const phase=t<.15?0:t<.30?1:t<.68?2:3;
+    const pLabels=['Initial Martensite','Heating','Tempering','Tempered State'];
+    // ─ Furnace (lower temp, amber gauge) ─
+    const fW=Math.min(W*.55,270),fH=Math.min(H*.26,128);
+    const fX=cx-fW/2,fY=H*.06;
+    const barW=fW*.58,barH=fH*.34,barX=cx-barW/2,barY=fY+(fH-barH)/2;
+    const hF=phase===0?0:phase===1?ease(sat((t-.15)/.15)):phase===2?1:1-ease(sat((t-.68)/.32));
+    const hFe=hF*.62;
+    rrect(fX,fY,fW,fH,8); ctx.fillStyle='rgba(28,22,18,.95)'; ctx.fill();
+    ctx.strokeStyle='#4a3820'; ctx.lineWidth=2; ctx.stroke();
+    ctx.lineWidth=2.5;
+    ctx.strokeStyle=`rgba(${lerp(70,230,hFe)|0},${lerp(30,80,hFe)|0},0,${lerp(.12,.75,hFe).toFixed(2)})`;
+    for(let i=0;i<6;i++){
+      const ex=fX+14+(fW-28)*(i/5);
+      ctx.beginPath(); ctx.moveTo(ex,fY+7); ctx.lineTo(ex,fY+16);
+      ctx.moveTo(ex,fY+fH-7); ctx.lineTo(ex,fY+fH-16); ctx.stroke();
+    }
+    if(hFe>.05){
+      const gr=ctx.createRadialGradient(cx,fY+fH/2,0,cx,fY+fH/2,fW*.42);
+      gr.addColorStop(0,`rgba(220,${(80+hFe*90)|0},0,${(hFe*.18).toFixed(2)})`);
+      gr.addColorStop(1,'rgba(200,60,0,0)');
+      ctx.fillStyle=gr; ctx.fillRect(fX+3,fY+3,fW-6,fH-6);
+    }
+    const hh=sat((hFe-.2)/.8);
+    rrect(barX,barY,barW,barH,4);
+    ctx.fillStyle=hFe<.2?'#4a5068':`rgb(${lerp(85,200,hh)|0},${lerp(90,110,hh)|0},${lerp(110,40,hh)|0})`;
+    ctx.fill();
+    if(hh>.02){
+      const hl=ctx.createLinearGradient(barX,barY,barX,barY+barH);
+      hl.addColorStop(0,`rgba(220,180,80,${(hh*.22).toFixed(2)})`); hl.addColorStop(1,'rgba(200,80,0,0)');
+      ctx.fillStyle=hl; rrect(barX,barY,barW,barH,4); ctx.fill();
+    }
+    ctx.strokeStyle='#201812'; ctx.lineWidth=1; rrect(barX,barY,barW,barH,4); ctx.stroke();
+    lbl('Metal',cx,barY+barH/2+4,{align:'center',color:'rgba(200,180,120,.4)',size:9});
+    const tbX=fX+fW+10;
+    rrect(tbX,fY,10,fH,3); ctx.fillStyle='#161620'; ctx.fill();
+    if(hFe>.02){
+      const fg=ctx.createLinearGradient(0,fY+fH,0,fY+fH*(1-hFe));
+      fg.addColorStop(0,'#cc2800'); fg.addColorStop(1,'#ff9000');
+      rrect(tbX+2,fY+fH*(1-hFe),6,fH*hFe,2); ctx.fillStyle=fg; ctx.fill();
+    }
+    lbl('T',tbX+5,fY-6,{align:'center',color:'#8090b4',size:9});
+    lbl('Furnace',cx,fY-10,{align:'center',color:'#8090b4',size:10});
+    // ─ Grain view ─
+    const gDW=Math.min(W-60,320,barW*2.2),gDH=Math.min(H*.32,160);
+    const gX=cx-gDW/2,gapY=fY+fH,gY=gapY+(H-gapY-gDH-30)*.45;
+    ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(90,130,190,.3)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(barX,barY+barH); ctx.lineTo(gX,gY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(barX+barW,barY+barH); ctx.lineTo(gX+gDW,gY); ctx.stroke();
+    ctx.restore();
+    lbl('Grain Microstructure',cx,gY-9,{align:'center',color:'rgba(90,130,190,.45)',size:9});
+    this._grainDraw(gX,gY,gDW,gDH,phase,t);
+    ctx.strokeStyle='rgba(70,90,150,.5)'; ctx.lineWidth=1; ctx.strokeRect(gX,gY,gDW,gDH);
+    lbl(pLabels[phase],cx,gY+gDH+18,{align:'center',color:'#c0ceff',size:12,bold:true});
+    setStage(pLabels[phase],'Tempering');
+  },
+  _grainDraw(gX,gY,gDW,gDH,phase,t){
+    const {gW,gH,martCvs,tempCvs,_tmp,martA,ausA,noise,martCols,tempCols,carbides}=this;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(gX,gY,gDW,gDH); ctx.clip();
+    ctx.imageSmoothingEnabled=false;
+    const bF=phase<2?0:phase===3?1:ease(sat((t-.30)/.38));
+    if(bF<0.01){ ctx.drawImage(martCvs,gX,gY,gDW,gDH); }
+    else if(bF>0.99){ ctx.drawImage(tempCvs,gX,gY,gDW,gDH); }
+    else {
+      const tc=_tmp.getContext('2d'),id=tc.createImageData(gW,gH),d=id.data;
+      for(let py=0;py<gH;py++){
+        for(let px=0;px<gW;px++){
+          const idx=py*gW+px,mg=martA[idx],ag=ausA[idx];
+          const useTemp=noise[idx]<bF;
+          const abnd=(px>0&&ausA[idx-1]!==ag)||(px<gW-1&&ausA[idx+1]!==ag)||
+                     (py>0&&ausA[idx-gW]!==ag)||(py<gH-1&&ausA[idx+gW]!==ag);
+          const mbnd=(px>0&&martA[idx-1]!==mg)||(px<gW-1&&martA[idx+1]!==mg)||
+                     (py>0&&martA[idx-gW]!==mg)||(py<gH-1&&martA[idx+gW]!==mg);
+          const p=idx*4;
+          if(abnd){d[p]=10;d[p+1]=12;d[p+2]=18;}
+          else if(mbnd){d[p]=30;d[p+1]=35;d[p+2]=50;}
+          else if(useTemp){const[r,g,b]=tempCols[mg];d[p]=r;d[p+1]=g;d[p+2]=b;}
+          else{const[r,g,b]=martCols[mg];d[p]=r;d[p+1]=g;d[p+2]=b;}
+          d[p+3]=255;
+        }
+      }
+      tc.putImageData(id,0,0); ctx.drawImage(_tmp,gX,gY,gDW,gDH);
+    }
+    // Carbide precipitates appear progressively during tempering
+    const cF=phase<2?0:sat((t-.38)/.30);
+    if(cF>0){
+      const nV=Math.floor(cF*carbides.length);
+      const scX=gDW/gW,scY=gDH/gH;
+      ctx.fillStyle='rgba(20,15,10,.85)';
+      for(let i=0;i<nV;i++){
+        const {x,y}=carbides[i];
+        ctx.fillRect(gX+x*scX,gY+y*scY,Math.max(1.5,2*scX),Math.max(1.5,2*scY));
+      }
+    }
+    ctx.restore();
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  SINTERING
+// ══════════════════════════════════════
+const Sintering = {
+  meta:{name:'Sintering',mat:'Ceramics (Al₂O₃, ZrO₂, HA), Metal powders',temp:'800–1600 °C',cat:'Powder Processing'},
+  t:0, period:14, gW:120, gH:78,
+  pA:null, pDist:null, partCols:null, _tmp:null,
+  R_min:5.5, R_max:12.0,
+  init(){ this.t=0; this._build(); },
+  onResize(){ this._build(); },
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  _build(){
+    const {gW,gH}=this;
+    const r=_ht.prng(77);
+    const cols=8,rows=7,N=55;
+    const seeds=[];
+    for(let row=0;row<rows;row++){
+      for(let col=0;col<cols;col++){
+        if(seeds.length>=N) break;
+        seeds.push({
+          x:(col+0.5+(r()-0.5)*0.65)*(gW/cols),
+          y:(row+0.5+(r()-0.5)*0.65)*(gH/rows)
+        });
+      }
+    }
+    this.pA=new Uint8Array(gW*gH);
+    this.pDist=new Float32Array(gW*gH);
+    for(let py=0;py<gH;py++){
+      for(let px=0;px<gW;px++){
+        const idx=py*gW+px;
+        let bd=Infinity,bg=0;
+        for(let i=0;i<seeds.length;i++){
+          const dx=px-seeds[i].x,dy=py-seeds[i].y;
+          const d=Math.sqrt(dx*dx+dy*dy);
+          if(d<bd){bd=d;bg=i;}
+        }
+        this.pA[idx]=bg;
+        this.pDist[idx]=bd;
+      }
+    }
+    this.partCols=Array.from({length:N},(_,i)=>_ht.hsl(30+(i%5)*14,.10+(i%3)*.04,.64+(i%4)*.04));
+    this._tmp=document.createElement('canvas');
+    this._tmp.width=gW; this._tmp.height=gH;
+  },
+  draw(){
+    grid(); const cx=W/2,t=this.t;
+    const phase=t<.10?0:t<.25?1:t<.55?2:t<.80?3:4;
+    const pLabels=['Green Body','Heating','Neck Formation','Densification','Dense Ceramic / Cooling'];
+    const sinterF=t<.25?0:t>.80?1:ease(sat((t-.25)/.55));
+    const hF=phase===0?0:phase===1?ease(sat((t-.10)/.15)):phase<=3?1:1-ease(sat((t-.80)/.20));
+    // ─ Furnace ─
+    const fW=Math.min(W*.55,270),fH=Math.min(H*.26,128);
+    const fX=cx-fW/2,fY=H*.06;
+    const barW=fW*.58,barH=fH*.34;
+    const shrink=sinterF*.08;
+    const partW=barW*(1-shrink),partH=barH*(1-shrink);
+    const barX=cx-partW/2,barY=fY+(fH-partH)/2;
+    // Body
+    rrect(fX,fY,fW,fH,8); ctx.fillStyle='rgba(28,22,18,.95)'; ctx.fill();
+    ctx.strokeStyle='#4a3820'; ctx.lineWidth=2; ctx.stroke();
+    // Heating elements
+    ctx.lineWidth=2.5;
+    ctx.strokeStyle=`rgba(${lerp(70,255,hF)|0},${lerp(30,155,hF)|0},0,${lerp(.12,.88,hF).toFixed(2)})`;
+    for(let i=0;i<6;i++){
+      const ex=fX+14+(fW-28)*(i/5);
+      ctx.beginPath(); ctx.moveTo(ex,fY+7); ctx.lineTo(ex,fY+16);
+      ctx.moveTo(ex,fY+fH-7); ctx.lineTo(ex,fY+fH-16); ctx.stroke();
+    }
+    // Interior glow
+    if(hF>.05){
+      const gr=ctx.createRadialGradient(cx,fY+fH/2,0,cx,fY+fH/2,fW*.42);
+      gr.addColorStop(0,`rgba(255,${(110+hF*90)|0},0,${(hF*.2).toFixed(2)})`);
+      gr.addColorStop(1,'rgba(255,70,0,0)');
+      ctx.fillStyle=gr; ctx.fillRect(fX+3,fY+3,fW-6,fH-6);
+    }
+    // Ceramic compact (shrinks as sintering proceeds)
+    const ch=sat((hF-.3)/.7);
+    const cR=lerp(180,235,sinterF),cG=lerp(172,232,sinterF),cB=lerp(148,228,sinterF);
+    rrect(barX,barY,partW,partH,3);
+    ctx.fillStyle=`rgb(${cR|0},${cG|0},${cB|0})`; ctx.fill();
+    if(ch>.02){
+      const hl=ctx.createLinearGradient(barX,barY,barX,barY+partH);
+      hl.addColorStop(0,`rgba(255,255,220,${(ch*.25).toFixed(2)})`); hl.addColorStop(1,'rgba(255,100,0,0)');
+      ctx.fillStyle=hl; rrect(barX,barY,partW,partH,3); ctx.fill();
+    }
+    ctx.strokeStyle='rgba(60,50,30,.6)'; ctx.lineWidth=1; rrect(barX,barY,partW,partH,3); ctx.stroke();
+    lbl('Compact',cx,barY+partH/2+4,{align:'center',color:'rgba(80,70,50,.5)',size:9});
+    // ─ Pressure punches (Hot Pressing — phases 2–3) ─
+    const pF=phase<2?0:phase===2?ease(sat((t-.30)/.20)):phase===3?1:1-ease(sat((t-.80)/.10));
+    if(pF>.01){
+      const punchW=partW*.54,punchH=Math.max(8,Math.min(fH*.13,16));
+      const rodW=Math.max(4,punchW*.15),pA=pF;
+      const sCl=`rgba(120,136,160,${pA.toFixed(2)})`;
+      const sEd=`rgba(68,80,100,${pA.toFixed(2)})`;
+      const rCl=`rgba(105,118,140,${pA.toFixed(2)})`;
+      const rodExt=18;
+      // Upper rod + punch
+      const upTop=barY-punchH;
+      ctx.fillStyle=rCl; ctx.fillRect(cx-rodW/2,fY-rodExt,rodW,rodExt+(upTop-fY));
+      rrect(cx-punchW/2,upTop,punchW,punchH,2); ctx.fillStyle=sCl; ctx.fill();
+      ctx.fillStyle=`rgba(210,220,235,${(pA*.28).toFixed(2)})`;
+      ctx.fillRect(cx-punchW/2+1,upTop+1,punchW-2,punchH*.4);
+      ctx.strokeStyle=sEd; ctx.lineWidth=1; rrect(cx-punchW/2,upTop,punchW,punchH,2); ctx.stroke();
+      // Lower punch + rod
+      const loTop=barY+partH;
+      rrect(cx-punchW/2,loTop,punchW,punchH,2); ctx.fillStyle=sCl; ctx.fill();
+      ctx.fillStyle=`rgba(210,220,235,${(pA*.28).toFixed(2)})`;
+      ctx.fillRect(cx-punchW/2+1,loTop+1,punchW-2,punchH*.4);
+      ctx.strokeStyle=sEd; ctx.lineWidth=1; rrect(cx-punchW/2,loTop,punchW,punchH,2); ctx.stroke();
+      ctx.fillStyle=rCl; ctx.fillRect(cx-rodW/2,loTop+punchH,rodW,(fY+fH)-(loTop+punchH)+rodExt);
+      // Force arrows + label outside furnace
+      ctx.fillStyle=`rgba(185,208,255,${(pA*.88).toFixed(2)})`;
+      const aW=Math.min(15,rodW*3.2),aH=8;
+      const upTip=fY-rodExt-2;
+      ctx.beginPath(); ctx.moveTo(cx,upTip+aH); ctx.lineTo(cx-aW/2,upTip); ctx.lineTo(cx+aW/2,upTip); ctx.closePath(); ctx.fill();
+      const loTip=fY+fH+rodExt+2;
+      ctx.beginPath(); ctx.moveTo(cx,loTip-aH); ctx.lineTo(cx-aW/2,loTip); ctx.lineTo(cx+aW/2,loTip); ctx.closePath(); ctx.fill();
+      lbl('Applied Pressure',cx,upTip-9,{align:'center',color:`rgba(168,192,245,${pA.toFixed(2)})`,size:9});
+    }
+    // Temp gauge
+    const tbX=fX+fW+10;
+    rrect(tbX,fY,10,fH,3); ctx.fillStyle='#161620'; ctx.fill();
+    if(hF>.02){
+      const fg=ctx.createLinearGradient(0,fY+fH,0,fY+fH*(1-hF));
+      fg.addColorStop(0,'#ff5500'); fg.addColorStop(1,'#ffee00');
+      rrect(tbX+2,fY+fH*(1-hF),6,fH*hF,2); ctx.fillStyle=fg; ctx.fill();
+    }
+    lbl('T',tbX+5,fY-6,{align:'center',color:'#8090b4',size:9});
+    lbl('Furnace',cx,fY-10,{align:'center',color:'#8090b4',size:10});
+    // ─ Particle microstructure view ─
+    const gDW=Math.min(W-60,320,barW*2.2),gDH=Math.min(H*.32,160);
+    const gX=cx-gDW/2,gapY=fY+fH,gY=gapY+(H-gapY-gDH-30)*.45;
+    ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(90,130,190,.3)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(barX,barY+partH); ctx.lineTo(gX,gY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(barX+partW,barY+partH); ctx.lineTo(gX+gDW,gY); ctx.stroke();
+    ctx.restore();
+    lbl('Particle Microstructure',cx,gY-9,{align:'center',color:'rgba(90,130,190,.45)',size:9});
+    this._grainDraw(gX,gY,gDW,gDH,sinterF);
+    ctx.strokeStyle='rgba(70,90,150,.5)'; ctx.lineWidth=1; ctx.strokeRect(gX,gY,gDW,gDH);
+    lbl(pLabels[phase],cx,gY+gDH+18,{align:'center',color:'#c0ceff',size:12,bold:true});
+    setStage(pLabels[phase],'Sintering');
+  },
+  _grainDraw(gX,gY,gDW,gDH,sinterF){
+    const {gW,gH,pA,pDist,partCols,_tmp,R_min,R_max}=this;
+    const threshold=lerp(R_min,R_max,sinterF);
+    const tc=_tmp.getContext('2d'),id=tc.createImageData(gW,gH),d=id.data;
+    for(let py=0;py<gH;py++){
+      for(let px=0;px<gW;px++){
+        const idx=py*gW+px;
+        const solid=pDist[idx]<threshold;
+        const p=idx*4;
+        if(!solid){
+          d[p]=8;d[p+1]=8;d[p+2]=12;d[p+3]=255;
+        } else {
+          const myG=pA[idx];
+          const bnd=sinterF>.25&&(
+            (px>0&&pA[idx-1]!==myG&&pDist[idx-1]<threshold)||
+            (px<gW-1&&pA[idx+1]!==myG&&pDist[idx+1]<threshold)||
+            (py>0&&pA[idx-gW]!==myG&&pDist[idx-gW]<threshold)||
+            (py<gH-1&&pA[idx+gW]!==myG&&pDist[idx+gW]<threshold)
+          );
+          if(bnd){d[p]=28;d[p+1]=26;d[p+2]=22;d[p+3]=255;}
+          else{const[r,g,b]=partCols[myG];d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;}
+        }
+      }
+    }
+    tc.putImageData(id,0,0);
+    ctx.save(); ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(_tmp,gX,gY,gDW,gDH);
+    ctx.restore();
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  LPBF / SLM
+// ══════════════════════════════════════
+const LPBF = {
+  meta:{name:'LPBF / SLM',mat:'Ti-6Al-4V, Co-Cr-Mo, 316L SS',temp:'~1650 °C (melt pool)',cat:'Additive'},
+  t:0, period:14, gW:120, gH:78,
+  grainA:null, grainCols:null, _tmp:null,
+  numLayers:8,
+  init(){ this.t=0; this._build(); },
+  onResize(){ this._build(); },
+  step(dt){ this.t=(this.t+dt/this.period)%1; },
+  _build(){
+    const {gW,gH}=this;
+    const r=_ht.prng(91);
+    const nS=22;
+    const seeds=Array.from({length:nS},(_,i)=>({
+      x:(i+0.5+(r()-0.5)*.4)*(gW/nS),
+      y:r()*gH
+    }));
+    this.grainA=new Uint8Array(gW*gH);
+    for(let py=0;py<gH;py++){
+      for(let px=0;px<gW;px++){
+        const idx=py*gW+px;
+        let bd=Infinity,bg=0;
+        for(let i=0;i<seeds.length;i++){
+          const dx=(px-seeds[i].x)*4.0,dy=py-seeds[i].y;
+          const d=dx*dx+dy*dy; if(d<bd){bd=d;bg=i;}
+        }
+        this.grainA[idx]=bg;
+      }
+    }
+    this.grainCols=seeds.map((_,i)=>_ht.hsl(210+(i%5)*9,.20+(i%4)*.05,.36+(i%6)*.04));
+    this._tmp=document.createElement('canvas');
+    this._tmp.width=gW; this._tmp.height=gH;
+  },
+  draw(){
+    grid(); const cx=W/2,t=this.t;
+    const {numLayers}=this;
+    const done=t>=0.97;
+    const globalL=t*numLayers;
+    const curL=Math.min(Math.floor(globalL),numLayers-1);
+    const lP=globalL%1;
+    const spreading=!done&&lP<0.28;
+    const scanProg=(!done&&!spreading)?(lP-0.28)/0.72:0;
+    const buildF=Math.min((curL+(done?1:spreading?0:scanProg))/numLayers,1);
+    const pLabel=done?'Part Complete':spreading?'Powder Spreading':`Laser Scanning — Layer ${curL+1}/${numLayers}`;
+    // ─ Chamber ─
+    const chamW=Math.min(W*.52,260),chamH=Math.min(H*.40,200);
+    const chamX=cx-chamW/2,chamY=H*.05;
+    rrect(chamX,chamY,chamW,chamH,5); ctx.fillStyle='rgba(20,22,30,.97)'; ctx.fill();
+    ctx.strokeStyle='#2a3850'; ctx.lineWidth=2; ctx.stroke();
+    const iX=chamX+8,iW=chamW-16;
+    const platH=8,platTopY=chamY+chamH-platH-8;
+    const buildH=platTopY-chamY-18;
+    const layerH=buildH/numLayers;
+    // Build plate
+    ctx.fillStyle='#3a4858'; ctx.fillRect(iX,platTopY,iW,platH);
+    ctx.strokeStyle='#506070'; ctx.lineWidth=1; ctx.strokeRect(iX,platTopY,iW,platH);
+    // Solidified part
+    const solidH=buildF*buildH;
+    const solidTopY=platTopY-solidH;
+    if(solidH>0.5){
+      const mg=ctx.createLinearGradient(iX,0,iX+iW,0);
+      mg.addColorStop(0,'#2e3d55'); mg.addColorStop(.5,'#3c4e6a'); mg.addColorStop(1,'#2e3d55');
+      ctx.fillStyle=mg; ctx.fillRect(iX,solidTopY,iW,solidH);
+      ctx.strokeStyle='rgba(90,130,200,.18)'; ctx.lineWidth=.6;
+      for(let l=1;l<=Math.ceil(buildF*numLayers);l++){
+        const ly=platTopY-l*layerH;
+        if(ly>=solidTopY-.5){ctx.beginPath();ctx.moveTo(iX,ly);ctx.lineTo(iX+iW,ly);ctx.stroke();}
+      }
+    }
+    // Current powder layer
+    if(!done){
+      const spd=spreading?ease(sat(lP/.28)):1;
+      ctx.fillStyle='rgba(165,168,178,.80)';
+      ctx.fillRect(iX,solidTopY-layerH,iW*spd,layerH);
+    }
+    // Loose powder above
+    if(!done){
+      const looseTop=chamY+16,looseH=Math.max(0,solidTopY-layerH-looseTop);
+      if(looseH>0){ctx.fillStyle='rgba(130,132,140,.16)';ctx.fillRect(iX,looseTop,iW,looseH);}
+    }
+    // ─ Recoater blade ─
+    if(spreading&&!done){
+      const bX=iX+iW*ease(sat(lP/.28));
+      ctx.fillStyle='rgba(200,185,140,.88)'; ctx.fillRect(bX-2,chamY+12,4,platTopY-chamY-12);
+      ctx.strokeStyle='rgba(155,140,100,.75)'; ctx.lineWidth=1; ctx.strokeRect(bX-2,chamY+12,4,platTopY-chamY-12);
+      lbl('Recoater',bX+10,chamY+chamH*.28,{color:'rgba(200,185,140,.58)',size:8});
+    }
+    // ─ Laser scanning ─
+    if(!spreading&&!done){
+      const numP=4,pIdx=Math.floor(scanProg*numP),pProg=(scanProg*numP)%1;
+      const l2r=pIdx%2===0;
+      const lX=iX+iW*(l2r?pProg:1-pProg);
+      const mY=solidTopY-layerH*.5;
+      // Beam
+      const bG=ctx.createLinearGradient(lX,chamY,lX,mY);
+      bG.addColorStop(0,'rgba(255,80,60,0)'); bG.addColorStop(.65,'rgba(255,100,50,.10)'); bG.addColorStop(1,'rgba(255,160,60,.45)');
+      ctx.strokeStyle=bG; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(lX,chamY); ctx.lineTo(lX,mY); ctx.stroke();
+      // Melt pool
+      const mpG=ctx.createRadialGradient(lX,mY,0,lX,mY,9);
+      mpG.addColorStop(0,'rgba(255,255,200,.98)'); mpG.addColorStop(.25,'rgba(255,210,80,.85)');
+      mpG.addColorStop(.6,'rgba(255,110,20,.35)'); mpG.addColorStop(1,'rgba(255,50,0,0)');
+      ctx.fillStyle=mpG; ctx.beginPath(); ctx.arc(lX,mY,9,0,Math.PI*2); ctx.fill();
+      // Solidifying trail
+      const tLen=iW/numP*.28,tX=lX+(l2r?-tLen:tLen);
+      const tG=ctx.createLinearGradient(tX,mY,lX,mY);
+      tG.addColorStop(0,'rgba(60,100,200,0)'); tG.addColorStop(1,'rgba(120,180,255,.20)');
+      ctx.strokeStyle=tG; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(tX,mY); ctx.lineTo(lX,mY); ctx.stroke();
+    }
+    // ─ Laser optics housing ─
+    const optW=Math.min(iW*.22,52);
+    ctx.fillStyle='#2a3858'; ctx.fillRect(cx-optW/2,chamY-12,optW,12);
+    ctx.strokeStyle='#4a6090'; ctx.lineWidth=1; ctx.strokeRect(cx-optW/2,chamY-12,optW,12);
+    ctx.fillStyle='rgba(100,160,255,.28)'; ctx.fillRect(cx-optW/2+2,chamY-9,optW-4,5);
+    lbl('Laser Optics',cx,chamY-16,{align:'center',color:'#8090b4',size:9});
+    lbl('Build Plate',cx,platTopY+platH/2+4,{align:'center',color:'rgba(90,120,160,.55)',size:8});
+    if(done) lbl('Net-Shape Part',cx,solidTopY-9,{align:'center',color:'rgba(110,200,140,.72)',size:9});
+    // ─ Grain microstructure view ─
+    const gDW=Math.min(W-60,300,chamW*1.1),gDH=Math.min(H*.26,130);
+    const gX=cx-gDW/2,gapY=chamY+chamH,gY=gapY+(H-gapY-gDH-28)*.5;
+    ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(90,130,190,.3)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(iX+iW*.15,platTopY); ctx.lineTo(gX,gY+gDH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(iX+iW*.85,platTopY); ctx.lineTo(gX+gDW,gY+gDH); ctx.stroke();
+    ctx.restore();
+    lbl('Prior-β Grain Structure',cx,gY-9,{align:'center',color:'rgba(90,130,190,.45)',size:9});
+    this._grainDraw(gX,gY,gDW,gDH,buildF);
+    ctx.strokeStyle='rgba(70,90,150,.5)'; ctx.lineWidth=1; ctx.strokeRect(gX,gY,gDW,gDH);
+    lbl(pLabel,cx,gY+gDH+18,{align:'center',color:'#c0ceff',size:12,bold:true});
+    setStage(pLabel,'LPBF');
+  },
+  _grainDraw(gX,gY,gDW,gDH,buildF){
+    const {gW,gH,grainA,grainCols,_tmp,numLayers}=this;
+    const revealRows=Math.floor(gH*buildF);
+    const tc=_tmp.getContext('2d'),id=tc.createImageData(gW,gH),d=id.data;
+    for(let py=0;py<gH;py++){
+      for(let px=0;px<gW;px++){
+        const idx=py*gW+px;
+        const p=idx*4;
+        const revealed=(gH-1-py)<revealRows;
+        if(!revealed){d[p]=10;d[p+1]=10;d[p+2]=16;d[p+3]=190;}
+        else{
+          const gi=grainA[idx];
+          const bnd=(px>0&&grainA[idx-1]!==gi)||(px<gW-1&&grainA[idx+1]!==gi)||
+                    (py>0&&grainA[idx-gW]!==gi)||(py<gH-1&&grainA[idx+gW]!==gi);
+          if(bnd){d[p]=22;d[p+1]=26;d[p+2]=38;d[p+3]=255;}
+          else{const[r,g,b]=grainCols[gi];d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;}
+        }
+      }
+    }
+    tc.putImageData(id,0,0);
+    ctx.save(); ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(_tmp,gX,gY,gDW,gDH);
+    ctx.restore();
+    if(buildF>0){
+      ctx.strokeStyle='rgba(100,140,220,.28)'; ctx.lineWidth=.7;
+      for(let l=1;l<Math.ceil(buildF*numLayers);l++){
+        const ly=gY+gDH*(1-l/numLayers);
+        ctx.beginPath(); ctx.moveTo(gX,ly); ctx.lineTo(gX+gDW,ly); ctx.stroke();
+      }
+    }
+  },
+  cleanup(){}
+};
+
+// ══════════════════════════════════════
+//  PROCESS DETAILS  (pros / cons / complexity / tolerance)
+// ══════════════════════════════════════
+const DETAILS = {
+  sandCasting: {
+    pros:['Low tooling cost — ideal for prototypes and short runs',
+          'Very large and highly complex shapes possible',
+          'Widest material range — nearly any metal or alloy'],
+    cons:['Rough surface finish (~Ra 12–25 µm) needs machining',
+          'Loose tolerances (±1–3 mm) compared to other processes',
+          'Slow cycle time — one mold consumed per casting'],
+    complexity:'High — complex 3D shapes including internal cavities via cores',
+    tolerance:'±1–3 mm',
+  },
+  investmentCasting: {
+    pros:['Near-net shape — excellent dimensional accuracy',
+          'Very smooth surface finish (~Ra 1.5–3 µm)',
+          'Intricate geometries, thin walls, undercuts possible'],
+    cons:['High tooling and per-part cost',
+          'Part size limited (typically < 25 kg)',
+          'Longer lead time than sand or die casting'],
+    complexity:'Very High — intricate 3D geometries, thin walls, undercuts',
+    tolerance:'±0.1–0.5 mm',
+  },
+  dieCasting: {
+    pros:['High production rate — short cycle times',
+          'Good surface finish and consistent tolerances',
+          'Excellent for thin-walled, lightweight parts'],
+    cons:['High die cost — only economical at high volumes',
+          'Limited to low-melting alloys (Zn, Al, Mg)',
+          'Porosity risk from trapped air during injection'],
+    complexity:'Moderate–High — complex shapes; undercuts require side actions',
+    tolerance:'±0.1–0.3 mm',
+  },
+  rolling: {
+    pros:['Very high production rate — continuous process',
+          'Improves mechanical properties via work hardening',
+          'Low cost per unit at volume'],
+    cons:['Limited to uniform cross-sections (sheet, plate, rod)',
+          'Residual stresses may cause warping after forming',
+          'Large capital investment for rolling mill equipment'],
+    complexity:'Low — flat/sheet or simple prismatic profiles only',
+    tolerance:'±0.1–0.5 mm (sheet thickness)',
+  },
+  forging: {
+    pros:['Superior mechanical properties — refined grain flow',
+          'High strength-to-weight ratio',
+          'Excellent fatigue and impact resistance'],
+    cons:['High tooling cost for closed-die forging',
+          'Limited to relatively simple solid shapes',
+          'Not all alloys are easily forgeable'],
+    complexity:'Moderate — solid shapes without undercuts; open-die is more flexible',
+    tolerance:'±0.5–2 mm',
+  },
+  extrusion: {
+    pros:['Long continuous parts with constant cross-section',
+          'Wide range of profile shapes achievable',
+          'Good surface finish and work-hardened properties'],
+    cons:['Cross-section must remain constant along the length',
+          'Part length limited by press and billet capacity',
+          'Complex profiles require expensive tooling'],
+    complexity:'Low — constant cross-section profiles only; no length-wise variation',
+    tolerance:'±0.1–0.5 mm',
+  },
+  injectionMolding: {
+    pros:['Extremely high production rate — short cycle times',
+          'Excellent surface finish and tight repeatability',
+          'Complex 3D geometries achievable in one shot'],
+    cons:['Very high mold cost — needs high volume to justify',
+          'Limited mainly to polymers and composites',
+          'Uniform wall thickness required for quality parts'],
+    complexity:'High — complex 3D shapes; undercuts possible with side actions',
+    tolerance:'±0.05–0.2 mm',
+  },
+  blowMolding: {
+    pros:['Efficient for hollow thin-walled containers',
+          'High production rate with low cost per part',
+          'Lightweight parts with seamless construction'],
+    cons:['Restricted to hollow shapes only',
+          'Wall thickness difficult to control uniformly',
+          'Limited to thermoplastic materials'],
+    complexity:'Low–Moderate — hollow shapes only; no solid or open sections',
+    tolerance:'±0.3–1 mm',
+  },
+  compressionMolding: {
+    pros:['Lower tooling cost than injection molding — suitable for medium volumes',
+          'Ideal for large flat or shallow parts (panels, gaskets, composites)',
+          'Minimal material waste — charge is pre-measured to part weight'],
+    cons:['Slower cycle times than injection molding',
+          'Flash at the parting line requires trimming post-process',
+          'Limited to thermosets and rubbers; complex geometries difficult'],
+    complexity:'Moderate — limited to relatively simple shapes without deep draws or undercuts',
+    tolerance:'±0.2–0.8 mm',
+  },
+  turning: {
+    pros:['High dimensional accuracy and surface finish',
+          'Versatile — wide range of materials',
+          'Precise control of diameters, shoulders, threads'],
+    cons:['Limited to rotationally symmetric geometries',
+          'Significant material waste (subtractive process)',
+          'Asymmetric features require additional milling'],
+    complexity:'Moderate — rotationally symmetric shapes; asymmetric features need milling',
+    tolerance:'±0.01–0.05 mm',
+  },
+  milling: {
+    pros:['Complex 3D surfaces, pockets, and contours',
+          'Wide material range including metals, ceramics, composites',
+          'Excellent dimensional accuracy and surface finish'],
+    cons:['Slow compared to forming or casting at high volumes',
+          'High material waste (subtractive process)',
+          'Complex toolpaths require skilled programming (CAM)'],
+    complexity:'High — complex 3D surfaces, pockets, slots, contours',
+    tolerance:'±0.01–0.05 mm',
+  },
+  arcWelding: {
+    pros:['Strong permanent joints — can match base material strength',
+          'Versatile — various alloys and joint geometries',
+          'Portable, relatively low equipment cost'],
+    cons:['Heat-affected zone (HAZ) alters material properties',
+          'Distortion and residual stresses from thermal cycling',
+          'Quality depends heavily on operator skill'],
+    complexity:'Moderate — joins complex assemblies; limited by access and fit-up',
+    tolerance:'±0.5–2 mm (joint position)',
+  },
+  spotWelding: {
+    pros:['Very fast — easily automated for high production',
+          'No filler material needed, clean process',
+          'Repeatable and consistent for sheet metal assembly'],
+    cons:['Limited to sheet metal in an overlap joint configuration',
+          'Cannot weld all material combinations',
+          'Access to both sides of the joint required'],
+    complexity:'Low — sheet metal overlap joints only',
+    tolerance:'±0.5–1 mm',
+  },
+  fdm: {
+    pros:['Any geometry — no tooling or dies required',
+          'Low cost for prototypes and short production runs',
+          'Wide material range (PLA, ABS, PEEK, TPU, etc.)'],
+    cons:['Anisotropic properties — weaker between layers',
+          'Visible layer lines; post-processing often needed',
+          'Slow build speed compared to subtractive methods'],
+    complexity:'Very High — any geometry including internal channels and lattices',
+    tolerance:'±0.1–0.3 mm',
+  },
+  sla: {
+    pros:['Excellent surface finish — smooth and detailed',
+          'Very high feature resolution and accuracy',
+          'Complex overhanging geometries with support structures'],
+    cons:['Limited to photopolymer resins (often brittle)',
+          'Parts degrade with UV exposure over time',
+          'Build volume limited; resin is expensive'],
+    complexity:'Very High — intricate geometries, fine features, thin walls',
+    tolerance:'±0.05–0.15 mm',
+  },
+  annealing: {
+    pros:['Relieves internal stresses from cold working, casting, or machining',
+          'Restores ductility and toughness for further forming operations',
+          'Refines microstructure — improves fatigue life and uniformity'],
+    cons:['Long cycle times — hours to days per heat-treat cycle',
+          'May soften material below the required strength level',
+          'Requires controlled atmosphere furnace to prevent oxidation'],
+    complexity:'Low–Moderate — careful temperature, time, and atmosphere control required',
+    tolerance:'N/A (post-process treatment)',
+  },
+  quenching: {
+    pros:['Achieves maximum hardness in steel (martensitic transformation)',
+          'Rapid process — part reaches full hardness in seconds',
+          'Can selectively harden surfaces (induction/laser quenching)'],
+    cons:['Creates large residual stresses — risk of distortion or cracking',
+          'Martensite is brittle; tempering usually required afterward',
+          'Limited to hardenable alloys (steels with >0.3% C)'],
+    complexity:'Moderate — quench severity and part geometry must be controlled',
+    tolerance:'N/A (post-process treatment)',
+  },
+  tempering: {
+    pros:['Reduces brittleness of quenched martensite — improves toughness',
+          'Relieves residual stresses from quenching',
+          'Allows fine-tuning of strength/toughness balance via temperature'],
+    cons:['Reduces hardness below as-quenched level',
+          'Over-tempering can excessively soften the part',
+          'Temper embrittlement possible in the 250–400 °C range'],
+    complexity:'Low–Moderate — precise temperature control critical for desired properties',
+    tolerance:'N/A (post-process treatment)',
+  },
+  sintering: {
+    pros:['Achieves near-net-shape dense ceramics and metals without melting',
+          'Compatible with high-melting-point materials (Al₂O₃, ZrO₂, HA, W)',
+          'Tailorable porosity for biomedical scaffolds and filters'],
+    cons:['Dimensional shrinkage (5–20%) requires careful compensation in green body',
+          'Long cycle times (hours) and high furnace temperatures increase cost',
+          'Anisotropic shrinkage can warp complex shapes'],
+    complexity:'Moderate–High — temperature, time, atmosphere, and particle size all affect density',
+    tolerance:'±0.1–0.5 mm (after post-sinter grinding)',
+  },
+  lpbf: {
+    pros:['Full design freedom — patient-specific lattice structures for stiffness matching and osseointegration',
+          'No tooling required; complex internal channels and overhangs achievable directly from CT/MRI data',
+          'High-performance biomedical alloys (Ti-6Al-4V, Co-Cr-Mo) processed without custom dies'],
+    cons:['High equipment and feedstock cost — powder handling requires inert atmosphere',
+          'Columnar grain texture and residual stresses require post-process HIP or heat treatment',
+          'Slow build rate; surface roughness requires machining for load-bearing mating surfaces'],
+    complexity:'Very High — laser power, scan speed, hatch spacing, and layer thickness must all be optimised',
+    tolerance:'±0.1–0.3 mm (as-built); ±0.02–0.05 mm after finish machining',
+  },
+};
+
+// ══════════════════════════════════════
+//  REGISTRY
+// ══════════════════════════════════════
+const CATEGORIES = {
+  casting:      { label:'Casting',       subs:['sandCasting','investmentCasting','dieCasting'] },
+  forming:      { label:'Forming',       subs:['rolling','forging','extrusion'] },
+  molding:      { label:'Molding',       subs:['injectionMolding','blowMolding','compressionMolding'] },
+  machining:    { label:'Machining',     subs:['turning','milling'] },
+  joining:      { label:'Joining',       subs:['arcWelding','spotWelding'] },
+  additive:     { label:'Additive',      subs:['fdm','sla','lpbf'] },
+  annealing:        { label:'Annealing',         subs:['annealing'] },
+  quenching:        { label:'Quenching',         subs:['quenching'] },
+  tempering:        { label:'Tempering',         subs:['tempering'] },
+  powderProcessing: { label:'Powder Processing', subs:['sintering'] },
+};
+
+const SIMS = {
+  sandCasting:       { label:'Sand Casting',       sim:SandCasting },
+  investmentCasting: { label:'Investment Casting', sim:InvestmentCasting },
+  dieCasting:        { label:'Die Casting',        sim:DieCasting },
+  rolling:        { label:'Rolling',         sim:Rolling },
+  forging:        { label:'Forging',         sim:Forging },
+  extrusion:      { label:'Extrusion',       sim:Extrusion },
+  injectionMolding:{ label:'Injection Molding', sim:InjectionMolding },
+  blowMolding:        { label:'Blow Molding',         sim:BlowMolding },
+  compressionMolding: { label:'Compression Molding',  sim:CompressionMolding },
+  turning:        { label:'Turning (Lathe)', sim:Turning },
+  milling:        { label:'Milling',         sim:Milling },
+  arcWelding:     { label:'Arc Welding',     sim:ArcWelding },
+  spotWelding:    { label:'Resistance Spot Welding', sim:SpotWelding },
+  fdm:            { label:'FDM 3D Printing', sim:FDM },
+  sla:            { label:'SLA / Resin',     sim:SLA },
+  lpbf:           { label:'LPBF / SLM',      sim:LPBF },
+  annealing:      { label:'Annealing',       sim:Annealing },
+  quenching:      { label:'Quenching',       sim:Quenching },
+  tempering:      { label:'Tempering',       sim:Tempering },
+  sintering:      { label:'Sintering',       sim:Sintering },
+};
+
+// ══════════════════════════════════════
+//  UI LOGIC
+// ══════════════════════════════════════
+let currentCat='casting', currentSubKey='sandCasting';
+
+function selectCategory(cat){
+  currentCat=cat;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
+  document.getElementById('forming-note').style.display          = cat==='forming'          ? '' : 'none';
+  document.getElementById('annealing-note').style.display        = cat==='annealing'        ? '' : 'none';
+  document.getElementById('quenching-note').style.display        = cat==='quenching'        ? '' : 'none';
+  document.getElementById('tempering-note').style.display        = cat==='tempering'        ? '' : 'none';
+  document.getElementById('sintering-note').style.display        = cat==='powderProcessing' ? '' : 'none';
+  document.getElementById('additive-note').style.display         = cat==='additive'         ? '' : 'none';
+  buildSubMenu(cat);
+  const firstSub=CATEGORIES[cat].subs[0];
+  selectSub(firstSub);
+}
+
+function buildSubMenu(cat){
+  const grid=document.getElementById('sub-grid');
+  grid.innerHTML='';
+  CATEGORIES[cat].subs.forEach(key=>{
+    const btn=document.createElement('button');
+    btn.className='sub-btn';
+    btn.textContent=SIMS[key].label;
+    btn.dataset.sub=key;
+    btn.addEventListener('click',()=>selectSub(key));
+    grid.appendChild(btn);
+  });
+}
+
+function selectSub(key){
+  currentSubKey=key;
+  document.querySelectorAll('.sub-btn').forEach(b=>b.classList.toggle('active',b.dataset.sub===key));
+  const entry=SIMS[key];
+  loadSim(entry.sim);
+}
+
+// ── BUTTON EVENTS ──
+document.querySelectorAll('.cat-btn').forEach(b=>{
+  b.addEventListener('click',()=>selectCategory(b.dataset.cat));
+});
+
+document.getElementById('btn-play').addEventListener('click',function(){
+  running=!running;
+  this.textContent=running?'⏸ Pause':'▶ Play';
+  this.classList.toggle('running',running);
+});
+
+document.getElementById('btn-reset').addEventListener('click',()=>{
+  if(currentSim) currentSim.init();
+});
+
+document.getElementById('spd-slider').addEventListener('input',function(){
+  speed=parseFloat(this.value);
+  document.getElementById('spd-val').textContent=`${speed}×`;
+});
+
+// ── INIT ──
+selectCategory('casting');
+lastTs=performance.now();
+animId=requestAnimationFrame(animate);
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "51f1266273ad4bd1bdea3860b6328142"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

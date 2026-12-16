@@ -1,0 +1,3136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crystal Imperfections Explorer</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',Tahoma,sans-serif; background:#12131a; color:#dde1f0; display:flex; height:100vh; overflow:hidden; }
+
+    #sidebar { width:270px; min-width:270px; background:#1a1d2e; border-right:1px solid #2a2d45; display:flex; flex-direction:column; gap:12px; padding:16px 14px; overflow-y:auto; }
+    #sidebar h1 { font-size:0.88rem; font-weight:700; color:#b080e0; text-transform:uppercase; letter-spacing:2px; border-bottom:1px solid #2a2d45; padding-bottom:10px; }
+    #sidebar h1 a { float:right; font-size:0.68rem; color:#4a6090; text-decoration:none; font-weight:400; letter-spacing:0; text-transform:none; }
+    #sidebar h1 a:hover { color:#7a90c0; }
+    .section-label { font-size:0.63rem; font-weight:700; color:#5a6080; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:6px; }
+
+    .mat-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+    .mat-btn { padding:7px 4px; background:#1e2238; border:1px solid #2e3355; border-radius:6px; color:#6a7898; cursor:pointer; font-size:0.64rem; font-weight:600; text-align:center; line-height:1.35; transition:all 0.18s; }
+    .mat-btn:hover { border-color:#8050c0; color:#c0a0f0; }
+    .mat-btn.active { background:#1e1830; border-color:#8050c0; color:#c0a0f0; }
+
+    .tog-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+    .tog-btn { padding:6px 4px; background:#1e2238; border:1px solid #2e3355; border-radius:6px; color:#5a6888; cursor:pointer; font-size:0.63rem; font-weight:600; text-align:center; line-height:1.35; transition:all 0.18s; }
+    .tog-btn:hover { border-color:#8050c0; color:#c0a0f0; }
+    .tog-btn.on { background:#1e1830; border-color:#7040b0; color:#c0a0f0; }
+
+    .ctrl-row { margin-bottom:10px; }
+    .ctrl-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px; }
+    .ctrl-lbl { font-size:0.78rem; font-weight:600; color:#9ba8c8; }
+    .ctrl-val { font-size:0.88rem; font-weight:700; color:#b080e0; }
+    .ctrl-unit { font-size:0.62rem; color:#5a6880; }
+    input[type=range] { -webkit-appearance:none; width:100%; height:4px; background:#2e3355; border-radius:2px; outline:none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:#b080e0; cursor:pointer; }
+    .tick-row { display:flex; justify-content:space-between; font-size:0.57rem; color:#404868; margin-top:3px; }
+
+    .play-row { display:flex; gap:6px; }
+    .play-btn { flex:1; padding:8px 6px; border-radius:6px; border:1px solid #2e3355; background:#1e2238; color:#b080e0; font-size:0.72rem; font-weight:700; cursor:pointer; transition:all 0.18s; text-align:center; }
+    .play-btn:hover { border-color:#8050c0; background:#1e1830; }
+    .play-btn.primary { background:#1a1030; border-color:#7040b0; color:#c898f0; }
+    .play-btn.primary:hover { background:#221840; border-color:#9060d0; }
+    .play-btn.danger { border-color:#602828; color:#e06060; }
+    .play-btn.danger:hover { background:#2a1818; border-color:#903030; }
+
+    #scenario-note { font-size:0.62rem; color:#6a7898; line-height:1.55; padding:7px 9px; background:#141728; border-left:2px solid #4a2a70; border-radius:4px; margin-top:auto; }
+
+    #main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+    #tab-bar { display:flex; gap:0; background:#13152a; border-bottom:1px solid #20233a; padding:0 14px; flex-shrink:0; }
+    .tab-btn { padding:10px 18px; font-size:0.78rem; font-weight:600; background:none; border:none; color:#4a5878; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all 0.18s; letter-spacing:0.3px; }
+    .tab-btn:hover { color:#a070c0; }
+    .tab-btn.active { color:#b080e0; border-bottom-color:#9060c0; }
+
+    #canvas-wrap { flex:1; position:relative; padding:8px 12px 4px 8px; min-height:0; }
+    #impCanvas { width:100%; height:100%; display:block; border-radius:6px; }
+
+    #info-panel { background:#13152a; border-top:1px solid #22253a; padding:8px 14px; display:grid; grid-template-columns:repeat(6,1fr); gap:6px; flex-shrink:0; }
+    .prop-card { background:#1a1d2e; border:1px solid #252840; border-radius:6px; padding:6px 8px; text-align:center; }
+    .prop-lbl  { font-size:0.56rem; color:#4a5878; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:3px; }
+    .prop-val  { font-size:0.88rem; font-weight:700; color:#b080e0; line-height:1; }
+    .prop-unit { font-size:0.56rem; color:#404c68; margin-top:2px; }
+    .prop-card.ok   { border-color:#2a5a2a; } .prop-card.ok   .prop-val { color:#60d880; }
+    .prop-card.warn { border-color:#5a4a10; } .prop-card.warn .prop-val { color:#e0c050; }
+    .prop-card.alert { border-color:#5a2828; } .prop-card.alert .prop-val { color:#e06060; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<div id="sidebar">
+  <h1>Imperfections <a href="../index.html#teaching">← Home</a></h1>
+
+  <!-- Point Defects -->
+  <div id="pane-point-sb">
+    <div class="section-label">Defect Types</div>
+    <div class="tog-grid">
+      <button class="tog-btn on" id="pt-vacancy"       onclick="togPt('vacancy')">Vacancy</button>
+      <button class="tog-btn"    id="pt-selfInt"        onclick="togPt('selfInt')">Self-<br>Interstitial</button>
+      <button class="tog-btn"    id="pt-substitutional" onclick="togPt('substitutional')">Substitutional</button>
+      <button class="tog-btn"    id="pt-interstitial"   onclick="togPt('interstitial')">Interstitial<br>Impurity</button>
+      <button class="tog-btn"    id="pt-schottky"       onclick="togPt('schottky')">Schottky<br>Defect</button>
+      <button class="tog-btn"    id="pt-frenkel"        onclick="togPt('frenkel')">Frenkel<br>Defect</button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="section-label">Temperature</div>
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span class="ctrl-lbl">T =</span>
+          <span><span class="ctrl-val" id="v-ptTemp">800</span><span class="ctrl-unit"> K</span></span>
+        </div>
+        <input type="range" id="sl-ptTemp" min="300" max="1500" step="25" value="800" oninput="onPtTemp()">
+        <div class="tick-row"><span>300 K</span><span>1500 K</span></div>
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="section-label">Lattice Grid</div>
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span class="ctrl-lbl">Size</span>
+          <span><span class="ctrl-val" id="v-ptGrid">8</span><span class="ctrl-unit"> ×8</span></span>
+        </div>
+        <input type="range" id="sl-ptGrid" min="6" max="12" step="1" value="8" oninput="onPtGrid()">
+        <div class="tick-row"><span>6</span><span>12</span></div>
+      </div>
+    </div>
+    <div class="play-row" style="margin-top:8px">
+      <button class="play-btn primary" onclick="randomizePt()">🎲 Randomize</button>
+      <button class="play-btn danger"  onclick="resetPt()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- Dislocations -->
+  <div id="pane-dislocation-sb" style="display:none">
+    <div class="section-label">Dislocation Type</div>
+    <div class="mat-grid">
+      <button class="mat-btn active" id="dm-edge"  onclick="setDisType('edge')">Edge</button>
+      <button class="mat-btn"        id="dm-screw" onclick="setDisType('screw')">Screw</button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="section-label">Applied Shear Stress</div>
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span class="ctrl-lbl">τ</span>
+          <span><span class="ctrl-val" id="v-disTau">0</span><span class="ctrl-unit"> (rel.)</span></span>
+        </div>
+        <input type="range" id="sl-disTau" min="0" max="100" step="1" value="0" oninput="onDisTau()">
+        <div class="tick-row"><span>0</span><span>τ_max</span></div>
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="section-label">Display</div>
+      <div class="tog-grid">
+        <button class="tog-btn on" id="dt-burgers"  onclick="togDis('burgers')">Burgers<br>Vector</button>
+        <button class="tog-btn"    id="dt-circuit"  onclick="togDis('circuit')">Burgers<br>Circuit</button>
+        <button class="tog-btn on" id="dt-halfplane" onclick="togDis('halfplane')">Extra Half-<br>Plane</button>
+        <button class="tog-btn on" id="dt-slip"     onclick="togDis('slip')">Slip<br>Plane</button>
+      </div>
+    </div>
+    <div class="play-row" style="margin-top:10px">
+      <button class="play-btn primary" id="btn-glide" onclick="toggleGlide()">▶ Glide</button>
+      <button class="play-btn danger"  onclick="resetDis()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- Planar Defects -->
+  <div id="pane-planar-sb" style="display:none">
+    <div class="section-label">Boundary / Surface Type</div>
+    <div class="mat-grid">
+      <button class="mat-btn"        id="pm-surface"    onclick="setPlType('surface')">Surface<br>Energy</button>
+      <button class="mat-btn active" id="pm-low_angle"  onclick="setPlType('low_angle')">Low-Angle<br>Tilt</button>
+      <button class="mat-btn"        id="pm-high_angle" onclick="setPlType('high_angle')">High-Angle<br>GB</button>
+      <button class="mat-btn"        id="pm-twin"       onclick="setPlType('twin')">Twin<br>Boundary</button>
+      <button class="mat-btn"        id="pm-phase"      onclick="setPlType('phase')">Phase<br>Boundary</button>
+      <button class="mat-btn"        id="pm-stacking"   onclick="setPlType('stacking')">Stacking<br>Fault</button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="section-label">Grain Size d</div>
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span class="ctrl-lbl">d =</span>
+          <span><span class="ctrl-val" id="v-plGrain">50</span><span class="ctrl-unit"> μm</span></span>
+        </div>
+        <input type="range" id="sl-plGrain" min="10" max="200" step="5" value="50" oninput="onPlGrain()">
+        <div class="tick-row"><span>10 μm</span><span>200 μm</span></div>
+      </div>
+    </div>
+    <div style="margin-top:6px">
+      <div class="section-label">Display</div>
+      <div class="tog-grid">
+        <button class="tog-btn on" id="plt-colors"  onclick="togPl('colors')">Grain<br>Colors</button>
+        <button class="tog-btn on" id="plt-orient"  onclick="togPl('orient')">Orientation<br>Arrows</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Volume Defects -->
+  <div id="pane-volume-sb" style="display:none">
+    <div class="section-label">Defect Type</div>
+    <div class="mat-grid">
+      <button class="mat-btn active" id="vm-voids"     onclick="setVolType('voids')">Voids</button>
+      <button class="mat-btn"        id="vm-inclusions" onclick="setVolType('inclusions')">Inclusions</button>
+      <button class="mat-btn"        id="vm-precipitates" onclick="setVolType('precipitates')">Precipitates</button>
+      <button class="mat-btn"        id="vm-porosity"  onclick="setVolType('porosity')">Porosity</button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="section-label">Volume Fraction</div>
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span class="ctrl-lbl">f =</span>
+          <span><span class="ctrl-val" id="v-volFrac">2.0</span><span class="ctrl-unit"> %</span></span>
+        </div>
+        <input type="range" id="sl-volFrac" min="0.5" max="15" step="0.5" value="2.0" oninput="onVolFrac()">
+        <div class="tick-row"><span>0.5%</span><span>15%</span></div>
+      </div>
+    </div>
+    <div class="play-row" style="margin-top:8px">
+      <button class="play-btn primary" onclick="randomizeVol()">🎲 Randomize</button>
+      <button class="play-btn danger"  onclick="resetVol()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- Characterization -->
+  <div id="pane-characterization-sb" style="display:none">
+    <div class="section-label">Technique</div>
+    <div class="mat-grid">
+      <button class="mat-btn active" id="ch-optical" onclick="setCharTech('optical')">Optical<br>Microscopy</button>
+      <button class="mat-btn"        id="ch-sem"     onclick="setCharTech('sem')">SEM</button>
+      <button class="mat-btn"        id="ch-tem"     onclick="setCharTech('tem')">TEM</button>
+      <button class="mat-btn"        id="ch-xrd"     onclick="setCharTech('xrd')">X-Ray<br>Diffraction</button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="section-label">Magnification</div>
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span class="ctrl-lbl">Mag</span>
+          <span><span class="ctrl-val" id="v-charMag">200</span><span class="ctrl-unit"> ×</span></span>
+        </div>
+        <input type="range" id="sl-charMag" min="0" max="100" step="1" value="30" oninput="onCharMag()">
+        <div class="tick-row"><span>Low</span><span>High</span></div>
+      </div>
+    </div>
+    <!-- Sample type removed — polycrystalline is the standard case -->
+  </div>
+
+  <div id="scenario-note">Toggle defect types and adjust temperature to explore vacancy concentration via the Arrhenius equation.</div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div id="main">
+  <div id="tab-bar">
+    <button class="tab-btn active" onclick="showTab('point',this)">⚫ Point Defects</button>
+    <button class="tab-btn"        onclick="showTab('dislocation',this)">〰 Dislocations</button>
+    <button class="tab-btn"        onclick="showTab('planar',this)">🔲 Planar Defects</button>
+    <button class="tab-btn"        onclick="showTab('volume',this)">🫧 Volume Defects</button>
+    <button class="tab-btn"        onclick="showTab('characterization',this)">🔬 Characterization</button>
+  </div>
+  <div id="canvas-wrap">
+    <canvas id="impCanvas"></canvas>
+    <div id="dis3d-wrap" style="display:none; position:absolute; top:8px; left:8px; width:46%; height:calc(100% - 12px); border-radius:6px; overflow:hidden; background:#0d0f1c;"></div>
+  </div>
+  <div id="info-panel">
+    <div class="prop-card" id="card0"><div class="prop-lbl" id="lbl0">—</div><div class="prop-val" id="val0">—</div><div class="prop-unit" id="unt0"></div></div>
+    <div class="prop-card" id="card1"><div class="prop-lbl" id="lbl1">—</div><div class="prop-val" id="val1" style="font-size:0.7rem">—</div><div class="prop-unit" id="unt1"></div></div>
+    <div class="prop-card" id="card2"><div class="prop-lbl" id="lbl2">—</div><div class="prop-val" id="val2">—</div><div class="prop-unit" id="unt2"></div></div>
+    <div class="prop-card" id="card3"><div class="prop-lbl" id="lbl3">—</div><div class="prop-val" id="val3">—</div><div class="prop-unit" id="unt3"></div></div>
+    <div class="prop-card" id="card4"><div class="prop-lbl" id="lbl4">—</div><div class="prop-val" id="val4">—</div><div class="prop-unit" id="unt4"></div></div>
+    <div class="prop-card" id="card5"><div class="prop-lbl" id="lbl5">—</div><div class="prop-val" id="val5" style="font-size:0.7rem">—</div><div class="prop-unit" id="unt5"></div></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  CONSTANTS & DATA
+// ══════════════════════════════════════════════════════════
+
+const kB = 8.617e-5;  // eV/K (Boltzmann constant)
+const Qv = 0.90;      // eV, vacancy formation energy (Cu-like)
+
+// Notes per tab
+const NOTES = {
+  point:  'Toggle defect types and adjust temperature to explore vacancy concentration via the Arrhenius equation. n_v/N = exp(−Q_v / kT). Schottky = paired cation+anion vacancies (ceramics, charge neutrality). Frenkel = atom displaced to interstitial, leaving vacancy.',
+  dislocation: 'Edge dislocation: extra half-plane of atoms above the slip plane. Apply shear stress to glide the dislocation one Burgers vector at a time.',
+  planar: 'Grain boundaries impede dislocation motion → Hall-Petch strengthening. Smaller grains = more boundaries = higher yield stress.',
+  volume: 'Internal defects (voids, inclusions, porosity) act as stress concentrators and reduce effective cross-section. K_t = 3 for a circular hole.',
+  characterization: 'Different techniques reveal different length scales of defects. Optical ~200 nm resolution; SEM ~1 nm; TEM ~0.1 nm; XRD reveals lattice-level info.',
+};
+
+const PLANAR_NOTES = {
+  surface: 'External surface: atoms at the surface have unsatisfied bonds → net inward pull = surface tension. Materials minimize surface area to reduce energy. γ_surface > γ_GB > γ_twin.',
+  low_angle: 'Low-angle tilt boundary: array of edge dislocations with spacing D = b/θ. Misorientation θ < 15°. Energy increases with θ until transition to high-angle boundary.',
+  high_angle: 'High-angle grain boundary: θ > 15°. Disordered atomic arrangement at boundary. Hall-Petch: σ_y = σ₀ + k_y·d^(−1/2). Finer grains → higher strength.',
+  twin: 'Twin boundary: mirror reflection of crystal structure across the twin plane. Very low boundary energy. Enables superelasticity and shape memory in alloys like NiTi (Nitinol).',
+  phase: 'Phase boundary: boundary between regions of different composition or crystal structure. A phase is a region of homogeneous chemical and physical properties.',
+  stacking: 'Stacking fault: interruption in the ABCABC stacking sequence of close-packed planes. E.g., ABCABABC. Bounded by partial dislocations. Low stacking fault energy → wider faults.',
+};
+
+const VOL_NOTES = {
+  voids: 'Voids: empty internal cavities from casting shrinkage, creep cavitation, or radiation damage. Stress concentration factor K_t = 3 for a spherical void under tension.',
+  inclusions: 'Inclusions: foreign particles trapped during processing (e.g., MnS stringers in steel from rolling). Elongated along working direction. Sites for crack initiation.',
+  precipitates: 'Precipitates: second-phase particles formed by heat treatment. Can strengthen (precipitation hardening) or embrittle depending on size, distribution, and coherency.',
+  porosity: 'Porosity: distributed small voids from gas evolution during solidification or incomplete sintering in powder metallurgy. Reduces effective modulus: E_eff ≈ E₀(1−p)².',
+};
+
+const CHAR_DATA = {
+  optical: { name:'Optical Microscopy', res:'~200 nm', defects:'Grains, inclusions, cracks', prep:'Polish + etch', signal:'Reflected visible light' },
+  sem:     { name:'Scanning Electron Microscopy', res:'~1 nm', defects:'Surface topography, fracture features', prep:'Conductive coating', signal:'Secondary / Backscattered e⁻' },
+  tem:     { name:'Transmission Electron Microscopy', res:'~0.1 nm', defects:'Dislocations, stacking faults, precipitates', prep:'Thin foil (~100 nm)', signal:'Transmitted e⁻ beam' },
+  xrd:     { name:'X-Ray Diffraction', res:'Lattice-level', defects:'Crystal structure, lattice strain, grain size', prep:'Powder or flat surface', signal:'Diffracted X-rays (Bragg)' },
+};
+
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+const S = {
+  tab: 'point',
+  // Point defects
+  ptShow: { vacancy:true, selfInt:false, substitutional:false, interstitial:false, schottky:false, frenkel:false },
+  ptTemp: 800, ptGrid: 8, ptSeed: 1,
+  // Dislocations
+  disType: 'edge', disTau: 0,
+  disShow: { burgers:true, circuit:false, halfplane:true, slip:true },
+  disGlidePos: 0, disAnimating: false, disAnimRef: null,
+  // Planar
+  plType: 'low_angle', plGrain: 50,
+  plShow: { colors:true, orient:true },
+  plVoronoiPts: null,
+  // Volume
+  volType: 'voids', volFrac: 2.0, volSeed: 1, volDefects: null,
+  // Characterization
+  charTech: 'optical', charMag: 200, charSample: 'poly',
+};
+
+const canvas = document.getElementById('impCanvas');
+const ctx    = canvas.getContext('2d');
+
+// ══════════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════════
+
+// Seeded RNG (simple LCG)
+function seededRng(seed) {
+  let s = seed;
+  return function() {
+    s = (s * 1664525 + 1013904223) & 0xFFFFFFFF;
+    return (s >>> 0) / 0xFFFFFFFF;
+  };
+}
+
+function niceStep(r) {
+  if(r<=0)return 10;
+  const raw=r/4, mag=Math.pow(10,Math.floor(Math.log10(raw))), n=raw/mag;
+  return n<1.5?mag:n<3.5?2*mag:n<7.5?5*mag:10*mag;
+}
+
+function drawArrow(x1,y1,x2,y2,color,lw) {
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
+  if(len<3)return;
+  const a=Math.atan2(dy,dx),h=Math.min(9,len*0.3);
+  ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*Math.cos(a-Math.PI/7),y2-h*Math.sin(a-Math.PI/7));
+  ctx.lineTo(x2-h*Math.cos(a+Math.PI/7),y2-h*Math.sin(a+Math.PI/7));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+
+function fBox(x,y,w,h,text,fontSize) {
+  ctx.fillStyle='rgba(14,16,28,0.85)';
+  ctx.strokeStyle='#2e3355';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,5);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#9ba8c8';
+  ctx.font=`${fontSize||10}px Segoe UI`;
+  ctx.textAlign='left';
+  const lines = text.split('\n');
+  lines.forEach((line,i) => {
+    ctx.fillText(line, x+8, y+14+i*(fontSize||10)*1.4);
+  });
+}
+
+// Vacancy concentration
+function vacConc(T) {
+  return Math.exp(-Qv / (kB * T));
+}
+
+// Hall-Petch
+function hallPetch(d_um) {
+  const sigma0 = 70;  // MPa (friction stress for mild steel)
+  const ky = 0.74;    // MPa·mm^(1/2)
+  const d_mm = d_um / 1000;
+  return sigma0 + ky / Math.sqrt(d_mm);
+}
+
+// Generate Voronoi seed points
+function genVoronoi(n, w, h, seed) {
+  const rng = seededRng(seed);
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    pts.push({ x: rng() * w, y: rng() * h, angle: rng() * Math.PI });
+  }
+  return pts;
+}
+
+// Generate volume defect positions
+function genVolDefects(type, frac, w, h, seed) {
+  const rng = seededRng(seed);
+  const area = w * h;
+  const count = Math.max(3, Math.floor(frac / 100 * area / 300));
+  const defs = [];
+  for (let i = 0; i < count; i++) {
+    const sz = type === 'porosity' ? 2 + rng() * 6 : 4 + rng() * 10;
+    defs.push({ x: 20 + rng() * (w - 40), y: 20 + rng() * (h - 40), r: sz, shape: rng() });
+  }
+  return defs;
+}
+
+// ══════════════════════════════════════════════════════════
+//  POINT DEFECTS DRAWING
+// ══════════════════════════════════════════════════════════
+
+function drawPoint(W, H) {
+  const leftW = Math.floor(W * 0.46);
+  const N = S.ptGrid;
+  const pad = 30;
+  const availW = leftW - pad * 2;
+  const availH = H - pad * 2 - 20;
+  const spacing = Math.min(availW / (N - 1), availH / (N - 1));
+  const r = spacing * 0.28;
+  const offX = pad + (availW - spacing * (N - 1)) / 2;
+  const offY = pad + 20 + (availH - spacing * (N - 1)) / 2;
+
+  // Title
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('2D Crystal Lattice — Point Defects', leftW / 2, 16);
+
+  const rng = seededRng(S.ptSeed);
+
+  // Decide which sites have defects
+  const totalSites = N * N;
+  const defectMap = new Map(); // "row,col" -> defect type
+
+  if (S.ptShow.vacancy) {
+    const count = Math.max(1, Math.round(totalSites * 0.06));
+    for (let i = 0; i < count; i++) {
+      let r_, c_;
+      do { r_ = Math.floor(rng() * N); c_ = Math.floor(rng() * N); }
+      while (defectMap.has(r_ + ',' + c_));
+      defectMap.set(r_ + ',' + c_, 'vacancy');
+    }
+  }
+  if (S.ptShow.substitutional) {
+    const count = Math.max(1, Math.round(totalSites * 0.04));
+    for (let i = 0; i < count; i++) {
+      let r_, c_;
+      do { r_ = Math.floor(rng() * N); c_ = Math.floor(rng() * N); }
+      while (defectMap.has(r_ + ',' + c_));
+      defectMap.set(r_ + ',' + c_, 'substitutional');
+    }
+  }
+
+  // Schottky defect: paired cation + anion vacancies (ceramics)
+  if (S.ptShow.schottky) {
+    const count = Math.max(1, Math.round(totalSites * 0.03));
+    for (let i = 0; i < count; i++) {
+      let r_, c_;
+      // Cation vacancy (even row+col sites = "cation" sublattice)
+      do { r_ = Math.floor(rng() * N); c_ = Math.floor(rng() * N); }
+      while (defectMap.has(r_ + ',' + c_));
+      defectMap.set(r_ + ',' + c_, 'schottky_cation');
+      // Anion vacancy (adjacent site)
+      let r2 = r_, c2 = c_ + 1;
+      if (c2 >= N) { c2 = c_ - 1; }
+      if (c2 < 0 || defectMap.has(r2 + ',' + c2)) {
+        r2 = Math.min(r_ + 1, N - 1); c2 = c_;
+      }
+      if (!defectMap.has(r2 + ',' + c2)) {
+        defectMap.set(r2 + ',' + c2, 'schottky_anion');
+      }
+    }
+  }
+
+  // Frenkel defect: atom displaced from site to interstitial (vacancy + interstitial pair)
+  const frenkelPairs = [];
+  if (S.ptShow.frenkel) {
+    const count = Math.max(1, Math.round(totalSites * 0.03));
+    for (let i = 0; i < count; i++) {
+      let r_, c_;
+      do { r_ = Math.floor(rng() * N); c_ = Math.floor(rng() * N); }
+      while (defectMap.has(r_ + ',' + c_));
+      defectMap.set(r_ + ',' + c_, 'frenkel_vacancy');
+      // Displaced atom goes to nearby interstitial position
+      const iRow = Math.min(r_, N - 2);
+      const iCol = Math.min(c_, N - 2);
+      frenkelPairs.push({ vacRow: r_, vacCol: c_, intRow: iRow, intCol: iCol });
+    }
+  }
+
+  // Interstitial positions (between lattice sites)
+  const interstitials = [];
+  if (S.ptShow.selfInt) {
+    const count = Math.max(1, Math.round(totalSites * 0.03));
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(rng() * (N - 1));
+      const col = Math.floor(rng() * (N - 1));
+      interstitials.push({ row, col, type: 'selfInt' });
+    }
+  }
+  if (S.ptShow.interstitial) {
+    const count = Math.max(1, Math.round(totalSites * 0.04));
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(rng() * (N - 1));
+      const col = Math.floor(rng() * (N - 1));
+      interstitials.push({ row, col, type: 'interstitial' });
+    }
+  }
+
+  // Draw lattice atoms
+  for (let row = 0; row < N; row++) {
+    for (let col = 0; col < N; col++) {
+      const cx = offX + col * spacing;
+      const cy = offY + row * spacing;
+      const key = row + ',' + col;
+      const defect = defectMap.get(key);
+
+      if (defect === 'vacancy') {
+        // Dashed circle, no fill
+        ctx.strokeStyle = '#607090'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#607090'; ctx.font = 'bold 9px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText('V', cx, cy + 3);
+      } else if (defect === 'substitutional') {
+        // Different color and slightly larger
+        ctx.fillStyle = '#e06050';
+        ctx.beginPath(); ctx.arc(cx, cy, r * 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ff8070'; ctx.lineWidth = 1; ctx.stroke();
+        // Strain arrows (neighbors displaced outward)
+        const strain = r * 0.2;
+        if (col > 0) drawArrow(cx - spacing + r + 2, cy, cx - spacing + r + 2 - strain * 2, cy, 'rgba(255,100,80,0.3)', 0.8);
+        if (col < N - 1) drawArrow(cx + spacing - r - 2, cy, cx + spacing - r - 2 + strain * 2, cy, 'rgba(255,100,80,0.3)', 0.8);
+      } else if (defect === 'schottky_cation') {
+        // Cation vacancy — dashed circle with + label
+        ctx.strokeStyle = '#e0a040'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e0a040'; ctx.font = 'bold 9px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText('+', cx, cy + 4);
+      } else if (defect === 'schottky_anion') {
+        // Anion vacancy — dashed circle with − label
+        ctx.strokeStyle = '#e0a040'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e0a040'; ctx.font = 'bold 9px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText('−', cx, cy + 4);
+      } else if (defect === 'frenkel_vacancy') {
+        // Frenkel vacancy site — dashed circle with arrow pointing to displaced atom
+        ctx.strokeStyle = '#e080c0'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e080c0'; ctx.font = 'bold 9px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText('F', cx, cy + 3);
+      } else {
+        // Normal atom — alternate colors for ionic lattice when Schottky/Frenkel active
+        if ((S.ptShow.schottky || S.ptShow.frenkel) && (row + col) % 2 === 0) {
+          ctx.fillStyle = '#4a70a8'; // "cation"
+        } else if ((S.ptShow.schottky || S.ptShow.frenkel) && (row + col) % 2 === 1) {
+          ctx.fillStyle = '#a84a70'; // "anion"
+        } else {
+          ctx.fillStyle = '#4a70a8';
+        }
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = (S.ptShow.schottky || S.ptShow.frenkel) && (row+col)%2===1 ? '#d06090' : '#6090d0';
+        ctx.lineWidth = 0.8; ctx.stroke();
+      }
+    }
+  }
+
+  // Draw interstitials
+  interstitials.forEach(it => {
+    const cx = offX + (it.col + 0.5) * spacing;
+    const cy = offY + (it.row + 0.5) * spacing;
+    if (it.type === 'selfInt') {
+      // Same color but squeezed between sites
+      ctx.fillStyle = '#80a0e0';
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#a0c0ff'; ctx.lineWidth = 1.5; ctx.stroke();
+      // Displacement arrows on neighbors
+      const disp = r * 0.15;
+      ctx.strokeStyle = 'rgba(130,170,255,0.3)'; ctx.lineWidth = 0.8;
+      [[0,0],[0,1],[1,0],[1,1]].forEach(([dr,dc]) => {
+        const nx = offX + (it.col + dc) * spacing;
+        const ny = offY + (it.row + dr) * spacing;
+        const dx = nx - cx, dy = ny - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        ctx.beginPath();
+        ctx.moveTo(nx, ny);
+        ctx.lineTo(nx + dx / dist * disp * 3, ny + dy / dist * disp * 3);
+        ctx.stroke();
+      });
+    } else {
+      // Small foreign atom
+      ctx.fillStyle = '#60d060';
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.45, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#80f080'; ctx.lineWidth = 1; ctx.stroke();
+    }
+  });
+
+  // Draw Frenkel displaced atoms (interstitial position) with arrow from vacancy
+  frenkelPairs.forEach(fp => {
+    const vx = offX + fp.vacCol * spacing;
+    const vy = offY + fp.vacRow * spacing;
+    const ix = offX + (fp.intCol + 0.5) * spacing;
+    const iy = offY + (fp.intRow + 0.5) * spacing;
+    // Curved arrow from vacancy to displaced interstitial
+    ctx.strokeStyle = 'rgba(224,128,192,0.4)'; ctx.lineWidth = 1;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(ix, iy); ctx.stroke();
+    ctx.setLineDash([]);
+    // Displaced atom at interstitial site
+    ctx.fillStyle = '#e080c0';
+    ctx.beginPath(); ctx.arc(ix, iy, r * 0.85, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ff90d0'; ctx.lineWidth = 1.2; ctx.stroke();
+  });
+
+  // Legend
+  let ly = H - 14;
+  ctx.font = '8px Segoe UI'; ctx.textAlign = 'left';
+  const legend = [];
+  if (S.ptShow.vacancy) legend.push(['#607090', 'Vacancy (V)']);
+  if (S.ptShow.selfInt) legend.push(['#80a0e0', 'Self-interstitial']);
+  if (S.ptShow.substitutional) legend.push(['#e06050', 'Substitutional']);
+  if (S.ptShow.interstitial) legend.push(['#60d060', 'Interstitial impurity']);
+  if (S.ptShow.schottky) legend.push(['#e0a040', 'Schottky pair']);
+  if (S.ptShow.frenkel) legend.push(['#e080c0', 'Frenkel defect']);
+  legend.forEach((l, i) => {
+    const lx = 8 + i * (leftW / legend.length);
+    ctx.fillStyle = l[0]; ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6a7898'; ctx.fillText(l[1], lx + 8, ly + 3);
+  });
+
+  // Right: Arrhenius curve
+  drawArrheniusCurve(leftW, W, H);
+}
+
+function drawArrheniusCurve(sx, W, H) {
+  const pad = { l: 58, r: 20, t: 32, b: 46 };
+  const aw = W - sx - pad.l - pad.r;
+  const ah = H - pad.t - pad.b;
+
+  // X: 1000/T (K^-1), Y: ln(nv/N)
+  const Tmin = 300, Tmax = 1500;
+  const xMin = 1000 / Tmax, xMax = 1000 / Tmin;
+  const yVals = [];
+  for (let T = Tmin; T <= Tmax; T += 10) {
+    yVals.push(Math.log(vacConc(T)));
+  }
+  const yMin = Math.min(...yVals) * 1.05;
+  const yMax = Math.max(...yVals, -1) * 0.9;
+
+  function toC(invT, lnC) {
+    return [
+      sx + pad.l + ((invT - xMin) / (xMax - xMin)) * aw,
+      pad.t + ah - ((lnC - yMin) / (yMax - yMin)) * ah
+    ];
+  }
+
+  // Separator
+  ctx.strokeStyle = '#1a1d2e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx, H - 16); ctx.stroke();
+
+  // Grid
+  ctx.strokeStyle = '#13152a'; ctx.lineWidth = 1;
+  for (let x = Math.ceil(xMin * 2) / 2; x <= xMax; x += 0.5) {
+    const [cx] = toC(x, yMin);
+    ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ah); ctx.stroke();
+    ctx.fillStyle = '#3a4060'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(x.toFixed(1), cx, pad.t + ah + 14);
+  }
+  const yStep = niceStep((yMax - yMin) * 0.9);
+  for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax; y += yStep) {
+    const [, cy] = toC(xMin, y);
+    ctx.beginPath(); ctx.moveTo(sx + pad.l, cy); ctx.lineTo(sx + pad.l + aw, cy); ctx.stroke();
+    ctx.fillStyle = '#3a4060'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'right';
+    ctx.fillText(y.toFixed(0), sx + pad.l - 6, cy + 3);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#304060'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx + pad.l, pad.t); ctx.lineTo(sx + pad.l, pad.t + ah + 4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx + pad.l - 4, pad.t + ah); ctx.lineTo(sx + pad.l + aw, pad.t + ah); ctx.stroke();
+  ctx.fillStyle = '#6a7898'; ctx.font = '11px Segoe UI';
+  ctx.textAlign = 'center'; ctx.fillText('1000 / T  (K⁻¹)', sx + pad.l + aw / 2, pad.t + ah + 32);
+  ctx.save(); ctx.translate(sx + pad.l - 42, pad.t + ah / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.fillText('ln( n_v / N )', 0, 0); ctx.restore();
+
+  // Arrhenius line
+  const nPts = 200;
+  ctx.strokeStyle = '#b080e0'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let i = 0; i <= nPts; i++) {
+    const T = Tmin + (i / nPts) * (Tmax - Tmin);
+    const invT = 1000 / T;
+    const lnC = Math.log(vacConc(T));
+    const [cx, cy] = toC(invT, lnC);
+    i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+  }
+  ctx.stroke();
+
+  // Current temperature point
+  const curInvT = 1000 / S.ptTemp;
+  const curLnC = Math.log(vacConc(S.ptTemp));
+  const [px, py] = toC(curInvT, curLnC);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#b080e0'; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+
+  // Label
+  const conc = vacConc(S.ptTemp);
+  ctx.fillStyle = '#c0a0e0'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText(`n_v/N = ${conc.toExponential(2)}`, px + 10, py - 2);
+  ctx.fillStyle = '#7a88a8'; ctx.font = '9px Segoe UI';
+  ctx.fillText(`T = ${S.ptTemp} K`, px + 10, py + 12);
+
+  // Formula box
+  fBox(sx + pad.l + 4, pad.t + 4, aw * 0.65, 38,
+    `n_v/N = exp(−Q_v / kT)\nQ_v = ${Qv} eV   k = 8.617×10⁻⁵ eV/K`, 9);
+
+  // Title
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Arrhenius Plot — Vacancy Concentration', sx + pad.l + aw / 2, pad.t - 14);
+}
+
+// ══════════════════════════════════════════════════════════
+//  DISLOCATION DRAWING (2D canvas for right info panel only)
+// ══════════════════════════════════════════════════════════
+
+function drawDislocation(W, H) {
+  // 3D view handles the left panel; canvas draws only the right info panel
+  const leftW = Math.floor(W * 0.46);
+  // Clear left area (3D overlay covers it)
+  ctx.fillStyle = '#0d0f1c'; ctx.fillRect(0, 0, leftW, H);
+  drawDislocationInfo(leftW, W, H);
+}
+
+// drawScrewDislocation and drawEdgeDislocation now handled by Three.js (dis3D system below)
+// Old isometric canvas code removed — kept drawDislocationInfo for right panel
+
+function _removed_drawScrewDislocation(leftW, H) {
+  // This function is no longer used — Three.js handles 3D rendering
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Screw Dislocation — Isometric 3D View', leftW / 2, 16);
+
+  // Isometric projection parameters
+  const cos30 = Math.cos(Math.PI / 6), sin30 = 0.5;
+  const sc = Math.min(leftW, H) * 0.052;
+  const ox = leftW * 0.5, oy = H * 0.52;
+
+  function iso(x, y, z) {
+    return [
+      ox + (x - z) * cos30 * sc,
+      oy - y * sc + (x + z) * sin30 * sc
+    ];
+  }
+
+  // Grid dimensions (atoms along each axis)
+  const nx = 7, ny = 6, nz = 7;
+  const coreX = Math.floor(nx / 2), coreZ = Math.floor(nz / 2);
+  const b = 1.0; // Burgers vector magnitude (one lattice spacing)
+
+  // Build atom list with screw displacement
+  const atoms = [];
+  for (let ix = 0; ix < nx; ix++) {
+    for (let iy = 0; iy < ny; iy++) {
+      for (let iz = 0; iz < nz; iz++) {
+        const dx = ix - coreX;
+        const dz = iz - coreZ;
+        const r = Math.sqrt(dx * dx + dz * dz);
+        // Screw displacement: u_y = b * atan2(dz, dx) / (2π)
+        let dy = 0;
+        if (r > 0.3) {
+          dy = b * Math.atan2(dz, dx) / (2 * Math.PI);
+        }
+        const py = iy + dy;
+        const pos = iso(ix, py, iz);
+        // Depth for painter's algorithm (draw far atoms first)
+        const depth = (ix + iz) * 100 - iy;
+        atoms.push({ ix, iy, iz, py, sx: pos[0], sy: pos[1], depth, dy, r });
+      }
+    }
+  }
+
+  // Sort by depth (far to near)
+  atoms.sort((a, b) => a.depth - b.depth);
+
+  // Draw slip plane (semi-transparent, at mid-height)
+  const slipY = (ny - 1) / 2;
+  if (S.disShow.slip) {
+    const c1 = iso(-0.5, slipY, -0.5);
+    const c2 = iso(nx - 0.5, slipY, -0.5);
+    const c3 = iso(nx - 0.5, slipY, nz - 0.5);
+    const c4 = iso(-0.5, slipY, nz - 0.5);
+    ctx.fillStyle = 'rgba(176,128,224,0.08)';
+    ctx.strokeStyle = 'rgba(176,128,224,0.25)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]);
+    ctx.lineTo(c3[0], c3[1]); ctx.lineTo(c4[0], c4[1]);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  // Draw atoms
+  const atomR = sc * 0.34;
+  for (const at of atoms) {
+    // Color by displacement: blue (negative dy) → gray (zero) → red (positive dy)
+    const t = at.dy / (b * 0.5); // normalize to [-1, 1]
+    let cr, cg, cb;
+    if (t >= 0) {
+      cr = Math.round(100 + 155 * t);
+      cg = Math.round(130 - 50 * t);
+      cb = Math.round(180 - 100 * t);
+    } else {
+      cr = Math.round(100 + 50 * t);
+      cg = Math.round(130 + 40 * (-t));
+      cb = Math.round(180 + 75 * (-t));
+    }
+
+    // Highlight half-plane / core region
+    const isCore = at.r < 0.8;
+    if (isCore) {
+      cr = 224; cg = 224; cb = 80; // Yellow for dislocation core
+    }
+
+    // Draw atom sphere (gradient for 3D look)
+    const grad = ctx.createRadialGradient(
+      at.sx - atomR * 0.3, at.sy - atomR * 0.3, atomR * 0.1,
+      at.sx, at.sy, atomR
+    );
+    grad.addColorStop(0, `rgba(${Math.min(255,cr+60)},${Math.min(255,cg+60)},${Math.min(255,cb+60)},0.95)`);
+    grad.addColorStop(1, `rgba(${cr},${cg},${cb},0.85)`);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(at.sx, at.sy, atomR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle outline
+    ctx.strokeStyle = `rgba(${Math.max(0,cr-40)},${Math.max(0,cg-40)},${Math.max(0,cb-40)},0.5)`;
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+
+  // Draw dislocation line (vertical through core)
+  const lineBot = iso(coreX, -0.5, coreZ);
+  const lineTop = iso(coreX, ny - 0.5, coreZ);
+  ctx.strokeStyle = '#e0e060';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.moveTo(lineBot[0], lineBot[1]);
+  ctx.lineTo(lineTop[0], lineTop[1]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Dislocation line label
+  ctx.fillStyle = '#e0e060'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText('ℓ', lineTop[0] + 6, lineTop[1] - 2);
+
+  // Burgers vector (parallel to dislocation line)
+  if (S.disShow.burgers) {
+    const bStart = iso(coreX, ny + 0.2, coreZ);
+    const bEnd = iso(coreX, ny + 1.8, coreZ);
+    drawArrow(bStart[0], bStart[1], bEnd[0], bEnd[1], '#60e060', 2.5);
+    ctx.fillStyle = '#60e060'; ctx.font = 'bold 11px Segoe UI'; ctx.textAlign = 'left';
+    ctx.fillText('b', bEnd[0] + 6, bEnd[1] + 4);
+
+    // Label: b ∥ ℓ
+    ctx.font = '10px Segoe UI';
+    ctx.fillText('b ∥ ℓ  (parallel)', bEnd[0] + 20, bEnd[1] + 4);
+  }
+
+  // Burgers circuit
+  if (S.disShow.circuit) {
+    const circR = 2;
+    const circPts = [];
+    // Walk around the core at mid-height in a square path
+    const midY = Math.floor(ny / 2);
+    const steps = [
+      {dx:0,dz:1}, {dx:0,dz:1},   // forward
+      {dx:1,dz:0}, {dx:1,dz:0},   // right
+      {dx:0,dz:-1},{dx:0,dz:-1},  // back
+      {dx:-1,dz:0},{dx:-1,dz:0},  // left (closure failure shows b)
+    ];
+    let cx2 = coreX - 1, cz2 = coreZ - 1;
+    circPts.push(iso(cx2, midY, cz2));
+    for (const step of steps) {
+      cx2 += step.dx; cz2 += step.dz;
+      // Get displaced y
+      const ddx = cx2 - coreX, ddz = cz2 - coreZ;
+      const dr = Math.sqrt(ddx*ddx + ddz*ddz);
+      const ddy = dr > 0.3 ? b * Math.atan2(ddz, ddx) / (2 * Math.PI) : 0;
+      circPts.push(iso(cx2, midY + ddy, cz2));
+    }
+    ctx.strokeStyle = '#ff8040'; ctx.lineWidth = 1.5;
+    ctx.setLineDash([3,2]);
+    ctx.beginPath();
+    for (let i = 0; i < circPts.length; i++) {
+      i === 0 ? ctx.moveTo(circPts[i][0], circPts[i][1])
+              : ctx.lineTo(circPts[i][0], circPts[i][1]);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Mark start/end
+    ctx.fillStyle = '#ff8040'; ctx.font = '9px Segoe UI';
+    ctx.textAlign = 'right';
+    ctx.fillText('S', circPts[0][0] - 4, circPts[0][1]);
+    ctx.textAlign = 'left';
+    ctx.fillText('F', circPts[circPts.length-1][0] + 4, circPts[circPts.length-1][1]);
+  }
+
+  // Color legend
+  ctx.fillStyle = '#6a7898'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText('Color = displacement along ℓ', 8, H - 28);
+  // Draw mini legend
+  const legX = 8, legY = H - 20, legW = 80, legH = 8;
+  const legGrad = ctx.createLinearGradient(legX, 0, legX + legW, 0);
+  legGrad.addColorStop(0, 'rgb(50,170,255)');
+  legGrad.addColorStop(0.5, 'rgb(100,130,180)');
+  legGrad.addColorStop(1, 'rgb(255,80,80)');
+  ctx.fillStyle = legGrad;
+  ctx.fillRect(legX, legY, legW, legH);
+  ctx.fillStyle = '#6a7898'; ctx.font = '8px Segoe UI';
+  ctx.textAlign = 'left'; ctx.fillText('−b/2', legX, legY + legH + 9);
+  ctx.textAlign = 'center'; ctx.fillText('0', legX + legW/2, legY + legH + 9);
+  ctx.textAlign = 'right'; ctx.fillText('+b/2', legX + legW, legY + legH + 9);
+}
+
+function drawDislocationInfo(sx, W, H) {
+  const pad = { l: 40, r: 20, t: 32, b: 30 };
+  const aw = W - sx - pad.l - pad.r;
+  const ah = H - pad.t - pad.b;
+
+  // Separator
+  ctx.strokeStyle = '#1a1d2e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx, H - 16); ctx.stroke();
+
+  // Title
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText(S.disType === 'edge' ? 'Edge Dislocation — Key Concepts' : 'Screw Dislocation — Key Concepts', sx + pad.l + aw / 2, pad.t - 14);
+
+  // Info boxes
+  const boxW = aw - 10, boxH = 46;
+  let y = pad.t + 10;
+
+  if (S.disType === 'edge') {
+    fBox(sx + pad.l + 5, y, boxW, boxH,
+      'Burgers vector b ⊥ dislocation line ℓ\nGlide direction: perpendicular to line', 10);
+    y += boxH + 10;
+    fBox(sx + pad.l + 5, y, boxW, boxH,
+      'Extra half-plane terminates at core\nCore symbol: ⊥ (inverted T)', 10);
+    y += boxH + 10;
+    fBox(sx + pad.l + 5, y, boxW, boxH + 8,
+      `Stress field: τ = Gb/(2πr)\nCompression above slip plane\nTension below slip plane`, 10);
+    y += boxH + 20;
+    fBox(sx + pad.l + 5, y, boxW, boxH,
+      `Peierls stress: τ_P = (2G/(1−ν))·exp(−2πw/b)\nLattice friction resisting glide`, 10);
+  } else {
+    fBox(sx + pad.l + 5, y, boxW, boxH,
+      'Burgers vector b ∥ dislocation line ℓ\nGlide direction: any plane containing ℓ', 10);
+    y += boxH + 10;
+    fBox(sx + pad.l + 5, y, boxW, boxH,
+      'Creates a spiral ramp at the surface\nNo distinct extra half-plane', 10);
+    y += boxH + 10;
+    fBox(sx + pad.l + 5, y, boxW, boxH,
+      'Can cross-slip between planes easily\nImportant for work hardening (Stage III)', 10);
+    y += boxH + 10;
+    fBox(sx + pad.l + 5, y, boxW, boxH,
+      'Pure shear stress field (no hydrostatic)\nτ = Gb/(2πr)', 10);
+  }
+
+  // Comparison table at bottom
+  y = H - 90;
+  ctx.fillStyle = '#3a4868'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Edge vs. Screw Comparison', sx + pad.l + aw / 2, y);
+  y += 14;
+  ctx.font = '9px Segoe UI'; ctx.fillStyle = '#6a7898'; ctx.textAlign = 'left';
+  const tblX = sx + pad.l + 10;
+  ctx.fillText('Property', tblX, y); ctx.fillText('Edge', tblX + aw * 0.4, y); ctx.fillText('Screw', tblX + aw * 0.7, y);
+  y += 12;
+  ctx.fillStyle = '#5a6880';
+  ctx.fillText('b vs ℓ', tblX, y); ctx.fillText('⊥', tblX + aw * 0.45, y); ctx.fillText('∥', tblX + aw * 0.75, y);
+  y += 12;
+  ctx.fillText('Glide plane', tblX, y); ctx.fillText('unique', tblX + aw * 0.4, y); ctx.fillText('any w/ ℓ', tblX + aw * 0.7, y);
+  y += 12;
+  ctx.fillText('Cross-slip', tblX, y); ctx.fillText('No', tblX + aw * 0.45, y); ctx.fillText('Yes', tblX + aw * 0.75, y);
+}
+
+// ══════════════════════════════════════════════════════════
+//  PLANAR DEFECTS DRAWING
+// ══════════════════════════════════════════════════════════
+
+function drawPlanar(W, H) {
+  const leftW = Math.floor(W * 0.46);
+  const type = S.plType;
+
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  const titles = {
+    surface: 'External Surface — Unbalanced Atomic Forces',
+    low_angle: 'Low-Angle Tilt Boundary — Dislocation Array',
+    high_angle: 'Polycrystalline Grain Structure',
+    twin: 'Twin Boundary — Mirror Symmetry',
+    phase: 'Phase Boundary — Two-Phase Microstructure',
+    stacking: 'Stacking Fault — ABCABC Sequence'
+  };
+  ctx.fillText(titles[type] || '', leftW / 2, 16);
+
+  if (type === 'surface') drawSurface(leftW, H);
+  else if (type === 'low_angle') drawLowAngle(leftW, H);
+  else if (type === 'high_angle') drawHighAngle(leftW, H);
+  else if (type === 'twin') drawTwinBoundary(leftW, H);
+  else if (type === 'phase') drawPhaseBoundary(leftW, H);
+  else drawStackingFault(leftW, H);
+
+  // Right panel
+  if (type === 'surface') {
+    drawSurfaceInfo(leftW, W, H);
+  } else if (type === 'low_angle' || type === 'high_angle') {
+    drawHallPetch(leftW, W, H);
+  } else if (type === 'twin') {
+    drawTwinInfo(leftW, W, H);
+  } else if (type === 'phase') {
+    drawPhaseInfo(leftW, W, H);
+  } else {
+    drawStackingInfo(leftW, W, H);
+  }
+}
+
+// ── SURFACE ENERGY ──
+function drawSurface(leftW, H) {
+  const pad = 30;
+  const N = 8; // grid size
+  const availW = leftW - pad * 2;
+  const availH = H - pad * 2 - 30;
+  const sp = Math.min(availW / (N - 1), availH / (N + 1));
+  const r = sp * 0.26;
+  const offX = pad + (availW - sp * (N - 1)) / 2;
+  const offY = pad + 30;
+
+  // Draw bulk atoms (rows 2 to N-1) — fully bonded
+  for (let row = 2; row <= N; row++) {
+    for (let col = 0; col < N; col++) {
+      const cx = offX + col * sp;
+      const cy = offY + row * sp;
+      ctx.fillStyle = '#4a70a8';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#6090d0'; ctx.lineWidth = 0.6; ctx.stroke();
+
+      // Bond lines to neighbors (subtle)
+      if (col < N - 1) {
+        ctx.strokeStyle = 'rgba(80,120,200,0.15)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx + r, cy); ctx.lineTo(cx + sp - r, cy); ctx.stroke();
+      }
+      if (row < N) {
+        ctx.strokeStyle = 'rgba(80,120,200,0.15)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, cy + r); ctx.lineTo(cx, cy + sp - r); ctx.stroke();
+      }
+    }
+  }
+
+  // Draw surface atoms (row 1) — missing upper bonds, pulled inward
+  for (let col = 0; col < N; col++) {
+    const cx = offX + col * sp;
+    const cy = offY + 1.15 * sp; // slightly pulled inward
+    ctx.fillStyle = '#b080e0';
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.05, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#d0a0ff'; ctx.lineWidth = 1; ctx.stroke();
+
+    // Downward force arrows (net inward pull)
+    const arrowY = cy - r * 1.3;
+    drawArrow(cx, arrowY - 10, cx, arrowY + 2, '#e06060', 1.5);
+
+    // Bond to atom below (strong)
+    ctx.strokeStyle = 'rgba(176,128,224,0.3)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy + r); ctx.lineTo(cx, offY + 2 * sp - r); ctx.stroke();
+
+    // Missing bond above (dashed)
+    ctx.strokeStyle = 'rgba(255,80,80,0.3)'; ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy - sp * 0.6); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Surface line
+  ctx.strokeStyle = '#e0c050'; ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(offX - sp * 0.3, offY + 0.6 * sp);
+  ctx.lineTo(offX + (N - 1) * sp + sp * 0.3, offY + 0.6 * sp);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#e0c050'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Free surface', leftW / 2, offY + 0.4 * sp);
+
+  // Labels
+  ctx.fillStyle = '#b080e0'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText('Surface atoms', 8, offY + 1.15 * sp + 3);
+  ctx.fillStyle = '#e06060'; ctx.font = '9px Segoe UI';
+  ctx.fillText('↓ Net inward force', 8, offY + 0.15 * sp);
+  ctx.fillStyle = '#4a6890'; ctx.textAlign = 'left';
+  ctx.fillText('Bulk (balanced bonds)', 8, offY + 4 * sp);
+
+  // Legend at bottom
+  ctx.fillStyle = '#6a7898'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Missing bonds above surface → surface tension (γ)', leftW / 2, H - 8);
+}
+
+function drawSurfaceInfo(sx, W, H) {
+  const pad = { l: 30, r: 20, t: 32, b: 20 };
+  const aw = W - sx - pad.l - pad.r;
+  ctx.strokeStyle = '#1a1d2e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx, H - 16); ctx.stroke();
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Surface Energy — Key Concepts', sx + pad.l + aw / 2, pad.t - 14);
+
+  let y = pad.t + 10;
+  const bw = aw - 10, bh = 46;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Surface atoms have unsatisfied bonds\nNet inward force → surface tension γ', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'γ = excess energy per unit area (J/m²)\nMaterials minimize surface area', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Typical values (metals):\nCu: 1.8 J/m²   Fe: 2.4 J/m²   Al: 1.1 J/m²', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Energy hierarchy:\nγ_surface > γ_GB > γ_twin', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Drives: sintering, grain growth, wetting,\nliquid droplet formation', 10);
+}
+
+// ── PHASE BOUNDARY ──
+function drawPhaseBoundary(leftW, H) {
+  const pad = 24;
+  const w = leftW - pad * 2;
+  const h = H - pad * 2 - 16;
+  const sp = Math.min(w / 16, h / 14);
+  const r = sp * 0.24;
+  const offX = pad + (w - 14 * sp) / 2;
+  const offY = pad + 20;
+
+  // Phase α (left side) — FCC-like regular lattice
+  const boundaryCol = 7;
+  for (let row = 0; row < 12; row++) {
+    for (let col = 0; col < boundaryCol; col++) {
+      const cx = offX + col * sp + (row % 2 === 0 ? 0 : sp * 0.5);
+      const cy = offY + row * sp * 0.87;
+      if (cx > offX + boundaryCol * sp - sp * 0.3) continue;
+      ctx.fillStyle = S.plShow.colors ? '#4a80c0' : '#4a70a8';
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#6090d0'; ctx.lineWidth = 0.5; ctx.stroke();
+    }
+  }
+
+  // Phase β (right side) — BCC-like, different spacing and color
+  const spB = sp * 1.15;
+  for (let row = 0; row < 11; row++) {
+    for (let col = 0; col < 7; col++) {
+      const cx = offX + boundaryCol * sp + sp * 0.5 + col * spB;
+      const cy = offY + row * spB * 0.87 + spB * 0.2;
+      if (cx > offX + 14 * sp) continue;
+      ctx.fillStyle = S.plShow.colors ? '#c07850' : '#907060';
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e09060'; ctx.lineWidth = 0.5; ctx.stroke();
+    }
+  }
+
+  // Boundary region — disordered atoms
+  const boundaryX = offX + boundaryCol * sp;
+  ctx.strokeStyle = '#e0c050'; ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 3]);
+  ctx.beginPath(); ctx.moveTo(boundaryX, offY - 4); ctx.lineTo(boundaryX, offY + 12 * sp * 0.87); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Labels
+  ctx.fillStyle = S.plShow.colors ? '#6090d0' : '#6a7898';
+  ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Phase α', offX + boundaryCol * sp / 2, H - 10);
+  ctx.fillStyle = S.plShow.colors ? '#e09060' : '#6a7898';
+  ctx.fillText('Phase β', offX + boundaryCol * sp + 3 * spB, H - 10);
+  ctx.fillStyle = '#e0c050'; ctx.font = '9px Segoe UI';
+  ctx.fillText('Boundary', boundaryX, offY - 10);
+
+  // Note different atom sizes/spacing
+  ctx.fillStyle = '#6a7898'; ctx.font = '8px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText('Different crystal structure & composition', 8, H - 24);
+}
+
+function drawPhaseInfo(sx, W, H) {
+  const pad = { l: 30, r: 20, t: 32, b: 20 };
+  const aw = W - sx - pad.l - pad.r;
+  ctx.strokeStyle = '#1a1d2e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx, H - 16); ctx.stroke();
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Phase Boundary — Key Concepts', sx + pad.l + aw / 2, pad.t - 14);
+
+  let y = pad.t + 10;
+  const bw = aw - 10, bh = 46;
+  fBox(sx + pad.l + 5, y, bw, bh, 'A phase is a region of homogeneous\nchemical and physical properties', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Phase boundary: interface between two\nphases of different composition/structure', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Examples: ferrite/cementite in steel,\nα/β in Ti alloys, matrix/precipitate', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Coherent: lattice match → low energy\nIncoherent: no match → high energy', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Controls mechanical properties, corrosion\nresistance, and phase transformation kinetics', 10);
+}
+
+function drawLowAngle(leftW, H) {
+  const cx = leftW / 2;
+  const padY = 32, padX = 30;
+  const regionW = (leftW - padX * 2) / 2;
+  const regionH = H - padY * 2 - 20;
+  const sp = Math.min(regionW / 6, regionH / 10);
+  const r = sp * 0.22;
+
+  // Left crystal (rotated slightly CCW)
+  const theta = 0.08; // rad, ~4.5 degrees
+  ctx.save();
+  ctx.translate(padX + regionW / 2, padY + 20 + regionH / 2);
+  ctx.rotate(-theta / 2);
+  for (let row = -5; row <= 5; row++) {
+    for (let col = -3; col <= 0; col++) {
+      ctx.fillStyle = S.plShow.colors ? '#4a80c0' : '#4a70a8';
+      ctx.beginPath(); ctx.arc(col * sp, row * sp, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Right crystal (rotated CW)
+  ctx.save();
+  ctx.translate(padX + regionW / 2, padY + 20 + regionH / 2);
+  ctx.rotate(theta / 2);
+  for (let row = -5; row <= 5; row++) {
+    for (let col = 0; col <= 3; col++) {
+      ctx.fillStyle = S.plShow.colors ? '#80a0d0' : '#4a70a8';
+      ctx.beginPath(); ctx.arc(col * sp, row * sp, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Boundary line with dislocation symbols
+  const bx = padX + regionW / 2;
+  ctx.strokeStyle = 'rgba(200,160,60,0.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(bx, padY + 20); ctx.lineTo(bx, padY + 20 + regionH); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Dislocation symbols along boundary
+  const nDis = Math.floor(regionH / (sp * 2));
+  ctx.fillStyle = '#e0e060'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+  for (let i = 0; i < nDis; i++) {
+    const dy = padY + 30 + i * sp * 2;
+    ctx.fillText('⊥', bx, dy);
+  }
+
+  // Misorientation angle label
+  ctx.fillStyle = '#b0a060'; ctx.font = '10px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText(`θ = ${(theta * 180 / Math.PI).toFixed(1)}°`, cx, H - 14);
+  ctx.fillText(`D = b/θ (dislocation spacing)`, cx, H - 28);
+
+  // Orientation arrows
+  if (S.plShow.orient) {
+    const arrL = 18;
+    drawArrow(padX + regionW * 0.25, padY + 30, padX + regionW * 0.25 + arrL * Math.cos(-theta / 2), padY + 30 - arrL * Math.sin(-theta / 2), '#6090d0', 1.5);
+    drawArrow(padX + regionW * 0.75, padY + 30, padX + regionW * 0.75 + arrL * Math.cos(theta / 2), padY + 30 - arrL * Math.sin(theta / 2), '#90a8d0', 1.5);
+  }
+}
+
+function drawHighAngle(leftW, H) {
+  const pad = 20;
+  // Split: upper 55% = atom-level GB view, lower 45% = Voronoi overview
+  const splitY = Math.floor(H * 0.55);
+  const atomH = splitY - pad - 10;
+  const voroH = H - splitY - pad - 10;
+
+  // ── UPPER: Atom-level grain boundary ──
+  // Two crystal lattices meeting at a high-angle boundary (θ ≈ 30°)
+  const theta = 0.52; // ~30 degrees
+  const sp = Math.min((leftW - pad * 2) / 16, atomH / 12);
+  const r = sp * 0.2;
+  const bx = leftW / 2; // boundary x
+  const cy = pad + 16 + atomH / 2; // center y
+
+  // Clipping region for atoms
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad, pad + 16, leftW - pad * 2, atomH);
+  ctx.clip();
+
+  // Grain 1 (left) — rotated CCW
+  const cos1 = Math.cos(-theta / 2), sin1 = Math.sin(-theta / 2);
+  for (let row = -8; row <= 8; row++) {
+    for (let col = -9; col <= 0; col++) {
+      const lx = col * sp, ly = row * sp;
+      const ax = bx + lx * cos1 - ly * sin1;
+      const ay = cy + lx * sin1 + ly * cos1;
+      if (ax < pad - r || ax > bx + sp || ay < pad + 14 || ay > pad + 16 + atomH + r) continue;
+      // Atoms near boundary get disordered slightly
+      const distToBound = Math.abs(ax - bx);
+      const disorder = distToBound < sp * 1.5 ? (1 - distToBound / (sp * 1.5)) * sp * 0.25 : 0;
+      const dx = disorder * (Math.sin(row * 3.7 + col * 2.1) * 0.8);
+      const dy = disorder * (Math.cos(row * 2.3 + col * 4.9) * 0.8);
+      const alpha = distToBound < sp * 0.8 ? 0.5 : 1.0;
+      ctx.fillStyle = S.plShow.colors
+        ? `rgba(74,128,200,${alpha})`
+        : `rgba(74,112,168,${alpha})`;
+      ctx.beginPath(); ctx.arc(ax + dx, ay + dy, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Grain 2 (right) — rotated CW
+  const cos2 = Math.cos(theta / 2), sin2 = Math.sin(theta / 2);
+  for (let row = -8; row <= 8; row++) {
+    for (let col = 0; col <= 9; col++) {
+      const lx = col * sp, ly = row * sp;
+      const ax = bx + lx * cos2 - ly * sin2;
+      const ay = cy + lx * sin2 + ly * cos2;
+      if (ax > leftW - pad + r || ax < bx - sp || ay < pad + 14 || ay > pad + 16 + atomH + r) continue;
+      const distToBound = Math.abs(ax - bx);
+      const disorder = distToBound < sp * 1.5 ? (1 - distToBound / (sp * 1.5)) * sp * 0.25 : 0;
+      const dx = disorder * (Math.sin(row * 5.1 + col * 1.3) * 0.8);
+      const dy = disorder * (Math.cos(row * 1.7 + col * 3.3) * 0.8);
+      const alpha = distToBound < sp * 0.8 ? 0.5 : 1.0;
+      ctx.fillStyle = S.plShow.colors
+        ? `rgba(128,160,210,${alpha})`
+        : `rgba(74,112,168,${alpha})`;
+      ctx.beginPath(); ctx.arc(ax + dx, ay + dy, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  ctx.restore(); // unclip
+
+  // Boundary zone highlight
+  ctx.save();
+  const grad = ctx.createLinearGradient(bx - sp * 1.2, 0, bx + sp * 1.2, 0);
+  grad.addColorStop(0, 'rgba(200,160,60,0)');
+  grad.addColorStop(0.35, 'rgba(200,160,60,0.12)');
+  grad.addColorStop(0.5, 'rgba(200,160,60,0.18)');
+  grad.addColorStop(0.65, 'rgba(200,160,60,0.12)');
+  grad.addColorStop(1, 'rgba(200,160,60,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(bx - sp * 1.2, pad + 16, sp * 2.4, atomH);
+  ctx.restore();
+
+  // Boundary dashed line
+  ctx.strokeStyle = 'rgba(200,160,60,0.5)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(bx, pad + 16); ctx.lineTo(bx, pad + 16 + atomH); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Orientation arrows
+  if (S.plShow.orient) {
+    const arrL = 22;
+    drawArrow(pad + 30, pad + 30, pad + 30 + arrL * cos1, pad + 30 + arrL * sin1, '#6090d0', 1.5);
+    drawArrow(leftW - pad - 30, pad + 30, leftW - pad - 30 + arrL * cos2, pad + 30 + arrL * sin2, '#90a8d0', 1.5);
+  }
+
+  // Labels for atom view
+  ctx.fillStyle = '#6a8ab0'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Grain 1', pad + (bx - pad) / 2, pad + 16 + atomH + 12);
+  ctx.fillText('Grain 2', bx + (leftW - pad - bx) / 2, pad + 16 + atomH + 12);
+  ctx.fillStyle = '#c0a060'; ctx.font = '9px Segoe UI';
+  ctx.fillText(`θ ≈ ${(theta * 180 / Math.PI).toFixed(0)}°`, bx, pad + 16 + atomH + 12);
+
+  // Divider line between views
+  ctx.strokeStyle = '#2a3050'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, splitY); ctx.lineTo(leftW - pad, splitY); ctx.stroke();
+  ctx.fillStyle = '#4a5a78'; ctx.font = '8px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText('Polycrystalline overview ↓', pad + 2, splitY + 10);
+
+  // ── LOWER: Voronoi overview ──
+  const voroW = leftW - pad * 2;
+  const voroTop = splitY + 14;
+  const nGrains = Math.max(6, Math.round(12 * (100 / S.plGrain)));
+  if (!S.plVoronoiPts || S.plVoronoiPts.length !== nGrains) {
+    S.plVoronoiPts = genVoronoi(nGrains, voroW, voroH, 42);
+  }
+  const pts = S.plVoronoiPts;
+
+  const step = 4;
+  const grainColors = pts.map((p, i) => {
+    const hue = (i * 137.5 + 200) % 360;
+    return S.plShow.colors ? `hsl(${hue},35%,28%)` : '#1a2438';
+  });
+  const borderColor = '#506890';
+
+  for (let y = 0; y < voroH; y += step) {
+    for (let x = 0; x < voroW; x += step) {
+      let minD = Infinity, minI = 0, secondD = Infinity;
+      for (let i = 0; i < pts.length; i++) {
+        const d = (x - pts[i].x) ** 2 + (y - pts[i].y) ** 2;
+        if (d < minD) { secondD = minD; minI = i; minD = d; }
+        else if (d < secondD) secondD = d;
+      }
+      const isBoundary = Math.sqrt(secondD) - Math.sqrt(minD) < step * 2.5;
+      ctx.fillStyle = isBoundary ? borderColor : grainColors[minI];
+      ctx.fillRect(pad + x, voroTop + y, step, step);
+    }
+  }
+
+  if (S.plShow.orient) {
+    pts.forEach((p, i) => {
+      const ax = pad + p.x, ay = voroTop + p.y;
+      if (ay > voroTop + voroH - 5) return;
+      const len = 10;
+      const ex = ax + len * Math.cos(p.angle);
+      const ey = ay - len * Math.sin(p.angle);
+      drawArrow(ax, ay, ex, ey, 'rgba(200,200,240,0.5)', 1.2);
+    });
+  }
+
+  ctx.fillStyle = '#5a7090'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText(`~${nGrains} grains, d ≈ ${S.plGrain} μm`, pad, voroTop + voroH + 10);
+}
+
+function drawTwinBoundary(leftW, H) {
+  // Close-packed atom arrangement with horizontal twin plane
+  // Shows mirror symmetry: rows above twin plane are reflected copies of rows below
+  // Creates the classic chevron/V pattern seen in textbook twin boundary diagrams
+  const pad = 20;
+  const cx = leftW / 2;
+  const twinY = Math.floor(H * 0.50); // twin plane location
+
+  // Close-packed parameters — hexagonal arrangement
+  const nCols = 14;
+  const sp = Math.min((leftW - pad * 2) / nCols, (H - pad * 2 - 30) / 14);
+  const r = sp * 0.24;
+  const rowH = sp * Math.sqrt(3) / 2; // hex row spacing
+  const startX = cx - (nCols / 2) * sp;
+
+  // Stacking offsets for FCC close-packed layers: A=0, B=+1/3, C=+2/3
+  // Parent: ...A B C A B C  (bottom to twin)
+  // Twin:   ...C B A C B A  (twin to top) — reversed = mirror
+  const stackSeq = ['A', 'B', 'C'];
+  const stackOffset = { A: 0, B: sp / 3, C: (2 * sp) / 3 };
+  const parentColor = S.plShow.colors ? '#4a80c0' : '#4a70a8';
+  const twinColor = S.plShow.colors ? '#80a0d0' : '#6a88b8';
+  const boundaryAtomColor = '#c0a060';
+
+  // Calculate rows above and below twin plane
+  const nRowsBelow = Math.floor((twinY - pad - 20) / rowH);
+  const nRowsAbove = Math.floor((H - pad - 20 - twinY) / rowH);
+
+  // Clip to drawing area
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad, pad + 16, leftW - pad * 2, H - pad * 2 - 20);
+  ctx.clip();
+
+  // Draw parent crystal BELOW twin plane (rows going down from twin)
+  for (let i = 0; i < nRowsBelow; i++) {
+    const rowIdx = nRowsBelow - 1 - i; // count from twin plane
+    const layer = stackSeq[rowIdx % 3];
+    const yPos = twinY - i * rowH;
+    const xOff = stackOffset[layer];
+    for (let c = -1; c <= nCols + 1; c++) {
+      const ax = startX + c * sp + xOff;
+      const ay = yPos;
+      if (ax < pad - r || ax > leftW - pad + r) continue;
+      ctx.fillStyle = parentColor;
+      ctx.beginPath(); ctx.arc(ax, ay, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Draw twin crystal ABOVE twin plane (mirror of parent = reversed stacking)
+  for (let i = 1; i <= nRowsAbove; i++) {
+    const rowIdx = i; // count from twin plane upward
+    // Mirror: reverse the stacking sequence
+    const layer = stackSeq[rowIdx % 3]; // same index but going UP = reversed direction
+    // For true mirror, reflect the offset: if parent row at distance d had offset X,
+    // twin row at distance d has offset X (mirror across horizontal plane)
+    // But the stacking direction reverses: A B C A → A C B A (reading up from twin)
+    const mirrorLayer = stackSeq[(3 - (rowIdx % 3)) % 3];
+    const xOff = stackOffset[mirrorLayer];
+    const yPos = twinY + i * rowH;
+    for (let c = -1; c <= nCols + 1; c++) {
+      const ax = startX + c * sp + xOff;
+      const ay = yPos;
+      if (ax < pad - r || ax > leftW - pad + r) continue;
+      ctx.fillStyle = twinColor;
+      ctx.beginPath(); ctx.arc(ax, ay, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Atoms right on the twin plane (shared boundary atoms)
+  const boundaryLayer = stackSeq[0]; // A layer at boundary
+  const bOff = stackOffset[boundaryLayer];
+  for (let c = -1; c <= nCols + 1; c++) {
+    const ax = startX + c * sp + bOff;
+    if (ax < pad - r || ax > leftW - pad + r) continue;
+    ctx.fillStyle = boundaryAtomColor;
+    ctx.beginPath(); ctx.arc(ax, twinY, r * 1.05, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.restore(); // unclip
+
+  // Twin plane line
+  ctx.strokeStyle = 'rgba(224,192,80,0.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 3]);
+  ctx.beginPath(); ctx.moveTo(pad, twinY); ctx.lineTo(leftW - pad, twinY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw connecting lines to show mirror symmetry (V-pattern guides)
+  if (S.plShow.orient) {
+    ctx.strokeStyle = 'rgba(180,140,60,0.3)'; ctx.lineWidth = 1;
+    // Show a few diagonal guide lines through atoms to highlight the V/chevron
+    for (let g = -2; g <= 2; g++) {
+      const guideCx = cx + g * sp * 2;
+      // Line going down-left from twin (parent side)
+      ctx.beginPath();
+      ctx.moveTo(guideCx, twinY);
+      ctx.lineTo(guideCx - sp * 2, twinY - rowH * 3);
+      ctx.stroke();
+      // Mirror line going down-right from twin (twin side) — forms the V
+      ctx.beginPath();
+      ctx.moveTo(guideCx, twinY);
+      ctx.lineTo(guideCx - sp * 2, twinY + rowH * 3);
+      ctx.stroke();
+    }
+  }
+
+  // Stacking sequence labels on the right edge
+  ctx.fillStyle = '#6a8ab0'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'left';
+  const labelX = leftW - pad + 4;
+  // Label a few rows below twin
+  for (let i = 0; i < Math.min(4, nRowsBelow); i++) {
+    const rowIdx = nRowsBelow - 1 - i;
+    const layer = stackSeq[rowIdx % 3];
+    const yPos = twinY - i * rowH;
+    if (yPos > pad + 20 && yPos < H - pad) {
+      ctx.fillStyle = '#6a8ab0';
+      ctx.fillText(layer, labelX > leftW - 14 ? leftW - 14 : labelX, yPos + 3);
+    }
+  }
+  // Label a few rows above twin
+  for (let i = 1; i <= Math.min(4, nRowsAbove); i++) {
+    const mirrorLayer = stackSeq[(3 - (i % 3)) % 3];
+    const yPos = twinY + i * rowH;
+    if (yPos > pad + 20 && yPos < H - pad) {
+      ctx.fillStyle = '#90a8d0';
+      ctx.fillText(mirrorLayer, labelX > leftW - 14 ? leftW - 14 : labelX, yPos + 3);
+    }
+  }
+  // Twin plane label
+  ctx.fillStyle = '#c0a060'; ctx.font = '9px Segoe UI';
+  ctx.fillText('A', labelX > leftW - 14 ? leftW - 14 : labelX, twinY + 3);
+
+  // Title labels
+  ctx.fillStyle = '#e0c050'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('← Twin plane (mirror) →', cx, twinY - rowH * (nRowsBelow) + 8 > pad + 22 ? twinY - rowH * (nRowsBelow) + 8 : pad + 28);
+
+  ctx.fillStyle = parentColor; ctx.font = '10px Segoe UI';
+  ctx.fillText('Parent crystal', cx, pad + 28);
+  ctx.fillStyle = twinColor;
+  ctx.fillText('Twin crystal', cx, H - pad - 2);
+
+  // Sequence annotation at bottom
+  ctx.fillStyle = '#5a7090'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText('Stacking: ...ABC|A|CBA... (reversal at twin plane)', pad, H - 6);
+}
+
+function drawStackingFault(leftW, H) {
+  const padY = 36, padX = 20;
+  const layerH = Math.min(28, (H - padY * 2) / 14);
+  const cx = leftW / 2;
+  let y = padY + 20;
+
+  const sequence = ['A','B','C','A','B','C','A','B','A','B','C','A','B','C'];
+  const faultStart = 6; // fault between index 6 and 7
+  const colors = { A: '#4a80c0', B: '#60a060', C: '#c07040' };
+  const offsets = { A: 0, B: layerH * 0.4, C: layerH * 0.8 };
+
+  sequence.forEach((layer, i) => {
+    const ly = y + i * layerH;
+    const lx = padX + offsets[layer];
+    const isFault = i >= faultStart && i <= faultStart + 1;
+
+    ctx.fillStyle = isFault ? colors[layer] + '40' : colors[layer] + '80';
+    ctx.strokeStyle = colors[layer];
+    ctx.lineWidth = isFault ? 2 : 1;
+
+    // Draw atoms in a row
+    const nAtoms = Math.floor((leftW - padX * 2 - offsets[layer]) / (layerH * 0.8));
+    for (let a = 0; a < nAtoms; a++) {
+      const ax = lx + a * layerH * 0.8 + layerH * 0.3;
+      ctx.beginPath(); ctx.arc(ax, ly, layerH * 0.28, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Layer label
+    ctx.fillStyle = '#dde1f0'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'right';
+    ctx.fillText(layer, padX - 4, ly + 4);
+
+    // Mark fault
+    if (i === faultStart) {
+      ctx.strokeStyle = '#ff6060'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(padX - 10, ly + layerH / 2); ctx.lineTo(leftW - padX + 10, ly + layerH / 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#ff6060'; ctx.font = 'bold 9px Segoe UI'; ctx.textAlign = 'right';
+      ctx.fillText('Stacking fault', leftW - padX + 8, ly + layerH / 2 - 4);
+    }
+  });
+
+  ctx.fillStyle = '#6a7898'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Normal: ABCABC...  Fault: ...ABA... (HCP-like)', cx, H - 8);
+}
+
+function drawHallPetch(sx, W, H) {
+  const pad = { l: 56, r: 20, t: 32, b: 46 };
+  const aw = W - sx - pad.l - pad.r;
+  const ah = H - pad.t - pad.b;
+
+  const dMin = 10, dMax = 200;
+  const xMin = 1 / Math.sqrt(dMax / 1000), xMax = 1 / Math.sqrt(dMin / 1000);
+  const yMin = hallPetch(dMax) * 0.85, yMax = hallPetch(dMin) * 1.1;
+
+  function toC(x, sig) {
+    return [
+      sx + pad.l + ((x - xMin) / (xMax - xMin)) * aw,
+      pad.t + ah - ((sig - yMin) / (yMax - yMin)) * ah
+    ];
+  }
+
+  // Separator
+  ctx.strokeStyle = '#1a1d2e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx, H - 16); ctx.stroke();
+
+  // Grid
+  ctx.strokeStyle = '#13152a'; ctx.lineWidth = 1;
+  const xStep = niceStep((xMax - xMin) * 0.9);
+  for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax; x += xStep) {
+    const [cx] = toC(x, yMin);
+    ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ah); ctx.stroke();
+    ctx.fillStyle = '#3a4060'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(x.toFixed(1), cx, pad.t + ah + 14);
+  }
+  const yStep = niceStep((yMax - yMin) * 0.9);
+  for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax; y += yStep) {
+    const [, cy] = toC(xMin, y);
+    ctx.beginPath(); ctx.moveTo(sx + pad.l, cy); ctx.lineTo(sx + pad.l + aw, cy); ctx.stroke();
+    ctx.fillStyle = '#3a4060'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'right';
+    ctx.fillText(y.toFixed(0), sx + pad.l - 6, cy + 3);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#304060'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx + pad.l, pad.t); ctx.lineTo(sx + pad.l, pad.t + ah + 4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx + pad.l - 4, pad.t + ah); ctx.lineTo(sx + pad.l + aw, pad.t + ah); ctx.stroke();
+  ctx.fillStyle = '#6a7898'; ctx.font = '11px Segoe UI';
+  ctx.textAlign = 'center'; ctx.fillText('d⁻¹ᐟ² (mm⁻¹ᐟ²)', sx + pad.l + aw / 2, pad.t + ah + 32);
+  ctx.save(); ctx.translate(sx + pad.l - 42, pad.t + ah / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.fillText('σ_y (MPa)', 0, 0); ctx.restore();
+
+  // Hall-Petch line
+  ctx.strokeStyle = '#b080e0'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let d = dMin; d <= dMax; d += 1) {
+    const x = 1 / Math.sqrt(d / 1000);
+    const sig = hallPetch(d);
+    const [cx, cy] = toC(x, sig);
+    d === dMin ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+  }
+  ctx.stroke();
+
+  // Current grain size marker
+  const curX = 1 / Math.sqrt(S.plGrain / 1000);
+  const curSig = hallPetch(S.plGrain);
+  const [px, py] = toC(curX, curSig);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#b080e0'; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#c0a0e0'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText(`σ_y = ${curSig.toFixed(0)} MPa`, px + 10, py - 2);
+  ctx.fillStyle = '#7a88a8'; ctx.font = '9px Segoe UI';
+  ctx.fillText(`d = ${S.plGrain} μm`, px + 10, py + 12);
+
+  // Hall-Petch formula
+  fBox(sx + pad.l + 4, pad.t + 4, aw * 0.7, 32,
+    `σ_y = σ₀ + k_y · d⁻¹ᐟ²\nσ₀ = 70 MPa, k_y = 0.74 MPa·mm¹ᐟ²`, 9);
+
+  // ASTM grain size formula
+  const d_mm = S.plGrain / 1000;
+  const G = 6.6457 * Math.log10(1 / d_mm) - 3.298;
+  const n = Math.pow(2, G - 1);
+  fBox(sx + pad.l + 4, pad.t + 40, aw * 0.7, 32,
+    `ASTM: n = 2^(G−1) at 100×\nG = ${G.toFixed(1)}, n = ${Math.round(n)} grains/in²`, 9);
+
+  // Title
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Hall-Petch Relationship', sx + pad.l + aw / 2, pad.t - 14);
+}
+
+function drawTwinInfo(sx, W, H) {
+  const pad = { l: 30, r: 20, t: 32, b: 20 };
+  const aw = W - sx - pad.l - pad.r;
+  ctx.strokeStyle = '#1a1d2e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx, H - 16); ctx.stroke();
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Twin Boundary — Key Facts', sx + pad.l + aw / 2, pad.t - 14);
+
+  let y = pad.t + 10;
+  const bw = aw - 10, bh = 46;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Mirror symmetry across twin plane\nVery low boundary energy (~few % of high-angle GB)', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Annealing twins: formed during recrystallization\nCommon in FCC metals (Cu, brass, austenitic SS)', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Deformation twins: formed under impact/low T\nCommon in HCP metals (Zn, Ti) and BCC at high ε̇', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Coherent twin boundary: low energy, flat plane\nIncoherent twin boundary: higher energy, stepped', 10);
+}
+
+function drawStackingInfo(sx, W, H) {
+  const pad = { l: 30, r: 20, t: 32, b: 20 };
+  const aw = W - sx - pad.l - pad.r;
+  ctx.strokeStyle = '#1a1d2e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx, H - 16); ctx.stroke();
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Stacking Fault — Key Concepts', sx + pad.l + aw / 2, pad.t - 14);
+
+  let y = pad.t + 10;
+  const bw = aw - 10, bh = 46;
+  fBox(sx + pad.l + 5, y, bw, bh, 'FCC normal: ...ABCABCABC...\nFault: ...ABCABABCABC... (local HCP)', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh, 'Bounded by partial dislocations\na/6<112> Shockley partials', 10); y += bh + 10;
+  fBox(sx + pad.l + 5, y, bw, bh + 8, 'Low SFE → wide faults → hard to cross-slip\n  Cu: 45 mJ/m², SS304: 20 mJ/m²\nHigh SFE → narrow faults → easy cross-slip\n  Al: 166 mJ/m²', 9); y += bh + 20;
+  fBox(sx + pad.l + 5, y, bw, bh, 'SFE controls work-hardening rate, texture,\nand deformation twin formation', 10);
+}
+
+// ══════════════════════════════════════════════════════════
+//  VOLUME DEFECTS DRAWING
+// ══════════════════════════════════════════════════════════
+
+function drawVolume(W, H) {
+  const leftW = Math.floor(W * 0.46);
+  const pad = 24;
+  const bw = leftW - pad * 2;
+  const bh = H - pad * 2 - 16;
+
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  const titles = { voids:'Cross-Section — Voids', inclusions:'Cross-Section — Inclusions', precipitates:'Cross-Section — Precipitates', porosity:'Cross-Section — Porosity' };
+  ctx.fillText(titles[S.volType] || '', leftW / 2, 16);
+
+  // Material block
+  ctx.fillStyle = '#2a3a5a';
+  ctx.fillRect(pad, pad + 16, bw, bh);
+  ctx.strokeStyle = '#405878'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(pad, pad + 16, bw, bh);
+
+  // Subtle crosshatch
+  ctx.save(); ctx.strokeStyle = 'rgba(60,80,120,0.15)'; ctx.lineWidth = 0.5;
+  for (let x = pad; x < pad + bw; x += 12) {
+    ctx.beginPath(); ctx.moveTo(x, pad + 16); ctx.lineTo(x + bh * 0.3, pad + 16 + bh); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Generate defects if needed
+  if (!S.volDefects || S.volDefects.type !== S.volType) {
+    S.volDefects = { type: S.volType, items: genVolDefects(S.volType, S.volFrac, bw, bh, S.volSeed) };
+  }
+
+  const items = S.volDefects.items;
+
+  items.forEach(d => {
+    const dx = pad + d.x;
+    const dy = pad + 16 + d.y;
+
+    if (S.volType === 'voids') {
+      ctx.fillStyle = '#080a14';
+      ctx.beginPath(); ctx.ellipse(dx, dy, d.r, d.r * 0.8, d.shape * Math.PI, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1a2030'; ctx.lineWidth = 1; ctx.stroke();
+      // Stress concentration rings
+      ctx.strokeStyle = 'rgba(200,80,60,0.15)'; ctx.lineWidth = 0.7;
+      for (let k = 1; k <= 3; k++) {
+        ctx.beginPath(); ctx.ellipse(dx, dy, d.r + k * 4, (d.r + k * 4) * 0.8, d.shape * Math.PI, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else if (S.volType === 'inclusions') {
+      // Elongated MnS-like stringers
+      ctx.fillStyle = '#c08840';
+      const len = d.r * 1.8, ht = d.r * 0.4;
+      ctx.save(); ctx.translate(dx, dy); ctx.rotate(0.1);
+      ctx.beginPath(); ctx.ellipse(0, 0, len, ht, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e0a850'; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.restore();
+    } else if (S.volType === 'precipitates') {
+      // Small regular particles
+      ctx.fillStyle = '#60c060';
+      const sz = d.r * 0.6;
+      ctx.beginPath(); ctx.arc(dx, dy, sz, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#80e080'; ctx.lineWidth = 0.8; ctx.stroke();
+      // Coherency strain field
+      ctx.strokeStyle = 'rgba(100,200,100,0.12)'; ctx.lineWidth = 0.5;
+      ctx.beginPath(); ctx.arc(dx, dy, sz + 5, 0, Math.PI * 2); ctx.stroke();
+    } else { // porosity
+      ctx.fillStyle = '#060810';
+      const sz = d.r * 0.5 + 1;
+      ctx.beginPath(); ctx.arc(dx, dy, sz, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#101828'; ctx.lineWidth = 0.5; ctx.stroke();
+    }
+  });
+
+  ctx.fillStyle = '#5a7090'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText(`Volume fraction: ${S.volFrac.toFixed(1)}%  |  ${items.length} defects`, 8, H - 6);
+
+  // Right panel: info
+  drawVolumeInfo(leftW, W, H);
+}
+
+function drawVolumeInfo(sx, W, H) {
+  const pad = { l: 30, r: 20, t: 32, b: 20 };
+  const aw = W - sx - pad.l - pad.r;
+  ctx.strokeStyle = '#1a1d2e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx, H - 16); ctx.stroke();
+
+  const infoMap = {
+    voids: {
+      title: 'Voids — Stress Concentration',
+      boxes: [
+        'Stress concentration factor K_t = 3\nfor a circular hole under uniaxial tension',
+        'σ_max = K_t · σ_applied\nCritical for fatigue crack initiation',
+        'Sources: casting shrinkage, creep cavitation,\nradiation damage, hydrogen embrittlement',
+        'Detection: ultrasonic testing, radiography,\nmetallographic cross-section',
+      ]
+    },
+    inclusions: {
+      title: 'Inclusions — Processing Defects',
+      boxes: [
+        'MnS stringers elongated during hot rolling\nAligned along the working direction',
+        'Act as stress concentrators and crack\ninitiation sites during fatigue',
+        'Cleanliness rating: ASTM E45\nWorst-field or average-field methods',
+        'Control: vacuum degassing, electroslag\nremelting, calcium treatment',
+      ]
+    },
+    precipitates: {
+      title: 'Precipitates — Second Phase Particles',
+      boxes: [
+        'Coherent: lattice matches matrix → strain\nfield → effective strengthening (GP zones)',
+        'Semi-coherent: partial match → moderate\nstrengthening (θ\' in Al-Cu)',
+        'Incoherent: no lattice match → Orowan\nlooping mechanism (overaged precipitates)',
+        'Precipitation hardening: solution treat →\nquench → age (time + temperature)',
+      ]
+    },
+    porosity: {
+      title: 'Porosity — Distributed Voids',
+      boxes: [
+        'Gas porosity: spherical, from dissolved gas\nShrinkage porosity: irregular, at centerline',
+        'Effective modulus: E_eff ≈ E₀(1 − p)²\np = porosity volume fraction',
+        'Reduces ductility, fatigue life, and thermal\nconductivity proportionally',
+        'Powder metallurgy: controlled porosity for\nfilters, bearings, biomedical implants',
+      ]
+    },
+  };
+
+  const info = infoMap[S.volType];
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText(info.title, sx + pad.l + aw / 2, pad.t - 14);
+
+  let y = pad.t + 10;
+  const bw = aw - 10, bh = 46;
+  info.boxes.forEach(text => {
+    fBox(sx + pad.l + 5, y, bw, bh, text, 10);
+    y += bh + 10;
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  CHARACTERIZATION DRAWING
+// ══════════════════════════════════════════════════════════
+
+function drawCharacterization(W, H) {
+  const leftW = Math.floor(W * 0.46);
+  const tech = S.charTech;
+
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText(`Simulated ${CHAR_DATA[tech].name} View`, leftW / 2, 16);
+
+  // Viewport (circular for microscopy, rectangular for XRD)
+  const cx = leftW / 2, cy = H / 2;
+  const viewR = Math.min(leftW, H) * 0.38;
+
+  if (tech === 'xrd') {
+    drawXRDView(leftW, H);
+  } else {
+    // Circular viewport
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, viewR, 0, Math.PI * 2); ctx.clip();
+
+    if (tech === 'optical') drawOpticalView(cx, cy, viewR);
+    else if (tech === 'sem') drawSEMView(cx, cy, viewR);
+    else drawTEMView(cx, cy, viewR);
+
+    ctx.restore();
+
+    // Viewport border
+    ctx.strokeStyle = '#506080'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, viewR, 0, Math.PI * 2); ctx.stroke();
+
+    // Dark surround
+    ctx.fillStyle = '#06080c';
+    ctx.beginPath();
+    ctx.rect(0, 28, leftW, H - 28);
+    ctx.arc(cx, cy, viewR + 1, 0, Math.PI * 2, true);
+    ctx.fill();
+
+    // Scale bar — adjusts with magnification
+    const barW = viewR * 0.4;
+    const barY = cy + viewR - 16;
+    ctx.fillStyle = '#e0e0e0';
+    ctx.fillRect(cx - barW / 2, barY, barW, 3);
+    ctx.fillRect(cx - barW / 2, barY - 2, 2, 7); // left tick
+    ctx.fillRect(cx + barW / 2 - 2, barY - 2, 2, 7); // right tick
+    ctx.font = '9px Segoe UI'; ctx.textAlign = 'center';
+    let scaleLabel;
+    if (tech === 'optical') {
+      const um = Math.round(500 / (S.charMag / 50));
+      scaleLabel = um >= 1000 ? (um / 1000).toFixed(1) + ' mm' : um + ' μm';
+    } else if (tech === 'sem') {
+      const um = 200 / (S.charMag / 500);
+      scaleLabel = um >= 1 ? Math.round(um) + ' μm' : Math.round(um * 1000) + ' nm';
+    } else {
+      const nm = 2000 / (S.charMag / 10000);
+      scaleLabel = nm >= 1 ? Math.round(nm) + ' nm' : nm.toFixed(1) + ' nm';
+    }
+    ctx.fillText(scaleLabel, cx, barY + 14);
+  }
+
+  // Magnification label
+  ctx.fillStyle = '#5a7090'; ctx.font = '10px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText(`${S.charMag}×`, 8, H - 6);
+
+  // Right panel
+  drawCharInfo(leftW, W, H);
+}
+
+function drawOpticalView(cx, cy, R) {
+  // Simulated etched grain structure — optical microscopy (reflected light)
+  // Low mag → many grains visible; High mag → zoomed into fewer grains
+  const rng = seededRng(17);
+  const magFrac = (S.charMag - 50) / (1000 - 50); // 0=low, 1=high
+  const nGrains = Math.max(3, Math.round(16 - magFrac * 12));
+  const pts = [];
+  for (let i = 0; i < nGrains; i++) {
+    pts.push({ x: (rng() - 0.5) * R * 2, y: (rng() - 0.5) * R * 2, bright: 0.15 + rng() * 0.25 });
+  }
+
+  // Voronoi-color each grain with different brightness (single pass with boundary detection)
+  const step = 4;
+  for (let y = -R; y < R; y += step) {
+    for (let x = -R; x < R; x += step) {
+      if (x * x + y * y > R * R) continue;
+      let minD = Infinity, minI = 0, secondD = Infinity;
+      for (let i = 0; i < pts.length; i++) {
+        const d = (x - pts[i].x) ** 2 + (y - pts[i].y) ** 2;
+        if (d < minD) { secondD = minD; minI = i; minD = d; }
+        else if (d < secondD) secondD = d;
+      }
+      const isBoundary = Math.sqrt(secondD) - Math.sqrt(minD) < step * 2;
+      if (isBoundary) {
+        ctx.fillStyle = '#080a10';
+      } else {
+        const b = pts[minI].bright;
+        ctx.fillStyle = `rgb(${Math.floor(b * 200)},${Math.floor(b * 210)},${Math.floor(b * 230)})`;
+      }
+      ctx.fillRect(cx + x, cy + y, step, step);
+    }
+  }
+}
+
+function drawSEMView(cx, cy, R) {
+  // SEM: secondary electron image — grayscale topographic contrast
+  // Lower mag: grain structure with 3D relief; Higher mag: surface detail + particles
+  const rng = seededRng(23);
+  const magFrac = (S.charMag - 100) / (50000 - 100); // 0 = low mag, 1 = high mag
+
+  // --- Generate grain structure (Voronoi, like optical but with topographic contrast) ---
+  // Fewer, larger grains at low mag; more at high mag (zooming in)
+  // Low mag → many grains visible; High mag → zoomed into ~1 grain
+  const nGrains = Math.max(2, Math.round(14 - magFrac * 11));
+  const grainPts = [];
+  const grng = seededRng(77);
+  for (let i = 0; i < nGrains; i++) {
+    grainPts.push({
+      x: (grng() - 0.5) * R * 2,
+      y: (grng() - 0.5) * R * 2,
+      height: 0.15 + grng() * 0.45,
+      tilt: grng() * Math.PI * 2
+    });
+  }
+
+  // Second-phase particles (only visible when zoomed in enough)
+  const nParticles = magFrac > 0.2 ? Math.round(3 + magFrac * 8) : 0;
+  const particles = [];
+  const prng = seededRng(41);
+  for (let i = 0; i < nParticles; i++) {
+    const px = (prng() - 0.5) * R * 1.6;
+    const py = (prng() - 0.5) * R * 1.6;
+    if (px * px + py * py < R * R * 0.8) {
+      particles.push({
+        x: px, y: py,
+        r: 2 + prng() * (3 + magFrac * 6),
+        bright: prng() > 0.5 // BSE contrast: some bright (heavy), some dark (light element)
+      });
+    }
+  }
+
+  // Draw grain regions with topographic SEM contrast (single pass for performance)
+  const step = 4;
+  const noiseScale = 0.02 + magFrac * 0.12; // finer surface texture at higher mag
+  for (let y = -R; y < R; y += step) {
+    for (let x = -R; x < R; x += step) {
+      if (x * x + y * y > R * R) continue;
+
+      // Find nearest and second-nearest grain
+      let minD = Infinity, minI = 0, secondD = Infinity;
+      for (let i = 0; i < grainPts.length; i++) {
+        const d = (x - grainPts[i].x) ** 2 + (y - grainPts[i].y) ** 2;
+        if (d < minD) { secondD = minD; minI = i; minD = d; }
+        else if (d < secondD) secondD = d;
+      }
+
+      const diff = Math.sqrt(secondD) - Math.sqrt(minD);
+      const isBoundary = diff < step * 2.2;
+      const isEdge = !isBoundary && diff < step * 4.5;
+
+      if (isBoundary) {
+        ctx.fillStyle = 'rgb(25,25,30)';
+      } else {
+        const grain = grainPts[minI];
+        const base = grain.height;
+        const nx = x * noiseScale, ny = y * noiseScale;
+        const texture = 0.08 * (Math.sin(nx * 3.7 + ny * 2.3) * Math.cos(nx * 1.9 - ny * 4.1)
+                       + 0.5 * Math.sin(nx * 7.1 + ny * 5.3));
+        let v = Math.max(0, Math.min(255, Math.floor((base + texture) * 220)));
+        if (isEdge) v = Math.min(255, v + 30); // bright edge effect from SE emission
+        ctx.fillStyle = `rgb(${v},${v},${Math.min(255, v + 5)})`;
+      }
+      ctx.fillRect(cx + x, cy + y, step, step);
+    }
+  }
+
+  // Draw second-phase particles
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(cx + p.x, cy + p.y, p.r, 0, Math.PI * 2);
+    if (p.bright) {
+      // Heavy element particle — bright in BSE
+      ctx.fillStyle = '#e0e0e0';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 0.8; ctx.stroke();
+    } else {
+      // Light element / void — dark
+      ctx.fillStyle = '#181818';
+      ctx.fill();
+    }
+  });
+
+  // At higher magnification, label some features
+  if (magFrac > 0.3 && particles.length > 0) {
+    ctx.fillStyle = '#e0e060'; ctx.font = '8px Segoe UI'; ctx.textAlign = 'left';
+    const lp = particles.find(p => p.bright);
+    if (lp) ctx.fillText('precipitate', cx + lp.x + lp.r + 3, cy + lp.y + 3);
+    const dp = particles.find(p => !p.bright);
+    if (dp) ctx.fillText('void', cx + dp.x + dp.r + 3, cy + dp.y + 3);
+  }
+
+  // At very high mag, show surface scratches (polishing marks)
+  if (magFrac > 0.6) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+    ctx.strokeStyle = 'rgba(180,180,190,0.15)'; ctx.lineWidth = 0.5;
+    const srng = seededRng(99);
+    const angle = 0.3; // scratch direction
+    for (let i = 0; i < 8; i++) {
+      const sy = (srng() - 0.5) * R * 2;
+      const sx = -R;
+      ctx.beginPath();
+      ctx.moveTo(cx + sx, cy + sy);
+      ctx.lineTo(cx + sx + R * 2, cy + sy + Math.tan(angle) * R * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawTEMView(cx, cy, R) {
+  // Bright-field TEM: light background, dark contrast from defects
+  // Higher magnification → fewer but larger/clearer features visible
+  const magFrac = (S.charMag - 10000) / (500000 - 10000); // 0=low, 1=high
+
+  // Background: slight mottled grey (thin foil contrast)
+  const rng = seededRng(31);
+  const step = 3;
+  for (let y = -R; y < R; y += step) {
+    for (let x = -R; x < R; x += step) {
+      if (x * x + y * y > R * R) continue;
+      // Slight variation to simulate thickness/diffraction contrast
+      const nx = x * 0.015, ny = y * 0.015;
+      const base = 0.78 + 0.08 * Math.sin(nx * 2.1 + ny * 1.7) + 0.04 * Math.cos(nx * 4.3 - ny * 3.1);
+      const v = Math.floor(base * 255);
+      ctx.fillStyle = `rgb(${v},${v},${Math.max(0, v - 8)})`;
+      ctx.fillRect(cx + x, cy + y, step, step);
+    }
+  }
+
+  // --- Bend contours (broad sweeping dark bands from foil bending) ---
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+  // Two broad contours at different angles
+  for (let bc = 0; bc < 2; bc++) {
+    const bcy = bc === 0 ? -R * 0.25 : R * 0.4;
+    const angle = bc === 0 ? 0.15 : -0.1;
+    ctx.strokeStyle = `rgba(60,55,50,${0.12 + bc * 0.05})`; ctx.lineWidth = 12 + bc * 6;
+    ctx.beginPath();
+    ctx.moveTo(cx - R, cy + bcy);
+    ctx.quadraticCurveTo(cx + R * 0.3, cy + bcy + R * angle, cx + R, cy + bcy + R * angle * 1.5);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // --- Dislocation lines ---
+  // At lower mag: dense network; at higher mag: individual lines clearer
+  const nDislocations = Math.round(18 - magFrac * 10);
+  const disRng = seededRng(47);
+  ctx.lineCap = 'round';
+
+  for (let n = 0; n < nDislocations; n++) {
+    // Dislocations tend to be straight or gently curved (crystallographic directions)
+    const startX = (disRng() - 0.5) * R * 1.6;
+    const startY = (disRng() - 0.5) * R * 1.6;
+    // Preferred direction (crystallographic)
+    const baseAngle = Math.floor(disRng() * 3) * Math.PI / 3 + (disRng() - 0.5) * 0.3;
+    const length = R * (0.2 + disRng() * 0.5);
+    const segs = 6;
+
+    ctx.strokeStyle = `rgba(30,28,25,${0.6 + disRng() * 0.3})`;
+    ctx.lineWidth = 1.0 + disRng() * 0.8;
+    ctx.beginPath();
+    let px = startX, py = startY;
+    ctx.moveTo(cx + px, cy + py);
+    for (let s = 0; s < segs; s++) {
+      // Mostly straight with slight waviness
+      px += (length / segs) * Math.cos(baseAngle) + (disRng() - 0.5) * 4;
+      py += (length / segs) * Math.sin(baseAngle) + (disRng() - 0.5) * 4;
+      ctx.lineTo(cx + px, cy + py);
+    }
+    ctx.stroke();
+  }
+
+  // --- Dislocation pile-up at a boundary (a few lines converging) ---
+  ctx.strokeStyle = 'rgba(25,22,20,0.7)'; ctx.lineWidth = 1.2;
+  const pileX = R * 0.25, pileY = -R * 0.1;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    const offY = (i - 2) * 8;
+    ctx.moveTo(cx + pileX - R * 0.4, cy + pileY + offY - 15);
+    ctx.quadraticCurveTo(cx + pileX - 10, cy + pileY + offY * 0.3, cx + pileX, cy + pileY);
+    ctx.stroke();
+  }
+
+  // --- Stacking fault fringes (parallel alternating light/dark bands) ---
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+  // Triangular/trapezoidal stacking fault region
+  const sfCx = cx - R * 0.25, sfCy = cy + R * 0.35;
+  const sfAngle = 0.4;
+  const sfW = R * 0.45, sfH = R * 0.22;
+  ctx.save();
+  ctx.translate(sfCx, sfCy);
+  ctx.rotate(sfAngle);
+  // Draw alternating bright/dark fringes
+  for (let i = -8; i <= 8; i++) {
+    const fy = i * 4;
+    if (Math.abs(fy) > sfH) continue;
+    // Fringe intensity alternates
+    const bright = i % 2 === 0;
+    ctx.strokeStyle = bright ? 'rgba(200,195,185,0.6)' : 'rgba(40,38,35,0.4)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    // Narrower at ends (bounded by partial dislocations)
+    const halfW = sfW * (1 - (fy / sfH) ** 2) * 0.5;
+    ctx.moveTo(-halfW, fy);
+    ctx.lineTo(halfW, fy);
+    ctx.stroke();
+  }
+  // Bounding partial dislocation lines
+  ctx.strokeStyle = 'rgba(30,25,20,0.7)'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-sfW * 0.5, -sfH); ctx.lineTo(sfW * 0.5, -sfH);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-sfW * 0.3, sfH); ctx.lineTo(sfW * 0.3, sfH);
+  ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+
+  // Label stacking fault
+  ctx.fillStyle = 'rgba(80,75,65,0.8)'; ctx.font = '8px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText('SF', sfCx + sfW * 0.3, sfCy - sfH * 0.5);
+
+  // --- Precipitates (dark or light spots depending on coherency) ---
+  if (magFrac > 0.1) {
+    const nPrec = Math.round(3 + magFrac * 8);
+    const pRng = seededRng(63);
+    for (let i = 0; i < nPrec; i++) {
+      const px = (pRng() - 0.5) * R * 1.4;
+      const py = (pRng() - 0.5) * R * 1.4;
+      if (px * px + py * py > R * R * 0.85) continue;
+      const pr = 2 + pRng() * (2 + magFrac * 5);
+      const coherent = pRng() > 0.4;
+      ctx.beginPath(); ctx.arc(cx + px, cy + py, pr, 0, Math.PI * 2);
+      if (coherent) {
+        // Coherent precipitate: dark with strain-field butterfly lobes
+        ctx.fillStyle = 'rgba(40,35,30,0.6)'; ctx.fill();
+        // Strain contrast lobes (butterfly pattern)
+        if (pr > 3) {
+          ctx.fillStyle = 'rgba(35,30,25,0.25)';
+          ctx.beginPath();
+          ctx.ellipse(cx + px - pr * 1.2, cy + py, pr * 0.8, pr * 1.5, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(cx + px + pr * 1.2, cy + py, pr * 0.8, pr * 1.5, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Incoherent: sharp dark boundary
+        ctx.fillStyle = 'rgba(50,45,40,0.5)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(30,25,20,0.4)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+    // Label one
+    if (nPrec > 0) {
+      ctx.fillStyle = 'rgba(80,75,65,0.8)'; ctx.font = '8px Segoe UI'; ctx.textAlign = 'left';
+      ctx.fillText('ppt', cx + R * 0.35, cy - R * 0.3);
+    }
+  }
+
+  // --- Diffraction label in corner ---
+  ctx.fillStyle = 'rgba(90,85,75,0.6)'; ctx.font = '8px Segoe UI'; ctx.textAlign = 'left';
+  ctx.fillText('BF', cx - R + 8, cy - R + 14);
+}
+
+function drawXRDView(leftW, H) {
+  const pad = 28;
+  const plotW = leftW - pad * 2;
+  const plotH = H - pad * 2 - 30;
+
+  // XRD pattern (Intensity vs 2θ)
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('X-Ray Diffraction Pattern', leftW / 2, 16);
+
+  // Axes
+  const ox = pad, oy = pad + 20 + plotH;
+  ctx.strokeStyle = '#304060'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ox, pad + 20); ctx.lineTo(ox, oy + 4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox - 4, oy); ctx.lineTo(ox + plotW, oy); ctx.stroke();
+  ctx.fillStyle = '#6a7898'; ctx.font = '10px Segoe UI';
+  ctx.textAlign = 'center'; ctx.fillText('2θ (degrees)', ox + plotW / 2, oy + 28);
+  ctx.save(); ctx.translate(ox - 16, pad + 20 + plotH / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Intensity', 0, 0); ctx.restore();
+
+  // Tick marks
+  ctx.fillStyle = '#3a4060'; ctx.font = '8px Segoe UI'; ctx.textAlign = 'center';
+  for (let t = 20; t <= 100; t += 10) {
+    const x = ox + (t - 20) / 80 * plotW;
+    ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x, oy + 4); ctx.stroke();
+    ctx.fillText(t + '°', x, oy + 14);
+  }
+
+  // Bragg peaks (simulated for BCC iron)
+  const peaks = [
+    { twoTheta: 44.7, hkl: '110', intensity: 1.0 },
+    { twoTheta: 65.0, hkl: '200', intensity: 0.20 },
+    { twoTheta: 82.3, hkl: '211', intensity: 0.30 },
+    { twoTheta: 98.9, hkl: '220', intensity: 0.08 },
+  ];
+
+  // Background + peaks
+  ctx.strokeStyle = '#b080e0'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  const nPts = 400;
+  for (let i = 0; i <= nPts; i++) {
+    const theta = 20 + (i / nPts) * 80;
+    let intensity = 0.02; // background
+    peaks.forEach(pk => {
+      const width = 0.8 + (S.charSample === 'poly' ? 0.4 : 0.15); // broader for polycrystalline
+      intensity += pk.intensity * Math.exp(-0.5 * ((theta - pk.twoTheta) / width) ** 2);
+    });
+    const x = ox + (theta - 20) / 80 * plotW;
+    const y = oy - intensity * plotH * 0.85;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Peak labels
+  peaks.forEach(pk => {
+    const x = ox + (pk.twoTheta - 20) / 80 * plotW;
+    const y = oy - pk.intensity * plotH * 0.85;
+    ctx.fillStyle = '#c0a0e0'; ctx.font = 'bold 9px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(`(${pk.hkl})`, x, y - 8);
+  });
+
+  // Bragg's law formula
+  fBox(pad + 4, H - 44, plotW * 0.75, 32, 'Bragg\'s Law: nλ = 2d·sin(θ)\nλ = 0.1541 nm (Cu Kα)', 9);
+}
+
+function drawCharInfo(sx, W, H) {
+  const pad = { l: 30, r: 20, t: 32, b: 20 };
+  const aw = W - sx - pad.l - pad.r;
+  ctx.strokeStyle = '#1a1d2e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx, H - 16); ctx.stroke();
+
+  const tech = CHAR_DATA[S.charTech];
+  ctx.fillStyle = '#3a4868'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Technique Summary', sx + pad.l + aw / 2, pad.t - 14);
+
+  let y = pad.t + 10;
+  const bw = aw - 10;
+  fBox(sx + pad.l + 5, y, bw, 34, `Resolution: ${tech.res}\nSignal: ${tech.signal}`, 10); y += 44;
+  fBox(sx + pad.l + 5, y, bw, 34, `Defects visible: ${tech.defects}`, 10); y += 44;
+  fBox(sx + pad.l + 5, y, bw, 34, `Sample prep: ${tech.prep}`, 10); y += 54;
+
+  // Resolution comparison bar chart
+  ctx.fillStyle = '#3a4868'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('Resolution Comparison', sx + pad.l + aw / 2, y);
+  y += 16;
+
+  const techs = [
+    { name: 'Optical', res: 200, unit: 'nm', color: '#b080e0' },
+    { name: 'SEM', res: 1, unit: 'nm', color: '#60a0e0' },
+    { name: 'TEM', res: 0.1, unit: 'nm', color: '#60c060' },
+    { name: 'XRD', res: 0.01, unit: 'nm (lattice)', color: '#e0a060' },
+  ];
+  const maxLog = Math.log10(200);
+  const barH = 14, barGap = 6;
+
+  techs.forEach((t, i) => {
+    const by = y + i * (barH + barGap);
+    const logR = Math.log10(t.res);
+    const barW_ = ((maxLog - logR + 1) / (maxLog + 2)) * (aw - 80);
+    const isActive = t.name.toLowerCase().startsWith(S.charTech.slice(0, 3));
+    ctx.fillStyle = isActive ? t.color : t.color + '60';
+    ctx.fillRect(sx + pad.l + 60, by, barW_, barH);
+    ctx.strokeStyle = isActive ? '#fff' : t.color; ctx.lineWidth = isActive ? 1.5 : 0.5;
+    ctx.strokeRect(sx + pad.l + 60, by, barW_, barH);
+    ctx.fillStyle = '#8a98b8'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'right';
+    ctx.fillText(t.name, sx + pad.l + 56, by + barH - 3);
+    ctx.fillStyle = '#a0b0c8'; ctx.textAlign = 'left';
+    ctx.fillText(`${t.res} ${t.unit}`, sx + pad.l + 64 + barW_, by + barH - 3);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  MAIN DRAW
+// ══════════════════════════════════════════════════════════
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  const leftW = Math.floor(W * 0.46);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0d0f1c'; ctx.fillRect(0, 0, leftW, H);
+  ctx.fillStyle = '#0a0b18'; ctx.fillRect(leftW, 0, W - leftW, H);
+
+  if      (S.tab === 'point')            drawPoint(W, H);
+  else if (S.tab === 'dislocation')      drawDislocation(W, H);
+  else if (S.tab === 'planar')           drawPlanar(W, H);
+  else if (S.tab === 'volume')           drawVolume(W, H);
+  else if (S.tab === 'characterization') drawCharacterization(W, H);
+}
+
+// ══════════════════════════════════════════════════════════
+//  INFO PANEL
+// ══════════════════════════════════════════════════════════
+
+function setCard(i, lbl, val, unit, cls) {
+  document.getElementById('lbl' + i).textContent = lbl;
+  document.getElementById('val' + i).textContent = val;
+  document.getElementById('unt' + i).textContent = unit || '';
+  document.getElementById('card' + i).className = 'prop-card' + (cls ? ' ' + cls : '');
+}
+
+function updateInfo() {
+  if (S.tab === 'point') {
+    const nv = vacConc(S.ptTemp);
+    const active = Object.entries(S.ptShow).filter(([, v]) => v).map(([k]) => k);
+    setCard(0, 'Temperature', S.ptTemp, 'K');
+    setCard(1, 'Q_v', Qv.toFixed(2), 'eV');
+    setCard(2, 'n_v / N', nv.toExponential(2), '', nv > 1e-4 ? 'warn' : '');
+    setCard(3, 'Defects On', active.length, '');
+    setCard(4, 'Lattice', S.ptGrid + '×' + S.ptGrid, '');
+    setCard(5, 'k_B', '8.617e-5', 'eV/K');
+
+  } else if (S.tab === 'dislocation') {
+    setCard(0, 'Type', S.disType === 'edge' ? 'Edge' : 'Screw', '');
+    setCard(1, 'b direction', S.disType === 'edge' ? '⊥ to ℓ' : '∥ to ℓ', '');
+    setCard(2, 'Shear τ', S.disTau, '(rel.)');
+    const maxSt = S.disType === 'edge' ? dis3D.nx - 2 : 8;
+    const exited = S.disGlidePos >= maxSt;
+    setCard(3, 'Glide Dist.', Math.floor(S.disGlidePos), 'b', exited ? 'warn' : '');
+    setCard(4, exited ? 'Status' : 'Slip System', exited ? 'Exited crystal' : '{111}<110>', '', exited ? 'alert' : '');
+    setCard(5, 'Cross-slip', S.disType === 'screw' ? 'Yes' : 'No', '');
+
+  } else if (S.tab === 'planar') {
+    const sig = hallPetch(S.plGrain);
+    // ASTM grain size number: n = 2^(G-1) at 100X; G from mean intercept
+    const d_mm = S.plGrain / 1000;
+    const G = 6.6457 * Math.log10(1 / d_mm) - 3.298;
+    setCard(0, 'Boundary', S.plType.replace('_', ' '), '');
+    setCard(1, 'Grain Size', S.plGrain, 'μm');
+    setCard(2, 'σ_y (H-P)', sig.toFixed(0), 'MPa', sig > 400 ? 'warn' : '');
+    setCard(3, 'ASTM G', G.toFixed(1), '', G > 8 ? 'ok' : G < 3 ? 'warn' : '');
+    setCard(4, 'n at 100×', Math.round(Math.pow(2, G - 1)), 'grains/in²');
+    setCard(5, 'd⁻¹ᐟ²', (1 / Math.sqrt(d_mm)).toFixed(1), 'mm⁻½');
+
+  } else if (S.tab === 'volume') {
+    const kt = S.volType === 'voids' ? '3.0' : S.volType === 'inclusions' ? '2-4' : S.volType === 'precipitates' ? '1.5-2' : '2-3';
+    const source = { voids: 'Casting / Creep', inclusions: 'Rolling / Casting', precipitates: 'Heat Treatment', porosity: 'Sintering / Casting' };
+    setCard(0, 'Defect Type', S.volType, '');
+    setCard(1, 'Vol. Fraction', S.volFrac.toFixed(1), '%', S.volFrac > 5 ? 'warn' : '');
+    setCard(2, 'K_t', kt, '', '');
+    setCard(3, 'Effect σ_y', S.volType === 'precipitates' ? '↑ Stronger' : '↓ Weaker', '');
+    setCard(4, 'Source', source[S.volType], '');
+    setCard(5, 'Detection', 'UT / X-ray', '');
+
+  } else if (S.tab === 'characterization') {
+    const tech = CHAR_DATA[S.charTech];
+    setCard(0, 'Technique', S.charTech.toUpperCase(), '');
+    setCard(1, 'Resolution', tech.res, '');
+    setCard(2, 'Magnification', S.charMag + '×', '');
+    setCard(3, 'Defects', tech.defects.split(',')[0], '');
+    setCard(4, 'Sample Prep', tech.prep, '');
+    setCard(5, 'Signal', tech.signal.split('/')[0], '');
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  EVENT HANDLERS
+// ══════════════════════════════════════════════════════════
+
+function showTab(tab, btn) {
+  S.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  ['point','dislocation','planar','volume','characterization'].forEach(t => {
+    const p = document.getElementById('pane-' + t + '-sb');
+    if (p) p.style.display = t === tab ? '' : 'none';
+  });
+  const noteMap = {
+    point: NOTES.point,
+    dislocation: NOTES.dislocation,
+    planar: PLANAR_NOTES[S.plType] || NOTES.planar,
+    volume: VOL_NOTES[S.volType] || NOTES.volume,
+    characterization: NOTES.characterization,
+  };
+  document.getElementById('scenario-note').textContent = noteMap[tab] || '';
+
+  // Show/hide Three.js 3D overlay for dislocations
+  if (tab === 'dislocation') {
+    showDis3D();
+  } else {
+    hideDis3D();
+  }
+
+  updateInfo(); draw();
+}
+
+// Point defect handlers
+function togPt(key) {
+  S.ptShow[key] = !S.ptShow[key];
+  document.getElementById('pt-' + key).classList.toggle('on');
+  S.ptSeed++;
+  updateInfo(); draw();
+}
+function onPtTemp() {
+  S.ptTemp = +document.getElementById('sl-ptTemp').value;
+  document.getElementById('v-ptTemp').textContent = S.ptTemp;
+  updateInfo(); draw();
+}
+function onPtGrid() {
+  S.ptGrid = +document.getElementById('sl-ptGrid').value;
+  document.getElementById('v-ptGrid').textContent = S.ptGrid;
+  S.ptSeed++;
+  updateInfo(); draw();
+}
+function randomizePt() { S.ptSeed = Math.floor(Math.random() * 100000); draw(); }
+function resetPt() {
+  S.ptTemp = 800; S.ptGrid = 8; S.ptSeed = 1;
+  S.ptShow = { vacancy: true, selfInt: false, substitutional: false, interstitial: false };
+  document.getElementById('sl-ptTemp').value = 800; document.getElementById('v-ptTemp').textContent = '800';
+  document.getElementById('sl-ptGrid').value = 8; document.getElementById('v-ptGrid').textContent = '8';
+  document.querySelectorAll('[id^="pt-"]').forEach(b => b.classList.remove('on'));
+  document.getElementById('pt-vacancy').classList.add('on');
+  updateInfo(); draw();
+}
+
+// Dislocation handlers
+function setDisType(t) {
+  S.disType = t;
+  document.querySelectorAll('[id^="dm-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('dm-' + t).classList.add('active');
+  S.disGlidePos = 0;
+  if (dis3D.renderer) buildDislocation3D();
+  updateInfo(); draw();
+}
+function onDisTau() {
+  S.disTau = +document.getElementById('sl-disTau').value;
+  document.getElementById('v-disTau').textContent = S.disTau;
+  if (dis3D.renderer) buildDislocation3D();
+  draw();
+}
+function togDis(key) {
+  S.disShow[key] = !S.disShow[key];
+  document.getElementById('dt-' + key).classList.toggle('on');
+  if (dis3D.renderer) buildDislocation3D();
+  draw();
+}
+// (toggleGlide and resetDis are defined in the Three.js dislocation section below)
+
+// Planar handlers
+function setPlType(t) {
+  S.plType = t;
+  document.querySelectorAll('[id^="pm-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('pm-' + t).classList.add('active');
+  S.plVoronoiPts = null;
+  document.getElementById('scenario-note').textContent = PLANAR_NOTES[t] || NOTES.planar;
+  updateInfo(); draw();
+}
+function onPlGrain() {
+  S.plGrain = +document.getElementById('sl-plGrain').value;
+  document.getElementById('v-plGrain').textContent = S.plGrain;
+  S.plVoronoiPts = null;
+  updateInfo(); draw();
+}
+function togPl(key) {
+  S.plShow[key] = !S.plShow[key];
+  document.getElementById('plt-' + key).classList.toggle('on');
+  draw();
+}
+
+// Volume handlers
+function setVolType(t) {
+  S.volType = t;
+  document.querySelectorAll('[id^="vm-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('vm-' + t).classList.add('active');
+  S.volDefects = null;
+  document.getElementById('scenario-note').textContent = VOL_NOTES[t] || NOTES.volume;
+  updateInfo(); draw();
+}
+function onVolFrac() {
+  S.volFrac = +document.getElementById('sl-volFrac').value;
+  document.getElementById('v-volFrac').textContent = S.volFrac.toFixed(1);
+  S.volDefects = null;
+  updateInfo(); draw();
+}
+function randomizeVol() { S.volSeed = Math.floor(Math.random() * 100000); S.volDefects = null; draw(); }
+function resetVol() {
+  S.volFrac = 2.0; S.volSeed = 1; S.volDefects = null;
+  document.getElementById('sl-volFrac').value = 2.0; document.getElementById('v-volFrac').textContent = '2.0';
+  updateInfo(); draw();
+}
+
+// Characterization handlers
+function setCharTech(t) {
+  S.charTech = t;
+  document.querySelectorAll('[id^="ch-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('ch-' + t).classList.add('active');
+  // Update magnification range
+  const magRanges = { optical:[50,1000], sem:[100,50000], tem:[10000,500000], xrd:[0,0] };
+  const range = magRanges[t];
+  const slider = document.getElementById('sl-charMag');
+  const sliderVal = +slider.value;
+  S.charMag = Math.round(range[0] + (sliderVal / 100) * (range[1] - range[0]));
+  document.getElementById('v-charMag').textContent = t === 'xrd' ? 'N/A' : S.charMag;
+  document.getElementById('scenario-note').textContent = NOTES.characterization;
+  updateInfo(); draw();
+}
+function onCharMag() {
+  const magRanges = { optical:[50,1000], sem:[100,50000], tem:[10000,500000], xrd:[0,0] };
+  const range = magRanges[S.charTech];
+  const sliderVal = +document.getElementById('sl-charMag').value;
+  S.charMag = Math.round(range[0] + (sliderVal / 100) * (range[1] - range[0]));
+  document.getElementById('v-charMag').textContent = S.charTech === 'xrd' ? 'N/A' : S.charMag;
+  updateInfo(); draw();
+}
+function setCharSample(s) {
+  S.charSample = s;
+  document.querySelectorAll('[id^="cs-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('cs-' + s).classList.add('active');
+  draw();
+}
+
+// ══════════════════════════════════════════════════════════
+//  THREE.JS DISLOCATION 3D SYSTEM
+// ══════════════════════════════════════════════════════════
+
+const dis3D = {
+  scene: null, camera: null, renderer: null, controls: null,
+  group: null, running: false, wrap: null,
+  atomMeshes: [], bondMeshes: [], slipMesh: null, coreLine: null,
+  burgersArrow: null, shearArrows: [],
+  // lattice params
+  nx: 12, nyAbove: 5, nyBelow: 5, nz: 5,
+  spacing: 1.0,
+  atomRadius: 0.32,
+};
+
+function initDis3D() {
+  dis3D.wrap = document.getElementById('dis3d-wrap');
+  if (dis3D.renderer) return; // already initialized
+
+  dis3D.scene = new THREE.Scene();
+  dis3D.scene.background = new THREE.Color(0x0d0f1c);
+
+  dis3D.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  dis3D.camera.position.set(12, 8, 14);
+
+  dis3D.renderer = new THREE.WebGLRenderer({ antialias: true });
+  dis3D.renderer.setPixelRatio(window.devicePixelRatio);
+  dis3D.wrap.appendChild(dis3D.renderer.domElement);
+
+  dis3D.controls = new THREE.OrbitControls(dis3D.camera, dis3D.renderer.domElement);
+  dis3D.controls.enableDamping = true;
+  dis3D.controls.dampingFactor = 0.08;
+  dis3D.controls.target.set(6, 0, 2);
+  dis3D.controls.update();
+
+  // Lighting
+  dis3D.scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(10, 15, 10);
+  dis3D.scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x8899ff, 0.2);
+  fill.position.set(-6, -4, -8);
+  dis3D.scene.add(fill);
+
+  dis3D.group = new THREE.Group();
+  dis3D.scene.add(dis3D.group);
+
+  resizeDis3D();
+}
+
+function resizeDis3D() {
+  if (!dis3D.renderer || !dis3D.wrap) return;
+  const w = dis3D.wrap.clientWidth;
+  const h = dis3D.wrap.clientHeight;
+  if (w < 10 || h < 10) return;
+  dis3D.camera.aspect = w / h;
+  dis3D.camera.updateProjectionMatrix();
+  dis3D.renderer.setSize(w, h);
+}
+
+function startDis3DLoop() {
+  if (dis3D.running) return;
+  dis3D.running = true;
+  function loop() {
+    if (!dis3D.running) return;
+    dis3D.controls.update();
+    dis3D.renderer.render(dis3D.scene, dis3D.camera);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+function stopDis3DLoop() {
+  dis3D.running = false;
+}
+
+function showDis3D() {
+  initDis3D();
+  dis3D.wrap.style.display = '';
+  resizeDis3D();
+  buildDislocation3D();
+  startDis3DLoop();
+}
+
+function hideDis3D() {
+  const w = document.getElementById('dis3d-wrap');
+  if (w) w.style.display = 'none';
+  stopDis3DLoop();
+}
+
+// Shared geometry and materials
+const _sphereGeo = new THREE.SphereGeometry(1, 24, 24);
+const _matNormal  = new THREE.MeshPhongMaterial({ color: 0x4a70a8, shininess: 80, specular: 0x222244 });
+const _matExtra   = new THREE.MeshPhongMaterial({ color: 0xe07040, shininess: 80, specular: 0x442222 });
+const _matBelow   = new THREE.MeshPhongMaterial({ color: 0x4a70a8, shininess: 80, specular: 0x222244 });
+const _matCore    = new THREE.MeshPhongMaterial({ color: 0xe0e060, shininess: 80, specular: 0x444422 });
+const _matScrewBase = new THREE.MeshPhongMaterial({ color: 0x4a70a8, shininess: 80, specular: 0x222244 });
+
+function clearDis3DGroup() {
+  while (dis3D.group.children.length > 0) {
+    const c = dis3D.group.children[0];
+    dis3D.group.remove(c);
+    if (c.geometry && !c.geometry._shared) c.geometry.dispose();
+    if (c.material && !c.material._shared) c.material.dispose();
+  }
+  dis3D.atomMeshes = [];
+  dis3D.bondMeshes = [];
+  dis3D.slipMesh = null;
+  dis3D.coreLine = null;
+  dis3D.burgersArrow = null;
+  dis3D.shearArrows = [];
+}
+
+function buildDislocation3D() {
+  clearDis3DGroup();
+  if (S.disType === 'edge') {
+    buildEdge3D();
+  } else {
+    buildScrew3D();
+  }
+}
+
+// ── EDGE DISLOCATION 3D ──
+
+function buildEdge3D() {
+  const { nyAbove, nyBelow, nz, spacing: sp, atomRadius: ar } = dis3D;
+  const nx = dis3D.nx; // columns in bottom half (reference lattice)
+  const glidePos = S.disGlidePos; // 0 = start, each +1 = one step right
+  const maxSteps = nx - 2; // dislocation exits after this many steps
+  const exited = (glidePos >= maxSteps);
+
+  // PHYSICS: The top half has nx+1 columns (one extra = the half-plane).
+  // Bottom half has nx columns at x = 0, sp, 2sp, ..., (nx-1)*sp.
+  //
+  // The extra half-plane starts at column 1 (one from left edge).
+  // As glidePos increases by 1, the core moves one column rightward.
+  //
+  // Key: columns LEFT of the core have already slipped (shifted by +b = +sp).
+  // Columns RIGHT of the core have NOT yet slipped (aligned with bottom).
+  // The core column itself is the compressed extra half-plane in between.
+  //
+  // So for top column ix:
+  //   ix < coreCol  → already slipped: x = (ix + 1) * sp  (shifted +b)
+  //   ix == coreCol → extra HP: squeezed between slipped and unslipped
+  //   ix > coreCol  → not yet slipped: x = (ix - 1) * sp  (maps to bottom ix-1)
+  //
+  // When exited: ALL top columns shifted by +b → x = (ix + 1) * sp
+  // Result: top overhangs right side by one sp = the slip step.
+
+  const startCol = 1; // extra HP starts one column from left
+  const coreCol = startCol + Math.floor(glidePos);
+  const frac = glidePos - Math.floor(glidePos);
+
+  // Center on the bottom lattice
+  const totalW = (nx - 1) * sp;
+  const cx = totalW / 2;
+  const cz = (nz - 1) * sp / 2;
+
+  // ── Top half atoms (nx+1 columns, or nx when exited) ──
+  const nColsAbove = exited ? nx : nx + 1;
+
+  for (let iy = 0; iy < nyAbove; iy++) {
+    for (let ix = 0; ix < nColsAbove; ix++) {
+      for (let iz = 0; iz < nz; iz++) {
+        let xPos;
+        let isExtraHP = false;
+
+        if (exited) {
+          // All top atoms shifted by +b
+          xPos = (ix + 1) * sp;
+        } else if (ix < coreCol) {
+          // LEFT of core: already slipped, shifted by +sp
+          // During frac animation of the NEXT step, these don't move
+          xPos = (ix + 1) * sp;
+        } else if (ix === coreCol) {
+          // EXTRA HALF-PLANE (the core)
+          isExtraHP = true;
+          // At integer pos: squeezed between the slipped column to its left
+          // and the unslipped column to its right
+          // Left neighbor at (coreCol)*sp, right neighbor at (coreCol)*sp → midpoint
+          // More precisely: left slipped neighbor is at coreCol*sp,
+          // right unslipped neighbor is at (coreCol-1)*sp... wait—
+          // Left of core last slipped column: ix=coreCol-1 → x = coreCol*sp
+          // Right of core first unslipped: ix=coreCol+1 → x = coreCol*sp
+          // So the extra HP is squeezed between coreCol*sp and coreCol*sp
+          // = at exactly coreCol*sp but with compression on both sides.
+          // Place it at the midpoint: (coreCol*sp + (coreCol)*sp)/2 = coreCol*sp
+          // Actually let's think in bottom-lattice coords:
+          //   last slipped atom (ix=coreCol-1): x = coreCol * sp
+          //   first unslipped atom (ix=coreCol+1): x = coreCol * sp  (maps to bottom coreCol)
+          // So extra HP sits right at coreCol*sp (squeezed between two that overlap)
+          //
+          // Better approach: interpolate during animation
+          const leftX = coreCol * sp;       // where the slipped neighbor is
+          const rightX = coreCol * sp;      // where the unslipped neighbor maps
+          // At integer positions, place it between the bottom columns:
+          // bottom col (coreCol-1) is at (coreCol-1)*sp, bottom col coreCol is at coreCol*sp
+          // Extra HP sits between them: (coreCol - 0.5)*sp
+          xPos = (coreCol - 0.5) * sp + frac * sp;
+        } else {
+          // RIGHT of core: not yet slipped, aligned with bottom (ix-1)
+          xPos = (ix - 1) * sp;
+        }
+
+        const yPos = (iy + 0.5) * sp;
+        const zPos = iz * sp;
+
+        let mat = _matNormal;
+        let radius = ar;
+        if (isExtraHP && S.disShow.halfplane) {
+          mat = _matExtra;
+          radius = ar * 1.12;
+        }
+
+        const mesh = new THREE.Mesh(_sphereGeo, mat);
+        mesh.scale.setScalar(radius);
+        mesh.position.set(xPos - cx, yPos, zPos - cz);
+        dis3D.group.add(mesh);
+        dis3D.atomMeshes.push(mesh);
+      }
+    }
+  }
+
+  // ── Bottom half atoms (fixed reference lattice) ──
+  for (let iy = 0; iy < nyBelow; iy++) {
+    for (let ix = 0; ix < nx; ix++) {
+      for (let iz = 0; iz < nz; iz++) {
+        const xPos = ix * sp;
+        const yPos = -(iy + 0.5) * sp;
+        const zPos = iz * sp;
+
+        const mesh = new THREE.Mesh(_sphereGeo, _matBelow);
+        mesh.scale.setScalar(ar);
+        mesh.position.set(xPos - cx, yPos, zPos - cz);
+        dis3D.group.add(mesh);
+        dis3D.atomMeshes.push(mesh);
+      }
+    }
+  }
+
+  // ── Slip plane ──
+  if (S.disShow.slip) {
+    const slipGeo = new THREE.PlaneGeometry(totalW + sp * 3, (nz - 1) * sp + sp * 2);
+    const slipMat = new THREE.MeshBasicMaterial({
+      color: 0xc8a03c, transparent: true, opacity: 0.12,
+      side: THREE.DoubleSide
+    });
+    const slipMesh = new THREE.Mesh(slipGeo, slipMat);
+    slipMesh.rotation.x = -Math.PI / 2;
+    slipMesh.position.set(sp * 0.5, 0, 0);
+    dis3D.group.add(slipMesh);
+    dis3D.slipMesh = slipMesh;
+
+    const edges = new THREE.EdgesGeometry(slipGeo);
+    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xc8a03c, transparent: true, opacity: 0.3 }));
+    line.rotation.x = -Math.PI / 2;
+    line.position.copy(slipMesh.position);
+    dis3D.group.add(line);
+  }
+
+  // ── Dislocation core line ──
+  if (!exited) {
+    const coreX = (coreCol - 0.5) * sp + frac * sp - cx;
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(coreX, 0, -cz - 0.5),
+      new THREE.Vector3(coreX, 0, cz + 0.5)
+    ]);
+    const lineMat = new THREE.LineDashedMaterial({ color: 0xe0e060, dashSize: 0.3, gapSize: 0.2, linewidth: 2 });
+    const coreLine = new THREE.Line(lineGeo, lineMat);
+    coreLine.computeLineDistances();
+    dis3D.group.add(coreLine);
+    dis3D.coreLine = coreLine;
+
+    // ── Burgers vector arrow ──
+    if (S.disShow.burgers) {
+      const dir = new THREE.Vector3(1, 0, 0);
+      const origin = new THREE.Vector3(coreX + sp * 0.3, -sp * 0.8, 0);
+      const arrowHelper = new THREE.ArrowHelper(dir, origin, sp * 1.2, 0x60e060, 0.25, 0.15);
+      dis3D.group.add(arrowHelper);
+      dis3D.burgersArrow = arrowHelper;
+    }
+  }
+
+  // ── Shear stress arrows ──
+  if (S.disTau > 0 && !exited) {
+    const tauScale = 0.5 + S.disTau / 100 * 1.5;
+    for (let i = 0; i < 3; i++) {
+      const origin = new THREE.Vector3(-cx + i * totalW / 3 + sp, nyAbove * sp + 0.3, 0);
+      const arr = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), origin, tauScale, 0xf0c83c, 0.2, 0.12);
+      dis3D.group.add(arr);
+      dis3D.shearArrows.push(arr);
+    }
+    for (let i = 0; i < 3; i++) {
+      const origin = new THREE.Vector3(-cx + i * totalW / 3 + sp * 3, -nyBelow * sp - 0.3, 0);
+      const arr = new THREE.ArrowHelper(new THREE.Vector3(-1,0,0), origin, tauScale, 0xf0c83c, 0.2, 0.12);
+      dis3D.group.add(arr);
+      dis3D.shearArrows.push(arr);
+    }
+  }
+}
+
+// ── SCREW DISLOCATION 3D ──
+
+function buildScrew3D() {
+  const nxa = 10, nya = 6, nza = 8;
+  const sp = dis3D.spacing;
+  const ar = dis3D.atomRadius;
+  const b = sp; // Burgers vector magnitude (along y)
+  const glidePos = S.disGlidePos;
+  const maxSteps = nxa - 2;
+  const exited = (glidePos >= maxSteps);
+
+  // Screw dislocation: line runs along y-axis, moves in +x direction.
+  // Slip plane at z = midpoint. Atoms with z < core have been sheared by +b (in y).
+  //
+  // The dislocation core starts at x-column 1 (one from left).
+  // As glidePos increases, the core moves rightward.
+  // Atoms LEFT of core (in x): displaced by +b in y (already sheared)
+  // Atoms RIGHT of core: no displacement (not yet sheared)
+  // Atoms NEAR core: displacement = b * atan2(dz, dx) / (2π) centered on core
+  //
+  // When exited: all atoms on the z < mid side are displaced by +b relative to z > mid
+  // This creates a visible step/ledge on the surface.
+
+  const startCol = 1;
+  const coreIx = startCol + Math.floor(glidePos);
+  const frac = glidePos - Math.floor(glidePos);
+  const coreXf = (coreIx + frac); // fractional core column
+
+  const cx = (nxa - 1) * sp / 2;
+  const cy = (nya - 1) * sp / 2;
+  const cz = (nza - 1) * sp / 2;
+
+  // Slip plane is at z = cz (mid-depth). Atoms with iz < nza/2 are the "front"
+  // that gets sheared relative to the "back" (iz >= nza/2).
+  // Actually for a screw dislocation moving in x, the slip plane contains
+  // both x and y. The cut is along z. Let's use:
+  //   Slip plane: y = 0 (horizontal mid-plane)
+  //   Dislocation line: along z
+  //   Moves in: +x direction
+  //   Burgers vector: along z (parallel to dislocation line)
+  //   Atoms above slip plane (iy >= nya/2) get displaced in +z
+  //
+  // Redefine for clearer geometry:
+  const slipIy = Math.floor(nya / 2); // slip plane between row slipIy-1 and slipIy
+
+  for (let ix = 0; ix < nxa; ix++) {
+    for (let iy = 0; iy < nya; iy++) {
+      for (let iz = 0; iz < nza; iz++) {
+        let xPos = ix * sp;
+        let yPos = iy * sp;
+        let zPos = iz * sp;
+
+        const aboveSlip = (iy >= slipIy);
+        let dz = 0; // displacement in z (Burgers vector direction)
+
+        if (exited) {
+          // All atoms above slip plane shifted by +b in z
+          if (aboveSlip) dz = b;
+        } else {
+          // Distance from core in the slip plane
+          const dx = ix - coreXf;
+          // For atoms on the slip plane rows, apply the screw displacement field
+          // atan2 based on position relative to core
+          const dy = iy - (slipIy - 0.5); // distance from slip plane
+          const r = Math.sqrt(dx * dx + dy * dy);
+
+          if (r < 0.3) {
+            // Core atom — sits at the dislocation line
+            dz = 0;
+          } else {
+            // Screw displacement: u_z = b * atan2(dy, dx) / (2π)
+            // This gives smooth helical transition from +b/2 above-left to -b/2 below-left
+            dz = b * Math.atan2(dy, dx) / (2 * Math.PI);
+          }
+        }
+
+        zPos += dz;
+
+        // Color by displacement
+        const normDz = dz / (b * 0.5);
+        const dx2 = ix - coreXf;
+        const dy2 = iy - (slipIy - 0.5);
+        const r2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+        const isCore = !exited && r2 < 0.8;
+
+        let color;
+        if (isCore) {
+          color = new THREE.Color(0xe0e060);
+        } else {
+          const t = Math.max(-1, Math.min(1, normDz));
+          if (t >= 0) {
+            color = new THREE.Color(
+              (100 + 155 * t) / 255,
+              (130 - 50 * t) / 255,
+              (180 - 100 * t) / 255
+            );
+          } else {
+            const at = -t;
+            color = new THREE.Color(
+              (100 - 50 * at) / 255,
+              (130 + 40 * at) / 255,
+              (180 + 75 * at) / 255
+            );
+          }
+        }
+
+        const mat = new THREE.MeshPhongMaterial({ color, shininess: 80, specular: 0x222244 });
+        const mesh = new THREE.Mesh(_sphereGeo, mat);
+        mesh.scale.setScalar(ar);
+        mesh.position.set(xPos - cx, yPos - cy, zPos - cz);
+        dis3D.group.add(mesh);
+        dis3D.atomMeshes.push(mesh);
+      }
+    }
+  }
+
+  // Dislocation line (along z through core)
+  if (!exited) {
+    const coreXpos = coreXf * sp - cx;
+    const coreYpos = (slipIy - 0.5) * sp - cy;
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(coreXpos, coreYpos, -cz - 0.5),
+      new THREE.Vector3(coreXpos, coreYpos, cz + 0.5)
+    ]);
+    const lineMat = new THREE.LineDashedMaterial({ color: 0xe0e060, dashSize: 0.3, gapSize: 0.2 });
+    const line = new THREE.Line(lineGeo, lineMat);
+    line.computeLineDistances();
+    dis3D.group.add(line);
+  }
+
+  // Slip plane
+  if (S.disShow.slip) {
+    const slipYpos = (slipIy - 0.5) * sp - cy;
+    const slipGeo = new THREE.PlaneGeometry((nxa - 1) * sp + sp * 2, (nza - 1) * sp + sp * 2);
+    const slipMat = new THREE.MeshBasicMaterial({
+      color: 0xb080e0, transparent: true, opacity: 0.1, side: THREE.DoubleSide
+    });
+    const slipMesh = new THREE.Mesh(slipGeo, slipMat);
+    // Slip plane is horizontal (xz plane) at y = slipYpos
+    slipMesh.rotation.x = -Math.PI / 2;
+    slipMesh.position.set(0, slipYpos, 0);
+    dis3D.group.add(slipMesh);
+  }
+
+  // Burgers vector (along z, parallel to dislocation line)
+  if (S.disShow.burgers && !exited) {
+    const coreXpos = coreXf * sp - cx;
+    const dir = new THREE.Vector3(0, 0, 1);
+    const origin = new THREE.Vector3(coreXpos, cy + 0.8, 0);
+    const arrowHelper = new THREE.ArrowHelper(dir, origin, sp * 1.5, 0x60e060, 0.25, 0.15);
+    dis3D.group.add(arrowHelper);
+  }
+
+  // Shear stress arrows
+  if (S.disTau > 0 && !exited) {
+    const tauScale = 0.5 + S.disTau / 100 * 1.5;
+    for (let i = 0; i < 2; i++) {
+      const xo = -cx + i * (nxa - 1) * sp / 2 + sp;
+      const arr1 = new THREE.ArrowHelper(new THREE.Vector3(0,0,1), new THREE.Vector3(xo, cy + 0.3, -cz), tauScale, 0xf0c83c, 0.2, 0.12);
+      const arr2 = new THREE.ArrowHelper(new THREE.Vector3(0,0,-1), new THREE.Vector3(xo, -cy - 0.3, cz), tauScale, 0xf0c83c, 0.2, 0.12);
+      dis3D.group.add(arr1);
+      dis3D.group.add(arr2);
+    }
+  }
+
+  // Camera
+  dis3D.controls.target.set(0, 0, 0);
+  dis3D.camera.position.set(10, 6, 10);
+  dis3D.controls.update();
+}
+
+// ── STEP-BY-STEP GLIDE ANIMATION ──
+
+function toggleGlide() {
+  if (S.disAnimating) {
+    S.disAnimating = false;
+    if (S.disAnimRef) { cancelAnimationFrame(S.disAnimRef); S.disAnimRef = null; }
+    document.getElementById('btn-glide').textContent = '▶ Glide';
+    return;
+  }
+  if (S.disTau < 10) {
+    S.disTau = 50;
+    document.getElementById('sl-disTau').value = 50;
+    document.getElementById('v-disTau').textContent = '50';
+  }
+  S.disAnimating = true;
+  document.getElementById('btn-glide').textContent = '⏸ Pause';
+
+  // Step-by-step: animate from current integer to next integer
+  // Edge: nx-2 steps, Screw: nxa-2 steps (both use nx for edge, 10 for screw)
+  const maxSteps = S.disType === 'edge' ? dis3D.nx - 2 : 8; // 10-2 for screw
+  const stepDuration = 600; // ms per step
+  let stepStart = Date.now();
+  let fromPos = Math.floor(S.disGlidePos);
+  let toPos = fromPos + 1;
+
+  function step() {
+    if (!S.disAnimating) return;
+    const elapsed = Date.now() - stepStart;
+    const t = Math.min(1, elapsed / stepDuration);
+
+    // Ease in-out for snap feel
+    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+    S.disGlidePos = fromPos + ease;
+
+    // Rebuild 3D to update atom positions
+    buildDislocation3D();
+    updateInfo();
+    draw(); // update right info panel
+
+    if (t >= 1) {
+      // Snap complete
+      S.disGlidePos = toPos;
+      buildDislocation3D();
+
+      // Stop when dislocation has exited the crystal
+      if (toPos >= maxSteps) {
+        S.disAnimating = false;
+        document.getElementById('btn-glide').textContent = '▶ Glide';
+        updateInfo(); draw();
+        return;
+      }
+
+      fromPos = toPos;
+      toPos = fromPos + 1;
+      stepStart = Date.now();
+
+      // Pause briefly at each snap position
+      setTimeout(() => {
+        if (S.disAnimating) {
+          S.disAnimRef = requestAnimationFrame(step);
+        }
+      }, 200);
+    } else {
+      S.disAnimRef = requestAnimationFrame(step);
+    }
+  }
+  S.disAnimRef = requestAnimationFrame(step);
+}
+
+function resetDis() {
+  S.disAnimating = false;
+  if (S.disAnimRef) { cancelAnimationFrame(S.disAnimRef); S.disAnimRef = null; }
+  document.getElementById('btn-glide').textContent = '▶ Glide';
+  S.disGlidePos = 0; S.disTau = 0;
+  document.getElementById('sl-disTau').value = 0; document.getElementById('v-disTau').textContent = '0';
+  buildDislocation3D();
+  updateInfo(); draw();
+}
+
+// ══════════════════════════════════════════════════════════
+//  RESIZE + INIT
+// ══════════════════════════════════════════════════════════
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvas-wrap');
+  canvas.width  = wrap.clientWidth  - 20;
+  canvas.height = wrap.clientHeight - 12;
+  resizeDis3D();
+  draw();
+}
+window.addEventListener('resize', resizeCanvas);
+
+function init() {
+  document.getElementById('scenario-note').textContent = NOTES.point;
+  updateInfo();
+  resizeCanvas();
+}
+init();
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "51f1266273ad4bd1bdea3860b6328142"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
